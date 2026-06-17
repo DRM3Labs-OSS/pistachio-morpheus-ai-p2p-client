@@ -26,7 +26,7 @@ Report what's present vs missing before continuing.
 Confirm both succeed. If `cargo check` errors, surface the first error and fix it.
 
 ## 4. Configure (ask the human)
-- Base wallet key: `export MORPHEUS_PRIVATE_KEY=0x...` — only the human can supply this.
+- Base wallet key: `export PISTACHIO_PRIVATE_KEY=0x...` — only the human can supply this.
 - RPC defaults to free public Base endpoints; offer `MORPHEUS_RPC_URL` to override.
 - Remind them the wallet needs **MOR** (locked to open sessions, returned on close)
   plus a little **ETH on Base** for gas. There is no NFT, pass, account, or signup.

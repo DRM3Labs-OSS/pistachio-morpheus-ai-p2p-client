@@ -66,7 +66,7 @@ passwords, no pass, no signup.
 
 | Requirement | What It Does |
 |-------------|-------------|
-| **Wallet** | Your identity on the network. Configure via `pistachio config set private-key` or the desktop app |
+| **Wallet** | Your identity on the network. Configure via `pistachio config set private-key` |
 | **MOR on Base** | Staked for inference sessions. Returned when the session closes. Your staking capacity is simply how much MOR you hold |
 | **ETH on Base** | Gas for staking transactions. $5-10 is plenty |
 

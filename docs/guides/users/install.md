@@ -1,28 +1,26 @@
 # Install Pistachio
 
-Pistachio is a local gateway and dashboard for Morpheus inference. The server listens on `localhost:19377` by default.
+Pistachio is a local gateway and dashboard for Morpheus inference. The server
+listens on `localhost:19377` by default. This is the open-source build, so you
+install it by **building from source**.
 
-## macOS
+## Build from source
 
-Desktop app:
-
-```bash
-brew tap drm3labs/drm3
-brew install --cask pistachio-desktop
-```
-
-CLI only:
+Requirements: Rust (stable 1.75+, via [rustup](https://rustup.rs)) and Node.js 22+.
 
 ```bash
-brew tap drm3labs/drm3
-brew install pistachio
+git clone https://github.com/drm3labs/pistachio
+cd pistachio
+
+# Build the binary
+cargo build --release
+
+# Build the embedded web UI (required, or the dashboard is blank)
+cd ui && npm install && npm run build && cd ..
 ```
 
-## Linux
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/drm3labs/drm3-releases/main/products/pistachio/install.sh | sh
-```
+The binary is at `./target/release/pistachio` (add it to your `PATH`, or run it by
+path).
 
 ## First Run
 
@@ -37,6 +35,10 @@ The key is stored locally in:
 ```text
 ~/.pistachio/config.toml
 ```
+
+Or set it via the `PISTACHIO_PRIVATE_KEY` environment variable. Either way, the
+wallet needs **MOR** (locked to open sessions, returned on close) and a little
+**ETH on Base** for gas. There is no NFT, pass, account, or signup.
 
 Then start the server:
 
@@ -58,26 +60,25 @@ Current config path:
 ~/.pistachio/config.toml
 ```
 
-Legacy installs may still have `~/.mor/config.toml`; Pistachio reads it as a fallback and migrates toward `~/.pistachio`.
-
 ## Environment Variables
 
 | Variable | Purpose |
 |---|---|
-| `PISTACHIO_PRIVATE_KEY` | Staking wallet private key. Prefer `pistachio config set private-key` for normal installs. |
+| `PISTACHIO_PRIVATE_KEY` | Staking wallet private key. Or use `pistachio config set private-key`. |
 | `PISTACHIO_PORT` | Server port, default `19377`. |
-| `BASE_RPC_URLS` | Comma-separated Base JSON-RPC providers. |
+| `MORPHEUS_RPC_URL` / `BASE_RPC_URLS` | Override the Base JSON-RPC endpoint(s); defaults to free public RPCs. |
 
 ## Verify Installation
 
-After installing and configuring your wallet, run the readiness check:
+After building and configuring your wallet, run the readiness check:
 
 ```bash
 pistachio doctor
 ```
 
-This checks wallet, RPC, ETH gas, MOR balance, sessions, and provider availability in one shot. Fix any issues it reports before proceeding.
+This checks wallet, RPC, ETH gas, MOR balance, sessions, and provider availability
+in one shot. Fix any issues it reports before proceeding.
 
 ## Next
 
-Continue with [getting-started.md](getting-started.md).
+Continue with [Getting Started](../../GETTING_STARTED.md).
