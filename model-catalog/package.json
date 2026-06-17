@@ -1,0 +1,17 @@
+{
+  "name": "drm3-model-catalog",
+  "version": "1.0.0",
+  "description": "Canonical AI model registry for DRM3 ecosystem",
+  "type": "module",
+  "scripts": {
+    "validate": "bun run scripts/validate.ts",
+    "verify": "bun run scripts/verify-catalog.ts",
+    "apply": "bun run scripts/apply-report.ts",
+    "report": "bun run scripts/generate-report.ts && open report.html",
+    "view": "open viewer/index.html"
+  },
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "ajv-formats": "^2.1.1"
+  }
+}
