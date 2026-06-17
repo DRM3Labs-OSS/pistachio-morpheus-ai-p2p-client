@@ -1,5 +1,5 @@
 [package]
-name = "rusty-mor-staked-inference-sdk"
+name = "pistachio"
 version = "0.31.0"
 edition = "2021"
 description = "Pistachio — DRM3 P2P inference client for the Morpheus network"
@@ -14,7 +14,7 @@ name = "pistachio"
 path = "src/main.rs"
 
 [lib]
-name = "rusty_mor_staked_inference_sdk"
+name = "pistachio"
 path = "src/lib.rs"
 crate-type = ["lib", "cdylib", "staticlib"]
 

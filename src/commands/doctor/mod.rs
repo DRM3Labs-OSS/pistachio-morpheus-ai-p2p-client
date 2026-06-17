@@ -2,7 +2,7 @@ mod check;
 mod report;
 
 use crate::cli::*;
-use rusty_mor_staked_inference_sdk::{Config, MorpheusClient};
+use pistachio::{Config, MorpheusClient};
 
 use check::{fail, pass, warn, Check, DIM, RESET};
 use report::print_results;

@@ -1,5 +1,5 @@
 use crate::cli::*;
-use rusty_mor_staked_inference_sdk::{ChatRequest, Message, MorpheusClient};
+use pistachio::{ChatRequest, Message, MorpheusClient};
 use std::io::{self, Read};
 
 pub async fn handle_chat(

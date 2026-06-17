@@ -2,7 +2,7 @@ mod open;
 mod test_flow;
 
 use crate::cli::*;
-use rusty_mor_staked_inference_sdk::{hex_to_bytes32, MorpheusClient, SigningContractClient};
+use pistachio::{hex_to_bytes32, MorpheusClient, SigningContractClient};
 
 use open::open_session;
 use test_flow::test_session;
@@ -29,7 +29,7 @@ pub async fn handle_session(output: OutputFormat, action: SessionAction) -> anyh
         }
         SessionAction::Close { session } => {
             let signing_client = SigningContractClient::new(
-                &rusty_mor_staked_inference_sdk::rpc::next_write_rpc(),
+                &pistachio::rpc::next_write_rpc(),
                 client.config.private_key.as_deref().unwrap_or(""),
                 &client.config.diamond_address,
                 &client.config.mor_token_address,

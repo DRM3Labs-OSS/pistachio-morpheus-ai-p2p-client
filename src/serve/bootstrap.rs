@@ -30,14 +30,12 @@ pub(super) fn open_claim_store_with_idle_release(
     Ok(claim_store)
 }
 
-/// Build the CORS layer with the localhost + Tauri allow-list.
+/// Build the CORS layer with the localhost allow-list.
 pub(super) fn build_cors(port: u16) -> CorsLayer {
     let allowed_origins = [
         format!("http://localhost:{}", port).parse().unwrap(),
         format!("http://127.0.0.1:{}", port).parse().unwrap(),
         "http://localhost:3031".parse().unwrap(),
-        "tauri://localhost".parse().unwrap(),
-        "https://tauri.localhost".parse().unwrap(),
     ];
     CorsLayer::new()
         .allow_origin(allowed_origins)

@@ -1,5 +1,5 @@
 use crate::cli::OutputFormat;
-use rusty_mor_staked_inference_sdk::{hex_to_bytes32, MorpheusClient, SigningContractClient};
+use pistachio::{hex_to_bytes32, MorpheusClient, SigningContractClient};
 
 pub(super) async fn open_session(
     client: &MorpheusClient,
@@ -7,10 +7,10 @@ pub(super) async fn open_session(
     model: String,
     stake: String,
 ) -> anyhow::Result<()> {
-    use rusty_mor_staked_inference_sdk::MorRpc;
+    use pistachio::MorRpc;
 
     let signing_client = SigningContractClient::new(
-        &rusty_mor_staked_inference_sdk::rpc::next_write_rpc(),
+        &pistachio::rpc::next_write_rpc(),
         client.config.private_key.as_deref().unwrap_or(""),
         &client.config.diamond_address,
         &client.config.mor_token_address,

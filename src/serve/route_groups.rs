@@ -187,15 +187,6 @@ pub(super) fn ops_routes() -> ApiRouter {
             "/admin/api/reclaim/manual",
             post(routes::plan::reclaim_set_manual),
         )
-        // --- Self-update (local CLI only — Tauri desktop has its own updater) ---
-        .route(
-            "/admin/api/update/context",
-            get(routes::update::get_context),
-        )
-        .route(
-            "/admin/api/update/install",
-            post(routes::update::install_update),
-        )
         // `/admin/catalog/models` deleted in v0.11.19 — `/admin/api/models` is the
         // single authoritative source for both static metadata and runtime overlay.
         .route("/admin/catalog/export", get(routes::models::catalog_export))

@@ -27,7 +27,5 @@ pub mod tcp;
 pub mod telemetry;
 pub mod templates;
 pub(crate) mod templates_prefs;
-pub mod update;
-pub(crate) mod update_install;
 pub mod wallet;
 pub(crate) mod wallet_stakes;

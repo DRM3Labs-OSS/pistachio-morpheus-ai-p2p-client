@@ -3,7 +3,7 @@
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::Json;
-use rusty_mor_staked_inference_sdk::{ChatRequest, Message, MorpheusClient};
+use pistachio::{ChatRequest, Message, MorpheusClient};
 use std::sync::Arc;
 
 // Health endpoint — public (no auth required, like OpenAI)
@@ -27,7 +27,7 @@ pub(super) async fn gw_health(
 
 // Models endpoint — requires auth
 pub(super) async fn gw_models(
-    _auth: rusty_mor_staked_inference_sdk::access::Authenticated,
+    _auth: pistachio::access::Authenticated,
     State(client): State<Arc<MorpheusClient>>,
 ) -> Json<serde_json::Value> {
     let model_names = client.available_model_names().await;
@@ -43,7 +43,7 @@ pub(super) async fn gw_models(
 
 // Chat completions
 pub(super) async fn gw_chat(
-    auth: rusty_mor_staked_inference_sdk::access::Authenticated,
+    auth: pistachio::access::Authenticated,
     State(client): State<Arc<MorpheusClient>>,
     Json(body): Json<serde_json::Value>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
@@ -69,7 +69,7 @@ pub(super) async fn gw_chat(
             })
             .collect(),
         None => {
-            return Err(rusty_mor_staked_inference_sdk::access::openai_bad_request(
+            return Err(pistachio::access::openai_bad_request(
                 "messages is a required field",
                 Some("messages"),
             ))
@@ -86,7 +86,7 @@ pub(super) async fn gw_chat(
     };
 
     // Audit log
-    rusty_mor_staked_inference_sdk::access::audit_log(
+    pistachio::access::audit_log(
         &auth.0,
         "POST",
         "/v1/chat/completions",
@@ -138,7 +138,7 @@ pub(super) async fn gw_chat(
             // Sign provenance receipt (row-level, same as serve mode).
             // Only compiled in when the `provenance` feature is enabled.
             #[cfg(feature = "provenance")]
-            if let Some(keypair) = rusty_mor_staked_inference_sdk::signer::get_or_create_signer() {
+            if let Some(keypair) = pistachio::signer::get_or_create_signer() {
                 let usage = json.get("usage").cloned().unwrap_or(serde_json::json!({}));
                 let response_content = json
                     .get("choices")
@@ -193,25 +193,25 @@ pub(super) async fn gw_chat(
 
             Ok(Json(json))
         }
-        Err(e) => Err(rusty_mor_staked_inference_sdk::access::sdk_error_to_response(&e)),
+        Err(e) => Err(pistachio::access::sdk_error_to_response(&e)),
     }
 }
 
 // Anthropic Messages API
 pub(super) async fn gw_anthropic_messages(
-    auth: rusty_mor_staked_inference_sdk::access::Authenticated,
+    auth: pistachio::access::Authenticated,
     State(client): State<Arc<MorpheusClient>>,
-    Json(body): Json<rusty_mor_staked_inference_sdk::anthropic::AnthropicRequest>,
+    Json(body): Json<pistachio::anthropic::AnthropicRequest>,
 ) -> Result<
-    Json<rusty_mor_staked_inference_sdk::anthropic::AnthropicResponse>,
+    Json<pistachio::anthropic::AnthropicResponse>,
     (StatusCode, Json<serde_json::Value>),
 > {
-    use rusty_mor_staked_inference_sdk::anthropic;
+    use pistachio::anthropic;
 
     let trace_id = ulid::Ulid::new().to_string();
     let request = anthropic::from_anthropic(body);
 
-    rusty_mor_staked_inference_sdk::access::audit_log(
+    pistachio::access::audit_log(
         &auth.0,
         "POST",
         "/v1/messages",
@@ -235,7 +235,7 @@ pub(super) async fn gw_anthropic_messages(
 
 // Auth info
 pub(super) async fn gw_auth_me(
-    auth: rusty_mor_staked_inference_sdk::access::Authenticated,
+    auth: pistachio::access::Authenticated,
 ) -> Json<serde_json::Value> {
     Json(serde_json::json!({
         "name": auth.0.name,

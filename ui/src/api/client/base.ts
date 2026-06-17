@@ -6,15 +6,9 @@
 
 import type { ApiResponse } from "../../types";
 
-// Detect if we're in a Tauri desktop webview (loaded from bundled files, not from the server).
-// Only Tauri needs an explicit API_BASE — everywhere else (localhost, hosted gateway, any domain),
-// the UI is served by the pistachio binary itself, so relative URLs work.
-const isTauri =
-  typeof window !== "undefined" &&
-  (window.location.protocol === "tauri:" ||
-    window.location.protocol === "asset:" ||
-    !!(window as any).__TAURI__);
-export const API_BASE = isTauri ? "http://localhost:19377" : "";
+// The UI is always served by the pistachio binary itself (localhost, hosted
+// gateway, or any domain), so relative URLs resolve against the serving origin.
+export const API_BASE = "";
 
 /** In-memory API key for gateway auth. Set via setGatewayKey(). Never stored to disk. */
 let gatewayApiKey: string | null = null;
@@ -67,7 +61,6 @@ export function prefixEndpoint(endpoint: string): string {
     endpoint.startsWith("/api/preferences") ||
     endpoint.startsWith("/api/templates") ||
     endpoint.startsWith("/api/cache") ||
-    endpoint.startsWith("/api/update") ||
     endpoint.startsWith("/catalog/") ||
     endpoint.startsWith("/ws/logs")
   ) {

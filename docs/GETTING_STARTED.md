@@ -30,6 +30,18 @@ cd ui && npm install && npm run build && cd ..
 
 The binary is now at `./target/release/pistachio`.
 
+> **Put `pistachio` on your PATH (optional).** Instead of running the binary by
+> path, install it into your Cargo bin directory:
+>
+> ```bash
+> cargo install --path .
+> ```
+>
+> After that, `pistachio` is on your PATH (assuming `~/.cargo/bin` is in it,
+> which `rustup` sets up) and the examples below work without the
+> `./target/release/` prefix. The embedded UI is baked in at build time, so build
+> `ui/dist/` first if you want the dashboard.
+
 ## 2. Configure your wallet
 
 The only required configuration is your wallet key:
@@ -99,6 +111,25 @@ for more concurrency. Pistachio handles restaking and reclaiming automatically.
 
 Full detail: [`docs/architecture/session-lifecycle.md`](architecture/session-lifecycle.md).
 
+## Updating
+
+There is no auto-update and nothing phones home. You update the same way you
+installed: pull the latest source and rebuild.
+
+```bash
+cd pistachio
+git pull
+
+# Rebuild the binary
+cargo build --release
+
+# Rebuild the UI if you use the dashboard
+cd ui && npm install && npm run build && cd ..
+
+# If you installed it on your PATH, reinstall to pick up the new build
+cargo install --path .
+```
+
 ## Model names
 
 Models can carry capability suffixes (`:web`, `:uncensored`, `:fast`, `:large`). Ask
@@ -121,4 +152,4 @@ are *different models*, not normalization - see the model docs for details.
 - [CONTRIBUTING](../CONTRIBUTING.md) - build, test, feature flags, code layout
 - [Architecture](architecture/README.md) - how the client is put together
 - [Provenance](../README.md#provenance) - optional signed inference receipts
-- [FORKING](FORKING.md) - repointing the release channel for your own fork
+- [FORKING](FORKING.md) - distributing and rebranding your own fork

@@ -1,7 +1,7 @@
-use rusty_mor_staked_inference_sdk::MorpheusClient;
+use pistachio::MorpheusClient;
 
 pub(super) async fn test_session(client: &MorpheusClient, model: String) -> anyhow::Result<()> {
-    use rusty_mor_staked_inference_sdk::MorRpc;
+    use pistachio::MorRpc;
 
     println!("Testing session approval flow for model: {}", model);
     println!("Loading marketplace data...");

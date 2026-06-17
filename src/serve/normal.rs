@@ -25,7 +25,7 @@ pub(crate) async fn run_normal_mode(
     bo: &str,
     x: &str,
 ) -> anyhow::Result<()> {
-    // Bind the port IMMEDIATELY so the Tauri loading page can connect
+    // Bind the port IMMEDIATELY so the loading page can connect
     // while we do the heavy chain init (session loading can take 60s+).
     let addr = format!("0.0.0.0:{}", port);
     let startup_listener = super::lifecycle::bind_with_recovery(port, &addr).await?;

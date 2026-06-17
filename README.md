@@ -103,6 +103,77 @@ curl http://localhost:19377/inference/v1/chat/completions \
 export ANTHROPIC_BASE_URL=http://localhost:19377/inference
 ```
 
+## Install on macOS
+
+Pistachio is distributed as source. You build it yourself - there is no
+Homebrew formula, no installer, no auto-updater, and nothing phones home. The
+steps below are macOS-specific but work the same on Linux.
+
+### 1. Prerequisites
+
+- **Rust** (stable) via [rustup](https://rustup.rs):
+  ```bash
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+  ```
+- **Node.js 22+** and **npm** - only needed if you build the web dashboard from
+  source. The server runs API-only without it.
+- A **Base wallet** (private key) funded with **MOR** (to stake) and a little
+  **ETH on Base** (for gas). No DRM3 account, NFT, or signup.
+
+### 2. Clone and build from source
+
+```bash
+git clone https://github.com/DRM3Labs-OSS/pistachio
+cd pistachio
+
+# Build the web UI first (the server embeds ui/dist/). Skip for API-only.
+cd ui && npm install && npm run build && cd ..
+
+# Build the release binary
+cargo build --release
+```
+
+The binary is at `target/release/pistachio`.
+
+### 3. Put `pistachio` on your PATH (optional)
+
+```bash
+cargo install --path .
+```
+
+This installs the `pistachio` CLI into `~/.cargo/bin` (which rustup adds to your
+PATH), so you can drop the `./target/release/` prefix. The UI is embedded at
+build time, so build `ui/dist/` before this step if you want the dashboard.
+
+### 4. Run it
+
+```bash
+export PISTACHIO_PRIVATE_KEY=0x...        # your Base wallet key
+
+pistachio serve                            # UI + API on http://localhost:19377
+# or, without installing: ./target/release/pistachio serve
+```
+
+Open <http://localhost:19377> for the dashboard. The server listens on port
+`19377` by default; change it with `--port` or `PISTACHIO_PORT`. Run
+`pistachio doctor` first to confirm wallet, RPC, ETH, MOR, and providers are
+ready.
+
+### 5. Update (manual, from source)
+
+There is no auto-update. To move to a newer version, pull and rebuild:
+
+```bash
+cd pistachio
+git pull
+cd ui && npm install && npm run build && cd ..   # if you use the dashboard
+cargo build --release
+cargo install --path .                            # if you installed it on PATH
+```
+
+A full walkthrough with troubleshooting lives in
+[`docs/GETTING_STARTED.md`](docs/GETTING_STARTED.md).
+
 ## Cargo features
 
 | Feature | Default | What it enables |
@@ -174,7 +245,7 @@ MIT © DRM3 Labs Corp. See [`LICENSE`](LICENSE).
 
 The "Powered by DRM3 Labs Corp." attribution, the Pistachio name, and the
 `drm3-provenance` component name are kept as attribution (MIT does not require
-this; the project ships them anyway). To repoint a fork at your own release
-channel, see [`docs/FORKING.md`](docs/FORKING.md).
+this; the project ships them anyway). For guidance on distributing and
+rebranding your own fork, see [`docs/FORKING.md`](docs/FORKING.md).
 
 Created by [@robertjchristian](https://github.com/robertjchristian).

@@ -14,11 +14,11 @@
 use alloy::primitives::U256;
 use std::collections::HashMap;
 
-use rusty_mor_staked_inference_sdk::receipt_store::SessionReceipt;
-use rusty_mor_staked_inference_sdk::routes::sessions::expired_reconcile::{
+use pistachio::receipt_store::SessionReceipt;
+use pistachio::routes::sessions::expired_reconcile::{
     reconcile_expired, ExpiredReconcileInput,
 };
-use rusty_mor_staked_inference_sdk::wallet::{EnumeratedSession, SessionEnumeration};
+use pistachio::wallet::{EnumeratedSession, SessionEnumeration};
 
 #[test]
 fn total_reclaimable_comes_from_chain_stake_not_receipt_join() {

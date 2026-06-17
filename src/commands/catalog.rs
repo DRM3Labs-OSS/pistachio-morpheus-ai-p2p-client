@@ -1,5 +1,5 @@
 use crate::cli::*;
-use rusty_mor_staked_inference_sdk::{
+use pistachio::{
     ChatRequest, HealthStatus, Message, ModelFamily, ModelFilter, ModelSize, MorpheusClient,
     SelectionStrategy,
 };

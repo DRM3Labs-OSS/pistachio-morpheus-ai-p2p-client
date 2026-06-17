@@ -8,7 +8,7 @@
 //! to the JSON with no struct change and it compiled and ran green) is the
 //! real bug. This test guards the loud-failure behavior.
 
-use rusty_mor_staked_inference_sdk::StaticModel;
+use pistachio::StaticModel;
 
 /// Snippet of `mor-gateway.json` exactly as it ships today — `status` and
 /// `lanes` included alongside the declared struct fields.

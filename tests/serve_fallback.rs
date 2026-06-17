@@ -16,7 +16,7 @@
 //! would hide the bug).
 
 use axum::routing::{get, post, Router};
-use rusty_mor_staked_inference_sdk::serve::reduced_mode_app;
+use pistachio::serve::reduced_mode_app;
 use tempfile::TempDir;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};

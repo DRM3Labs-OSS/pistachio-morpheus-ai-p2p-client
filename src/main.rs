@@ -12,7 +12,7 @@ mod server;
 
 use clap::Parser;
 use cli::*;
-use rusty_mor_staked_inference_sdk::init_tracing;
+use pistachio::init_tracing;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

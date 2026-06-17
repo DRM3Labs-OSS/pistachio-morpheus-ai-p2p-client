@@ -1,36 +1,19 @@
 # Forking Pistachio
 
 Pistachio is MIT-licensed (see [`LICENSE`](../LICENSE)). You are free to fork,
-rebrand, and redistribute it. This doc covers the one thing you need to change
-to point a fork at your own release channel, plus what is intentionally kept as
-attribution.
+rebrand, and redistribute it. This doc covers how distribution works and what is
+intentionally kept as attribution.
 
-## Change ONE constant to point at your own release channel
+## Distribution is build-from-source
 
-The in-app self-update path (the "Install & Restart" button and
-`POST /admin/api/update/install`) resolves release binaries from a single
-GitHub `owner/repo`. That value lives in exactly one place:
+This OSS build is the Rust SDK only: a CLI, an HTTP server, and the embedded web
+UI. There is no desktop shell, no auto-updater, and no phone-home. You build it
+from source and run the binary yourself.
 
-```rust
-// src/routes/update.rs
-pub const RELEASE_CHANNEL: &str = "drm3labs/drm3-releases";
-```
-
-Every release/update code path reads `RELEASE_CHANNEL`. To repoint a fork at
-your own published binaries, change this one line:
-
-```rust
-pub const RELEASE_CHANNEL: &str = "your-org/your-releases";
-```
-
-That is the only edit required to decouple the self-update flow from DRM3's
-release infrastructure. The asset naming convention is
-`pistachio-{darwin|linux}-{arm64|amd64}` with a sibling `.sha256`
-(see `src/routes/update_install.rs`).
-
-`drm3labs/drm3-releases` is **DRM3's** release channel today. Over time this is
-expected to move to a Morpheus-community channel; when it does, the move is a
-one-line change here.
+To distribute a fork, publish your source and let users build it with
+`cargo build --release` or `cargo install --path .`. Updates are manual: users
+`git pull` and rebuild. See the README "Install on macOS" section for the full
+walkthrough.
 
 ## What is kept as attribution (and why)
 

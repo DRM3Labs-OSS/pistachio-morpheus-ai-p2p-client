@@ -128,10 +128,9 @@ pub async fn clear_wallet() -> Result<Json<serde_json::Value>, (StatusCode, Json
 /// Used after setting a private key or claiming a pass so the server
 /// re-initializes from scratch with the new config.
 ///
-/// In CLI mode: exits the process (user restarts manually or the shell
-/// script loops). In desktop mode: also exits, but the Tauri wrapper
-/// should detect the exit and relaunch. The port auto-recovery in
-/// serve::run() handles any stale port bindings on restart.
+/// Exits the process (the user restarts manually or the shell script loops).
+/// The port auto-recovery in serve::run() handles any stale port bindings on
+/// restart.
 pub async fn reload() -> Json<serde_json::Value> {
     tracing::info!("Reload requested. Relaunching process.");
     tokio::spawn(async {

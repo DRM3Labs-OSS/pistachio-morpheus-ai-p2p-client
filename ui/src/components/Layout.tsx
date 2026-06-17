@@ -4,8 +4,6 @@ import { useDataStore } from "../stores/dataStore";
 import { buildMorBuckets, formatMor } from "../lib/morBuckets";
 import { AlertBanner } from "./AlertBanner";
 import { ApiKeyBanner } from "./ApiKeyGate";
-import UpdateModal from "./UpdateModal";
-import UpdateBanner from "./UpdateBanner";
 import { useSdkHealth } from "./layout/useSdkHealth";
 import { useTokenPrices, useTelemetryCount } from "./layout/useLayoutPolls";
 import { MobileTopBar } from "./layout/MobileTopBar";
@@ -133,9 +131,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Main content */}
       <main className="lg:pl-64 h-screen flex flex-col overflow-hidden pt-14 lg:pt-0">
         <ApiKeyBanner />
-        {sdkStatusData?.version && !sdkStatusData?.isGateway && (
-          <UpdateBanner currentVersion={sdkStatusData.version} />
-        )}
         <AlertBanner />
         {sdkStatus === "offline" ? (
           <OfflineScreen />
@@ -158,12 +153,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </main>
-
-      {/* Version update notification — only in local install mode, not hosted gateway demo.
-          Gateway users can't self-update and see the hosted instance version which is managed by DRM3. */}
-      {sdkStatusData?.version && !sdkStatusData?.isGateway && (
-        <UpdateModal currentVersion={sdkStatusData.version} />
-      )}
     </div>
   );
 }

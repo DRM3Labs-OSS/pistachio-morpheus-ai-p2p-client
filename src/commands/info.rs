@@ -4,7 +4,7 @@ pub async fn handle_info(_output: OutputFormat) -> anyhow::Result<()> {
     println!("pistachio v{}", env!("CARGO_PKG_VERSION"));
     println!();
 
-    let config = rusty_mor_staked_inference_sdk::Config::from_env()?;
+    let config = pistachio::Config::from_env()?;
     if let Some(ref addr) = config.wallet_address {
         println!("Wallet:  {}", addr);
     } else {

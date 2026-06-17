@@ -23,7 +23,7 @@
 //! ## Quick Start
 //!
 //! ```rust,ignore
-//! use rusty_mor_staked_inference_sdk::{MorpheusClient, ChatRequest, Message};
+//! use pistachio::{MorpheusClient, ChatRequest, Message};
 //!
 //! #[tokio::main]
 //! async fn main() -> anyhow::Result<()> {

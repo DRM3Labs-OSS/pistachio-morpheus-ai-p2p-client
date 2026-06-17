@@ -8,7 +8,7 @@
 //! `StaticModel` declares `deny_unknown_fields`. This test guards against
 //! regression.
 
-use rusty_mor_staked_inference_sdk::Catalog;
+use pistachio::Catalog;
 
 #[test]
 fn catalog_loads_required_static_fields() {

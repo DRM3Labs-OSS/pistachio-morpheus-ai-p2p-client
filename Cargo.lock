@@ -3062,6 +3062,58 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8b870d8c151b6f2fb93e84a13146138f05d02ed11c7e7c54f8826aaaf7c9f184"
 
 [[package]]
+name = "pistachio"
+version = "0.31.0"
+dependencies = [
+ "aes",
+ "alloy",
+ "alloy-primitives",
+ "alloy-sol-types",
+ "anyhow",
+ "assert_matches",
+ "async-channel",
+ "async-stream",
+ "axum",
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "ctr",
+ "dirs",
+ "dotenvy",
+ "drm3-base-rpc",
+ "drm3-provenance",
+ "futures",
+ "hex",
+ "hmac",
+ "k256",
+ "mime_guess",
+ "rand 0.8.5",
+ "reqwest",
+ "rusqlite",
+ "rust-embed",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sha3",
+ "socket2 0.5.10",
+ "statrs",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tokio-stream",
+ "tokio-test",
+ "toml",
+ "tower",
+ "tower-http",
+ "tracing",
+ "tracing-subscriber",
+ "ulid",
+ "uuid",
+ "zeroize",
+]
+
+[[package]]
 name = "pkcs8"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3646,58 +3698,6 @@ dependencies = [
  "quick-error",
  "tempfile",
  "wait-timeout",
-]
-
-[[package]]
-name = "rusty-mor-staked-inference-sdk"
-version = "0.31.0"
-dependencies = [
- "aes",
- "alloy",
- "alloy-primitives",
- "alloy-sol-types",
- "anyhow",
- "assert_matches",
- "async-channel",
- "async-stream",
- "axum",
- "base64 0.22.1",
- "chrono",
- "clap",
- "ctr",
- "dirs",
- "dotenvy",
- "drm3-base-rpc",
- "drm3-provenance",
- "futures",
- "hex",
- "hmac",
- "k256",
- "mime_guess",
- "rand 0.8.5",
- "reqwest",
- "rusqlite",
- "rust-embed",
- "schemars",
- "serde",
- "serde_json",
- "sha2",
- "sha3",
- "socket2 0.5.10",
- "statrs",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tokio-stream",
- "tokio-test",
- "toml",
- "tower",
- "tower-http",
- "tracing",
- "tracing-subscriber",
- "ulid",
- "uuid",
- "zeroize",
 ]
 
 [[package]]

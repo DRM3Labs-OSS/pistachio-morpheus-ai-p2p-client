@@ -4,7 +4,7 @@ mod handlers;
 
 use axum::routing::{get, post};
 use axum::{Extension, Router};
-use rusty_mor_staked_inference_sdk::MorpheusClient;
+use pistachio::MorpheusClient;
 use std::sync::Arc;
 use tower_http::cors::{Any, CorsLayer};
 
@@ -27,7 +27,7 @@ pub async fn run(port: u16, api_key: Option<String>) -> anyhow::Result<()> {
         total_sessions, lane_stats.max
     );
 
-    let access_config = Arc::new(rusty_mor_staked_inference_sdk::access::AccessConfig::from_env());
+    let access_config = Arc::new(pistachio::access::AccessConfig::from_env());
     println!(
         "Auth: required (admin emails: {}, API keys: {})",
         access_config.admin_emails.len(),

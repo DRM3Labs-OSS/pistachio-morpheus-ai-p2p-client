@@ -2,7 +2,7 @@ use crate::cli::*;
 
 #[cfg(feature = "cli")]
 pub async fn handle_keys(output: OutputFormat, action: KeysAction) -> anyhow::Result<()> {
-    let ks = rusty_mor_staked_inference_sdk::keystore::KeyStore::open()
+    let ks = pistachio::keystore::KeyStore::open()
         .map_err(|e| anyhow::anyhow!(e))?;
 
     match action {
@@ -87,7 +87,7 @@ pub async fn handle_keys(output: OutputFormat, action: KeysAction) -> anyhow::Re
 
 #[cfg(feature = "cli")]
 pub async fn handle_groups(output: OutputFormat, action: GroupsAction) -> anyhow::Result<()> {
-    let ks = rusty_mor_staked_inference_sdk::keystore::KeyStore::open()
+    let ks = pistachio::keystore::KeyStore::open()
         .map_err(|e| anyhow::anyhow!(e))?;
 
     match action {

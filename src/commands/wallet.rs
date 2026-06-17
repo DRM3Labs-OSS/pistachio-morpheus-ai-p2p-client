@@ -1,5 +1,5 @@
 use crate::cli::*;
-use rusty_mor_staked_inference_sdk::MorpheusClient;
+use pistachio::MorpheusClient;
 
 pub async fn handle_wallet(output: OutputFormat, action: WalletAction) -> anyhow::Result<()> {
     let client = MorpheusClient::from_env().await?;
