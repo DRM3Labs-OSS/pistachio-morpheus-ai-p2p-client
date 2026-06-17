@@ -4,49 +4,15 @@ Everything from "user clicks Stake" to "session exists on Base mainnet."
 
 ## The Layers
 
-```
-User clicks "Stake 5 MOR on glm-4.7"
-        │
-        ▼
-┌─ Pistachio UI ──────────────────────────────┐
-│  POST /api/sessions  {model, stake}          │
-└──────────────────────────────────────────────┘
-        │
-        ▼
-┌─ Pistachio Rust Server ─────────────────────┐
-│  1. Find bid in marketplace cache            │
-│  2. TCP to provider: session.request         │
-│     → gets approval bytes + signature        │
-│  3. On-chain tx: openSession(...)            │
-│     → uses alloy to build, sign, send        │
-└──────────────────────────────────────────────┘
-        │
-        ▼
-┌─ Alloy (Rust library) ─────────────────────┐
-│  - Builds the transaction calldata           │
-│  - Signs with the wallet's private key       │
-│  - Assigns a nonce (CachedNonceManager)      │
-│  - Sends via HTTP to the RPC endpoint        │
-│  - Waits for the receipt (tx confirmation)   │
-└──────────────────────────────────────────────┘
-        │
-        ▼
-┌─ Alchemy RPC (HTTP endpoint) ──────────────┐
-│  - Receives eth_sendRawTransaction           │
-│  - Forwards to Base L2 sequencer             │
-│  - Returns tx hash                           │
-│  - Later: eth_getTransactionReceipt          │
-└──────────────────────────────────────────────┘
-        │
-        ▼
-┌─ Base L2 Chain ────────────────────────────┐
-│  - Sequencer includes tx in next block       │
-│  - EVM executes openSession() on Diamond     │
-│  - Diamond proxy delegates to SessionRouter  │
-│  - SessionRouter validates + creates session │
-│  - Emits SessionOpened(user, sessionId, ...) │
-│  - Block confirmed (~2 seconds on Base)      │
-└──────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    u["User clicks &quot;Stake 5 MOR on glm-4.7&quot;"]
+    ui["Pistachio UI<br/>POST /admin/api/sessions {model, stake}"]
+    srv["Pistachio Rust Server<br/>1. Find bid in marketplace cache<br/>2. TCP to provider: session.request → approval bytes + signature<br/>3. On-chain tx: openSession(...) via alloy (build, sign, send)"]
+    alloy["Alloy (Rust library)<br/>Builds calldata · signs with wallet key<br/>Assigns nonce (CachedNonceManager)<br/>Sends over HTTP to RPC · waits for receipt"]
+    rpc["RPC endpoint (HTTP)<br/>Receives eth_sendRawTransaction<br/>Forwards to Base L2 sequencer · returns tx hash<br/>Later: eth_getTransactionReceipt"]
+    chain["Base L2 Chain<br/>Sequencer includes tx in next block<br/>EVM executes openSession() on Diamond<br/>Diamond proxy delegates to SessionRouter<br/>SessionRouter validates + creates session<br/>Emits SessionOpened(...) · block confirmed (~2s)"]
+    u --> ui --> srv --> alloy --> rpc --> chain
 ```
 
 ## What is Alloy?
@@ -67,7 +33,7 @@ Key types in our code:
 - `SigningProvider` — RootProvider + wallet signer + nonce manager + gas filler
 - `ProviderBuilder` — builds the provider stack with fillers
 
-File: `src/contracts/signing.rs:34-54` (type definition), `src/contracts/signing.rs:68-118` (construction)
+File: `src/contracts/signing/mod.rs` (`SigningProvider` type definition and construction)
 
 ## What is a Nonce?
 
@@ -93,7 +59,7 @@ the mempool waiting for A. If A is dropped (gas too low), B is stuck forever.
 - If a tx drops, the local counter is ahead of chain → subsequent txs fail
 - Fix: reconstruct the signing client (re-reads nonce from chain)
 
-File: `src/contracts/signing.rs:14-27` (documentation), line 91 (initialization)
+File: `src/contracts/signing/mod.rs` (nonce filler setup and signing-client construction)
 
 ## What is the Diamond Contract?
 
@@ -101,18 +67,19 @@ The Morpheus protocol uses the **EIP-2535 Diamond** pattern. One contract
 address (`0x6aBE1d282f72B474E54527D93b979A4f64d3030a`) that delegates calls
 to different **facets** (sub-contracts) based on the function selector.
 
-```
-Diamond (0x6aBE...)
-  ├─ SessionRouter facet  → openSession, closeSession, getSession
-  ├─ Marketplace facet    → getBid, getActiveBids
-  ├─ ProviderRegistry     → getProvider, getEndpoint
-  └─ ModelRegistry        → getModel, getModelName
+```mermaid
+flowchart LR
+    d["Diamond (0x6aBE...)"]
+    d --> sr["SessionRouter facet<br/>openSession · closeSession · getSession"]
+    d --> mp["Marketplace facet<br/>getBid · getActiveBids"]
+    d --> pr["ProviderRegistry<br/>getProvider · getEndpoint"]
+    d --> mr["ModelRegistry<br/>getModel · getModelName"]
 ```
 
 Pistachio calls the Diamond address for everything. The Diamond routes
 each call to the correct facet automatically.
 
-File: `src/contracts/diamond.rs` (read-only calls), `src/contracts/signing.rs` (write calls)
+File: `src/contracts/diamond/` (read-only calls), `src/contracts/signing/` (write calls)
 
 ## What is Multicall3?
 
@@ -136,10 +103,11 @@ When Multicall3 calls `openSession`, the Diamond sees `msg.sender = Multicall3`
 (not the user's wallet). If the SessionRouter validates that the caller
 matches the approval signer, the call reverts because the addresses don't match.
 
-**This is why our batch staking fails silently.** The Multicall3 tx succeeds
-(status=1) because we set `allowFailure: true` on each inner call. But every
-inner `openSession` reverts because msg.sender is wrong. The receipt has
-0 logs and 0 events — no sessions were created.
+**This is why Multicall3 batch staking was removed.** The Multicall3 tx
+succeeded (status=1) because `allowFailure: true` was set on each inner call.
+But every inner `openSession` reverted because msg.sender was wrong: the
+receipt had 0 logs and 0 events, so no sessions were created. Pistachio now
+sends concurrent individual transactions instead (see below).
 
 ```
 User wallet: 0x8b54...6860
@@ -151,7 +119,7 @@ openSession checks: require(msg.sender == approval.user)
   → REVERT (silently swallowed by allowFailure)
 ```
 
-File: `src/contracts/multicall.rs` (our implementation), receipt log analysis proves 0 events
+File: `src/contracts/multicall.rs` (kept as a documented postmortem; the executable Multicall3 batch-open code has been removed)
 
 ### Correct Approach: Concurrent Individual Transactions
 
@@ -159,12 +127,15 @@ Instead of Multicall3, send N individual `openSession` transactions
 concurrently. CachedNonceManager assigns nonces N through N+48. All txs
 hit the mempool at once and mine in 1-2 blocks (~4-6 seconds).
 
-```
-Send concurrently (not sequentially):
-tx1: nonce=502, openSession(modelA)  ─┐
-tx2: nonce=503, openSession(modelB)  ─┤ all sent within ~100ms
-tx3: nonce=504, openSession(modelC)  ─┘
-                                       mine in block 12345 (~2s later)
+```mermaid
+flowchart LR
+    s["Send concurrently<br/>(within ~100ms)"]
+    s --> t1["tx1: nonce=502<br/>openSession(modelA)"]
+    s --> t2["tx2: nonce=503<br/>openSession(modelB)"]
+    s --> t3["tx3: nonce=504<br/>openSession(modelC)"]
+    t1 --> b["mined in block 12345 (~2s later)"]
+    t2 --> b
+    t3 --> b
 ```
 
 This is nearly as fast as Multicall3 but preserves msg.sender.
@@ -193,7 +164,7 @@ This is nearly as fast as Multicall3 but preserves msg.sender.
    → Set provider endpoint for the session's provider
 ```
 
-File: `src/routes/sessions/create.rs:14-620` (single session flow)
+File: `src/routes/sessions/create.rs` (single session flow); on-chain open in `src/contracts/open.rs` (`open_session_with_approval`)
 
 ## The closeSession Flow
 

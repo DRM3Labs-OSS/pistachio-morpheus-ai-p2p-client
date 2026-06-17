@@ -136,18 +136,15 @@ Tokenized inference access is emerging as an asset class. Two protocols offer pe
 | **Market cap** | ~$9M (MOR at $1.30) | ~$300M+ (VVV at $7) |
 | **Gateway cut** | ~30% markup over direct | N/A (DIEM is the only path) |
 
-**Key insight:** Using Pistachio (consumer node, direct P2P) gets you $1/day of inference for ~$320 in MOR. The Morpheus gateway API charges ~$650 for the same $1/day - a ~30% markup for the convenience of a centralized endpoint.
+**Key point:** Using Pistachio (consumer node, direct P2P) gets you $1/day of inference for ~$320 in MOR. The Morpheus gateway API charges ~$650 for the same $1/day - a ~30% markup for the convenience of a centralized endpoint. Pistachio eliminates that markup: direct-to-provider, no middleman, no 30% cut.
 
-Pistachio eliminates that markup. Direct-to-provider, no middleman, no 30% cut.
-
-**Alpha signal:** MOR is 24-62% cheaper than DIEM for equivalent daily compute access. At a $9M market cap vs $300M+, the market hasn't priced in this equivalence. If tokenized inference access becomes a recognized asset class, MOR reprices toward parity with DIEM on a per-dollar-of-daily-compute basis.
+The cross-protocol figures above are directional comparisons of staking economics, not investment advice. None of these numbers are produced or tracked by Pistachio itself; treat them as background context that changes with market and network state.
 
 ## Open Questions
 
 - The Pistachio direct stake ratio should be periodically recalculated from current `computeBalance` and `totalMORSupply`.
 - The direct-vs-gateway price comparison should be treated as directional until current gateway rates are rechecked.
-- MOR:DIEM parity tracking belongs in product analytics, not in the as-built Pistachio docs.
 
 ---
 
-*Data current as of April 2026. Staking factors and session durations change with network state.*
+*Data current as of April 2026. Staking factors and session durations change with network state. This document compares external staking options for reference; only the Pistachio (Diamond) column describes this client's own behavior.*

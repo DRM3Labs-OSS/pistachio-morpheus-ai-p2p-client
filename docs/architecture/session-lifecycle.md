@@ -4,23 +4,24 @@
 
 ## The Flow
 
-```
-STAKE  →  COOLDOWN  →  USE  →  CLOSE  →  MOR RETURNS
- ~8s       30s        ∞        ~3s       immediate
+```mermaid
+flowchart LR
+    stake["STAKE<br/>~8s"] --> cooldown["COOLDOWN<br/>30s"] --> use["USE<br/>∞"] --> close["CLOSE<br/>~3s"] --> ret["MOR RETURNS<br/>immediate"]
 ```
 
 ### 1. Stake (openSession)
 
 The user stakes MOR to open a session with a provider for a model.
 
-```
-User clicks "Stake" (or the plan manager auto-stakes)
-  → Find bid in marketplace cache (model → provider + bid ID)
-  → TCP to provider: session.request (get approval)
-  → On-chain tx: openSession(user, stake, approval, sig)
-  → Provider validates, contract locks MOR, emits SessionOpened
-  → Session ID extracted from receipt logs
-  → Added to local pool with provider_endpoint stored
+```mermaid
+flowchart TD
+    a["User clicks Stake (or the plan manager auto-stakes)"]
+    a --> b["Find bid in marketplace cache (model to provider + bid ID)"]
+    b --> c["TCP to provider: session.request (get approval)"]
+    c --> d["On-chain tx: openSession(user, stake, approval, sig)"]
+    d --> e["Provider validates, contract locks MOR, emits SessionOpened"]
+    e --> f["Session ID extracted from receipt logs"]
+    f --> g["Added to local pool with provider_endpoint stored"]
 ```
 
 **Batch staking (v0.15.22+):** N models stake concurrently. Each gets
@@ -52,13 +53,14 @@ on current providers); the full stake returns on close.
 
 **This is the critical fix from v0.15.30.**
 
-```
-Close request
-  → Look up stored provider_endpoint (set at stake time)
-  → TCP to provider: session.report (get signed receipt)
-  → Provider signs: "session was used, here's my receipt"
-  → On-chain tx: closeSession(sessionId, providerReport)
-  → closeoutType=0 (normal) → MOR returns IMMEDIATELY
+```mermaid
+flowchart TD
+    a["Close request"]
+    a --> b["Look up stored provider_endpoint (set at stake time)"]
+    b --> c["TCP to provider: session.report (get signed receipt)"]
+    c --> d["Provider signs: session was used, here is my receipt"]
+    d --> e["On-chain tx: closeSession(sessionId, providerReport)"]
+    e --> f["closeoutType=0 (normal): MOR returns IMMEDIATELY"]
 ```
 
 **Before v0.15.30:** Every close was a dispute (closeoutType=1)

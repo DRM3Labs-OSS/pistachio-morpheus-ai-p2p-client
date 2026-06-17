@@ -26,21 +26,16 @@ This is a raw ECIES ciphertext — the provider encrypted with the key from a pr
 
 ## Protocol Behavior (Verified)
 
-```
-┌─────────┐          ┌──────────┐
-│ Client  │          │ Provider │
-└────┬────┘          └────┬─────┘
-     │                     │
-     │ ── TCP connect ──>  │
-     │                     │
-     │ ── session.request ──> │  (sends our pubkey, bid_id, signature)
-     │ <── approval + provider pubkey ── │  (key exchange done on THIS connection)
-     │                     │
-     │ ── session.prompt ──>  │  (prompt sent on SAME connection)
-     │ <── response (plain JSON) ── │  (because key context is on this socket)
-     │                     │
-     │ ── TCP close ──>    │
-     └─────────────────────┘
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant P as Provider
+    C->>P: TCP connect
+    C->>P: session.request (our pubkey, bid_id, signature)
+    P-->>C: approval + provider pubkey (key exchange done on THIS connection)
+    C->>P: session.prompt (sent on SAME connection)
+    P-->>C: response (plain JSON — key context is on this socket)
+    C->>P: TCP close
 ```
 
 If you open a NEW TCP connection and send `session.prompt` without `session.request`:

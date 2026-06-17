@@ -14,14 +14,19 @@ The auto-staker manages session staking automatically. Pick a template, start it
 
 ## Stock Templates
 
+Pistachio ships a large set of stock templates (all-in single-model, model-family,
+strategy, capability, and use-case presets). A few examples:
+
 | Template | Models | MOR/session | Strategy |
 |---|---|---|---|
-| **Core Models** | 13 proven models | 7 | Percentage (balanced fill) |
-| **Top Models** | kimi-k2.5, glm-5, glm-5.1, kimi-k2.6 | 10 | Fixed (10 each) |
-| **Rob's Mixed Tape** | MiniMax-M2.5, Kimi K2.5, Qwen3 Next 80B | 20 | Fixed (2 each) |
-| **Fast Models** | GLM 4.7 Flash, Llama 3.2 3B, Hermes 4 14B | 20 | Fixed (3 each) |
+| **Core Models** | 6 throughput-tested models (balanced fill) | 20 | Percentage |
+| **Top Models** | Kimi K2.5, GLM-5, GLM 5.1, Kimi K2.6 (10 each, 40 lanes) | 10 | Fixed |
+| **Rob's Mixed Tape** | MiniMax-M2.5, Kimi K2.5, Qwen3 Next 80B (2 each, 6 lanes) | 20 | Fixed |
+| **Fast Models** | Fastest low-latency models (3 each) | 20 | Fixed |
 
-See Auto-Staker page in the dashboard for the full list.
+The stock list changes as the marketplace changes. The Auto-Staker page in the
+dashboard always shows the current full list with exact targets — treat it as the
+source of truth (`src/plan/templates.rs`).
 
 ## Modes
 

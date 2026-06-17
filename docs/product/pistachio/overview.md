@@ -8,8 +8,9 @@ Think of it like Docker Desktop, but for AI inference.
 
 ## How It Works
 
-```
-You → Pistachio (localhost:19377) → Morpheus Network → AI Providers
+```mermaid
+flowchart LR
+    you([You]) --> pist["Pistachio<br/>(localhost:19377)"] --> net["Morpheus Network"] --> prov["AI Providers"]
 ```
 
 1. **Pistachio runs locally** on your machine
@@ -190,33 +191,19 @@ pistachio serve                     # runs indefinitely, auto-restakes sessions
 - Multiple concurrent sessions for parallel request capacity
 - Plan manager auto-restakes expiring sessions — no manual intervention
 
-Pistachio is used in production as a headless inference backend on both Fly.io and bare-metal Linux.
+The same binary runs headless on a Fly.io machine, a Docker container, or bare-metal Linux — anywhere it can reach a Base RPC and provider endpoints.
 
 ## Architecture
 
-```
-┌─────────────────────────────────┐
-│  Pistachio Binary (single file)  │
-│                                 │
-│  ┌──────────┐  ┌──────────────┐ │
-│  │ React UI │  │ Axum Server  │ │
-│  │(embedded)│  │ Port 19377   │ │
-│  └──────────┘  └──────────────┘ │
-│        │              │         │
-│  ┌─────┴──────────────┴───────┐ │
-│  │     Morpheus SDK Core      │ │
-│  │  Sessions · Lanes · RPC    │ │
-│  └────────────────────────────┘ │
-│              │                  │
-└──────────────┼──────────────────┘
-               │
-    ┌──────────┴──────────┐
-    │  Base Chain (L2)    │
-    │  Smart Contracts    │
-    └──────────┬──────────┘
-               │
-    ┌──────────┴──────────┐
-    │   AI Providers      │
-    │   (MOR RPC Protocol)│
-    └─────────────────────┘
+```mermaid
+flowchart TD
+    subgraph binary["Pistachio Binary (single file)"]
+        ui["React UI (embedded)"]
+        server["Axum Server, port 19377"]
+        core["Morpheus SDK Core<br/>Sessions · Lanes · RPC"]
+        ui --> core
+        server --> core
+    end
+    core --> chain["Base Chain (L2)<br/>Smart Contracts"]
+    chain --> providers["AI Providers<br/>(MOR-RPC protocol)"]
 ```

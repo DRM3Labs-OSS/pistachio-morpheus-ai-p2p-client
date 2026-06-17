@@ -12,18 +12,14 @@ This document shares those findings and proposes five areas where the Morpheus p
 
 ## Architecture
 
-```
-                         +-------------------+
-                         |  Diamond Contract  |
-                         |   (Compute, Base)  |
-                         +--------+----------+
-                        RPC /            \ RPC
-                           /              \
-              +-----------+--+        +---+-----------+
-              |  Consumer    |  TCP   |   Provider    |
-              |  Node        +--------+   Node        |
-              |  (Pistachio) | MOR RPC|  (proxy-router)|
-              +--------------+--------+---------------+
+```mermaid
+flowchart TD
+    diamond["Diamond Contract<br/>(Compute, Base)"]
+    consumer["Consumer Node<br/>(Pistachio)"]
+    provider["Provider Node<br/>(proxy-router)"]
+    consumer -->|RPC| diamond
+    provider -->|RPC| diamond
+    consumer <-->|"TCP / MOR RPC"| provider
 ```
 
 Both sides interact with the same Diamond contract via RPC. Consumer and provider communicate directly over TCP using the MOR RPC protocol. There is no intermediary.

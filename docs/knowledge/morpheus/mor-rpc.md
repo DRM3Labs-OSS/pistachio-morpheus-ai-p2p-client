@@ -403,25 +403,22 @@ Step 7 HMACs over `IV || ciphertext`, not just `ciphertext`. This matches go-eth
 
 ## Full Sequence (Happy Path)
 
-```
-Consumer                         Provider                     Diamond (Base L2)
-   │                                │                              │
-   │── TCP #1: session.request ────▶│                              │
-   │◀── approval + sig + pubkey ────│                              │
-   │                                │                              │
-   │── openSession(stake,approval) ────────────────────────────────▶│
-   │◀── SessionOpened(sessionId) ──────────────────────────────────│
-   │                                │                              │
-   │    [30s cooldown]              │                              │
-   │                                │                              │
-   │── TCP #2: session.prompt ─────▶│                              │
-   │◀── AI response (plain/ECIES) ──│                              │
-   │                                │                              │
-   │── TCP #3: session.report ─────▶│                              │
-   │◀── signed receipt (TPS/TTFT) ──│                              │
-   │                                │                              │
-   │── closeSession(receipt) ──────────────────────────────────────▶│
-   │◀── MOR returned ─────────────────────────────────────────────│
+```mermaid
+sequenceDiagram
+    participant C as Consumer
+    participant P as Provider
+    participant D as Diamond (Base L2)
+    C->>P: TCP #1: session.request
+    P-->>C: approval + sig + pubkey
+    C->>D: openSession(stake, approval)
+    D-->>C: SessionOpened(sessionId)
+    Note over C: 30s cooldown
+    C->>P: TCP #2: session.prompt
+    P-->>C: AI response (plain / ECIES)
+    C->>P: TCP #3: session.report
+    P-->>C: signed receipt (TPS / TTFT)
+    C->>D: closeSession(receipt)
+    D-->>C: MOR returned
 ```
 
 ---

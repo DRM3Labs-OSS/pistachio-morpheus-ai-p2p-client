@@ -63,29 +63,16 @@ current bucket and cannot be reclaimed by the UI.
 
 ## Session Lifecycle
 
-```
-1. MOR in your wallet
-    ↓
-2. Approve + Open (MOR transfers to Inference Contract)
-    ↓
-3. Session active (stake reserved for inference)
-    ↓
-    ┌─────────────────────────┬──────────────────────────┐
-    │  PATH A: Natural Expiry │  PATH B: Early Close     │
-    │  (close after endsAt)   │  (close before endsAt)   │
-    │                         │                          │
-    │  C-node closes ~1 min   │  User requests close     │
-    │  after expiry           │  via API                 │
-    │                         │                          │
-    │  NO timelock            │  On-hold queue           │
-    │  Full stake returned    │  releaseAt = next UTC    │
-    │  in same close tx       │  midnight + 1 day        │
-    │                         │                          │
-    │  → MOR in wallet        │  → withdrawUserStakes    │
-    │                         │    after timelock clears  │
-    └─────────────────────────┴──────────────────────────┘
-    ↓
-7. MOR back in your wallet
+```mermaid
+flowchart TD
+    s1["1. MOR in your wallet"] --> s2["2. Approve + Open<br/>(MOR transfers to Inference Contract)"]
+    s2 --> s3["3. Session active<br/>(stake reserved for inference)"]
+    s3 --> a["PATH A: Natural Expiry<br/>(close after endsAt)"]
+    s3 --> b["PATH B: Early Close<br/>(close before endsAt)"]
+    a --> a1["Consumer node closes ~1 min after expiry.<br/>No timelock. Full stake returned in same close tx."]
+    b --> b1["User requests close via API.<br/>On-hold queue; releaseAt = next UTC midnight + 1 day."]
+    a1 --> done["MOR back in your wallet"]
+    b1 --> withdraw["withdrawUserStakes after timelock clears"] --> done
 ```
 
 ## Why We Never Close Early

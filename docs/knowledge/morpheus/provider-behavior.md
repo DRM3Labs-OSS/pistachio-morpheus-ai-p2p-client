@@ -6,7 +6,7 @@ Status: verified behavior and active caveats from live provider testing.
 
 Pistachio's active MOR RPC path opens a fresh TCP connection for each message, writes JSON plus a newline, flushes, shuts down the write side, then reads until the response is valid JSON or the timeout fires.
 
-This is the behavior implemented in `src/morrpc/mod.rs::send`.
+This is the behavior implemented in `src/morrpc/persistent.rs`.
 
 ## Session Initialization
 
@@ -22,7 +22,7 @@ Streaming MOR RPC remains unreliable. Pistachio uses non-streaming provider resp
 
 ## Blocked Providers
 
-Some endpoints accept `session.request` but do not answer `session.prompt`. Pistachio keeps a hardcoded blocklist in `src/provider/mod.rs` and also uses a circuit breaker for repeated provider failures.
+Some endpoints accept `session.request` but do not answer `session.prompt`. Pistachio keeps a hardcoded blocklist in `src/provider/types.rs` (`is_provider_blocked`) and also uses a circuit breaker for repeated provider failures.
 
 ## Historical Notes
 

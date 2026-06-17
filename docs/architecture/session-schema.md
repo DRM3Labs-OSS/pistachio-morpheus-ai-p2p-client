@@ -8,19 +8,19 @@
 
 ### Primary: Chain reads via RPC
 
-```
-Chain (Base mainnet)
-  ├─ SessionPool (load_from_contracts)    startup + every 5 min
-  │    ├─ sessions: HashMap<model_id, Vec<Session>>
-  │    ├─ expired: Vec<ExpiredSession>
-  │    └─ total / expired_stake
-  │
-  └─ ChainSessionCache (refresh)          background, every 60s
-       └─ EnrichedSnapshot
-            ├─ enriched_active[]          sessions with resolved names + endpoints
-            ├─ enriched_claimable[]       expired sessions ready to reclaim
-            ├─ by_model[]                 grouped for UI display
-            └─ accounting (staked, reclaimable, locked)
+```mermaid
+flowchart TD
+    chain["Chain (Base mainnet)"]
+    chain --> pool["SessionPool (load_from_contracts)<br/>startup + every 5 min"]
+    pool --> p1["sessions: HashMap&lt;model_id, Vec&lt;Session&gt;&gt;"]
+    pool --> p2["expired: Vec&lt;ExpiredSession&gt;"]
+    pool --> p3["total / expired_stake"]
+    chain --> cache["ChainSessionCache (refresh)<br/>background, every 60s"]
+    cache --> snap["EnrichedSnapshot"]
+    snap --> s1["enriched_active[] — resolved names + endpoints"]
+    snap --> s2["enriched_claimable[] — expired, ready to reclaim"]
+    snap --> s3["by_model[] — grouped for UI display"]
+    snap --> s4["accounting (staked, reclaimable, locked)"]
 ```
 
 ### Secondary: In-process state
@@ -48,39 +48,36 @@ Chain (Base mainnet)
 
 ## Session lifecycle
 
-```
-openSession (on-chain)
-  → 30s sync cooldown (SESSION_SYNC_COOLDOWN_SECS)
-  → appears in SessionPool as active
-  → LaneManager updates capacity
-  → available for inference
-
-claim (ClaimStore)
-  → exclusive access to one session for one API key
-  → InFlightTracker enforces one request at a time
-  → release when done (or idle timeout)
-
-expires (ends_at < now)
-  → moves to pool.expired
-  → auto-reclaim closes on next refresh cycle (if enabled)
-  → OR manual reclaim via Reclaim button
-
-closeSession (on-chain)
-  → requires provider-signed report (non-dispute)
-  → MOR returns to wallet immediately
-  → session added to known_closed skip list
+```mermaid
+flowchart TD
+    o["openSession (on-chain)"]
+    o --> o1["30s sync cooldown (SESSION_SYNC_COOLDOWN_SECS)"]
+    o1 --> o2["appears in SessionPool as active"]
+    o2 --> o3["LaneManager updates capacity"]
+    o3 --> o4["available for inference"]
+    o4 --> c["claim (ClaimStore): exclusive access to one session for one API key"]
+    c --> c1["InFlightTracker enforces one request at a time"]
+    c1 --> c2["release when done (or idle timeout)"]
+    c2 --> e["expires (ends_at &lt; now): moves to pool.expired"]
+    e --> e1["auto-reclaim closes on next refresh cycle (if enabled), or manual reclaim via Reclaim button"]
+    e1 --> cl["closeSession (on-chain): requires provider-signed report (non-dispute)"]
+    cl --> cl1["MOR returns to wallet immediately"]
+    cl1 --> cl2["session added to known_closed skip list"]
 ```
 
 ## Inference flow (v0.26, claim-based)
 
-```
-POST /v1/chat/completions
-  1. Resolve model → model_id (name mapping from session pool)
-  2. If session_id provided: use directly (SDK claim path)
-  3. Else: round-robin select available session for model
-  4. InFlightTracker.try_acquire(session_id) → 429 if busy
-  5. ProviderClient.initiate_and_prompt(session_id, ...)
-  6. InFlightTracker.release(session_id)
+```mermaid
+flowchart TD
+    p["POST /inference/v1/chat/completions"]
+    p --> s1["1. Resolve model to model_id (name mapping from session pool)"]
+    s1 --> s2{"session_id provided?"}
+    s2 -->|yes| s2a["use directly (SDK claim path)"]
+    s2 -->|no| s2b["round-robin select available session for model"]
+    s2a --> s4["InFlightTracker.try_acquire(session_id): 429 if busy"]
+    s2b --> s4
+    s4 --> s5["ProviderClient.initiate_and_prompt(session_id, ...)"]
+    s5 --> s6["InFlightTracker.release(session_id)"]
 ```
 
 ## Nonce management

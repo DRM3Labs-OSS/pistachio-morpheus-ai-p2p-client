@@ -6,38 +6,26 @@ A reference to the core finite state machines in Pistachio: every state, every t
 
 A session is a staked MOR position on the Morpheus Diamond contract. One session = one concurrent inference lane.
 
-```
-                    ┌─────────────────────────────────────────┐
-                    │                                         │
-    openSession()   ▼                                         │
-   ┌──────────┐  ┌──────────┐  claim()   ┌──────────┐        │
-   │          │  │  ACTIVE   │──────────→│  IN_USE   │        │
-   │  (none)  │─→│ cooldown  │←──────────│          │        │
-   │          │  │  30s      │ release()  │          │        │
-   └──────────┘  └────┬─────┘            └────┬─────┘        │
-                      │                       │               │
-                      │ expires_at <= now      │ expires_at    │
-                      ▼                       ▼               │
-                 ┌──────────┐                                 │
-                 │ EXPIRED  │                                 │
-                 │ claimable│                                 │
-                 └────┬─────┘                                 │
-                      │                                       │
-          ┌───────────┼───────────────┐                       │
-          │           │               │                       │
-          ▼           ▼               ▼                       │
-    ┌──────────┐ ┌──────────┐  ┌──────────┐                  │
-    │  CLOSED  │ │  STALE   │  │  LOCKED  │                  │
-    │ tx ok    │ │ already  │  │ provider │                  │
-    │ MOR back │ │ closed   │  │ won't    │                  │
-    └────┬─────┘ └────┬─────┘  │ sign     │                  │
-         │            │        └──────────┘                  │
-         ▼            ▼                                      │
-    ┌──────────────────────┐                                 │
-    │    BLACKLISTED       │─────────────────────────────────┘
-    │ in closed_blacklist  │  (prevents zombie resurrection
-    │ persisted to disk    │   from stale chain data)
-    └──────────────────────┘
+```mermaid
+stateDiagram-v2
+    [*] --> ACTIVE: openSession()
+    note right of ACTIVE
+        cooldown 30s
+    end note
+    ACTIVE --> IN_USE: claim()
+    IN_USE --> ACTIVE: release()
+    ACTIVE --> EXPIRED: expires_at <= now
+    IN_USE --> EXPIRED: expires_at <= now
+    EXPIRED --> CLOSED: tx ok, MOR back
+    EXPIRED --> STALE: already closed
+    EXPIRED --> LOCKED: provider won't sign
+    CLOSED --> BLACKLISTED
+    STALE --> BLACKLISTED
+    note right of BLACKLISTED
+        in closed_blacklist, persisted to disk
+        (prevents zombie resurrection from stale chain data)
+    end note
+    BLACKLISTED --> [*]
 ```
 
 ### States
@@ -82,30 +70,20 @@ A session is a staked MOR position on the Morpheus Diamond contract. One session
 
 The auto-staker runs on a 30-second tick loop, comparing actual sessions to plan targets.
 
-```
-                 activate_template()
-    ┌──────────┐  set_plan + start   ┌──────────┐
-    │   IDLE   │────────────────────→│ RUNNING  │
-    │ no plan  │←────────────────────│ ticking  │
-    └──────────┘     stop()          └────┬─────┘
-                                          │
-                                    every 30s
-                                          │
-                                          ▼
-                                    ┌──────────┐
-                                    │  TICK    │
-                                    │ evaluate │
-                                    └────┬─────┘
-                                         │
-                              ┌──────────┴──────────┐
-                              │                     │
-                              ▼                     ▼
-                        actual < target       actual >= target
-                              │                     │
-                              ▼                     ▼
-                        open sessions          do nothing
-                        (sequential,           (let excess
-                         2s between)            expire)
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> RUNNING: activate_template() / set_plan + start
+    RUNNING --> IDLE: stop()
+    RUNNING --> TICK: every 30s
+    TICK --> RUNNING
+    state TICK {
+        [*] --> evaluate
+        evaluate --> open_sessions: actual < target
+        evaluate --> do_nothing: actual >= target
+        open_sessions: open sessions (sequential, 2s between)
+        do_nothing: do nothing (let excess expire)
+    }
 ```
 
 ### States
@@ -135,29 +113,18 @@ The tick loop calls its own server via HTTP. On gateway deployments with `GATEWA
 
 Runs every 5 minutes (or sooner if a session is about to expire). Loads fresh session data from chain and merges with local pool.
 
-```
-    ┌──────────┐
-    │  SLEEP   │ (refresh_interval or until next expiry)
-    └────┬─────┘
-         │ timer fires
-         ▼
-    ┌──────────┐   refresh_paused == true
-    │  LOAD    │──────────────────────────→ skip merge, go back to SLEEP
-    │ from     │
-    │ chain    │   refresh_paused == false
-    └────┬─────┘──────────────────────────→ continue
-         │
-         ▼
-    ┌──────────┐
-    │  MERGE   │ pool_write.merge_from(new_pool)
-    └────┬─────┘
-         │
-         ├──→ auto-reclaim (if mode == Auto)
-         ├──→ preventive restake (if restake_enabled)
-         └──→ catalog refresh
-              │
-              ▼
-         back to SLEEP
+```mermaid
+flowchart TD
+    SLEEP["SLEEP<br/>(refresh_interval or until next expiry)"]
+    SLEEP -->|timer fires| LOAD["LOAD from chain"]
+    LOAD -->|refresh_paused == true| SLEEP
+    LOAD -->|refresh_paused == false| MERGE["MERGE<br/>pool_write.merge_from(new_pool)"]
+    MERGE --> R1["auto-reclaim (if mode == Auto)"]
+    MERGE --> R2["preventive restake (if restake_enabled)"]
+    MERGE --> R3["catalog refresh"]
+    R1 --> SLEEP
+    R2 --> SLEEP
+    R3 --> SLEEP
 ```
 
 ### merge_from rules
@@ -181,38 +148,14 @@ The provider health probe scans all buckets by session_id (flat scan) so keying 
 
 Closes all expired sessions and returns MOR to wallet.
 
-```
-    ┌──────────────┐
-    │ GATHER       │ Read pool.expired + chain cache claimable
-    │ candidates   │
-    └──────┬───────┘
-           │
-           ▼
-    ┌──────────────┐
-    │ PREFETCH     │ Parallel TCP calls to providers for reports
-    │ reports      │ (15s timeout per report)
-    └──────┬───────┘
-           │
-           ▼
-    ┌──────────────┐
-    │ CLOSE        │ Sequential on-chain txs (nonce-dependent)
-    │ loop         │ For each session:
-    │              │   1. Verify on-chain (is it really expired?)
-    │ 180s hard    │   2. Get provider report (prefetched or fallback)
-    │ deadline     │   3. Submit closeSession tx
-    └──────┬───────┘   4. Remove from pool + blacklist
-           │
-           ▼
-    ┌──────────────┐
-    │ SETTLE       │ Wait 15s for chain to index closes
-    │              │ Refresh chain cache
-    └──────┬───────┘
-           │
-           ▼
-    ┌──────────────┐
-    │ RESULT       │ closed[], failed[], locked[], stale[]
-    │              │ totalReclaimedMor, authoritativeState
-    └──────────────┘
+```mermaid
+flowchart TD
+    GATHER["GATHER candidates<br/>Read pool.expired + chain cache claimable"]
+    PREFETCH["PREFETCH reports<br/>Parallel TCP calls to providers (15s timeout per report)"]
+    CLOSE["CLOSE loop (180s hard deadline)<br/>Sequential on-chain txs (nonce-dependent). Per session:<br/>1. Verify on-chain (is it really expired?)<br/>2. Get provider report (prefetched or fallback)<br/>3. Submit closeSession tx<br/>4. Remove from pool + blacklist"]
+    SETTLE["SETTLE<br/>Wait 15s for chain to index closes, refresh chain cache"]
+    RESULT["RESULT<br/>closed[], failed[], locked[], stale[]<br/>totalReclaimedMor, authoritativeState"]
+    GATHER --> PREFETCH --> CLOSE --> SETTLE --> RESULT
 ```
 
 ### Concurrency rules
@@ -238,14 +181,10 @@ Closes all expired sessions and returns MOR to wallet.
 
 Every inference, session open/close, and provider health probe is recorded.
 
-```
-    caller                   mpsc channel              writer thread
-    ┌──────┐   send(event)   ┌──────────┐  recv()     ┌──────────┐
-    │ any  │────────────────→│ unbounded│────────────→│ SQLite   │
-    │ task │  (never blocks) │ channel  │ (blocking   │ INSERT   │
-    └──────┘                 └──────────┘  recv on    └──────────┘
-                                           dedicated
-                                           OS thread)
+```mermaid
+flowchart LR
+    caller["any task (caller)"] -->|"send(event) — never blocks"| chan["unbounded mpsc channel"]
+    chan -->|"recv() — blocking recv on dedicated OS thread"| writer["writer thread<br/>SQLite INSERT"]
 ```
 
 - `record()` is fire-and-forget: sends to channel, returns immediately
@@ -260,22 +199,14 @@ Every inference, session open/close, and provider health probe is recorded.
 
 A claim gives one API key exclusive access to one session. Prevents concurrent use of the same session by different consumers (chat, SDK clients, the health prober).
 
-```
-    claim(model)
-   ┌──────────┐     ┌──────────┐     ┌──────────┐
-   │          │     │          │     │          │
-   │ UNCLAIMED│────→│ CLAIMED  │────→│ RELEASED │
-   │          │     │          │     │          │
-   └──────────┘     └────┬─────┘     └──────────┘
-                         │
-                    idle_timeout
-                    expires_at
-                         │
-                         ▼
-                    ┌──────────┐
-                    │ EXPIRED  │
-                    │(auto-rel)│
-                    └──────────┘
+```mermaid
+stateDiagram-v2
+    [*] --> UNCLAIMED
+    UNCLAIMED --> CLAIMED: claim(model)
+    CLAIMED --> RELEASED: release()
+    CLAIMED --> EXPIRED: idle_timeout / expires_at (auto-release)
+    RELEASED --> [*]
+    EXPIRED --> [*]
 ```
 
 ### Transitions
@@ -311,5 +242,5 @@ SQLite `claims.db`: claim_id, session_id, model_id, api_key_id, expires_at, idle
 | Plan Manager | `src/plan/manager.rs`, `src/routes/plan.rs`, `src/routes/templates.rs` |
 | Background Refresh | `src/session/refresh.rs`, `src/session/manager.rs` |
 | Reclaim | `src/operations/reclaim.rs`, `src/operations/close.rs` |
-| Telemetry | `src/telemetry_store.rs` |
+| Telemetry | `src/telemetry_store/` |
 | Session Claims | `src/session/claims.rs`, `src/session/inflight.rs`, `src/routes/claims.rs` |

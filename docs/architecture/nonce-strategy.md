@@ -148,7 +148,8 @@ Phase 5: Close sessions (concurrent, ~4-6s)
 
 ### What Each "Stake Unit" Contains
 
-Every model's lifecycle is self-contained:
+Every model's lifecycle is self-contained. Conceptually (this is an
+illustration, not a literal type), each unit carries:
 
 ```
 StakeUnit {

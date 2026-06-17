@@ -4,28 +4,13 @@
 
 ## Flow
 
-```
-App.tsx mounts
-  │
-  ▼
-Stage: 'checking'
-  │  Show IntroScreen immediately
-  │  Poll GET /inference/api/sdk/status up to 15s
-  │  → { mode, hasWallet, walletAddress, eth, mor, isGateway }
-  │
-  ├─ !hasWallet ──────────────► Stage: 'wallet'
-  │                              WalletSetupScreen
-  │                              Block until wallet configured.
-  │                              Retry: reload app
-  │
-  ├─ hasWallet ───────────────► Stage: 'splash'
-  │                              initialize() dataStore
-  │                              startBackgroundRefresh(30s)
-  │                              IntroScreen holds until dataReady
-  │
-  └───────────────────────────► Stage: 'ready'
-                                 BrowserRouter + Layout + Routes
-                                 Background refresh every 30s.
+```mermaid
+flowchart TD
+    mount["App.tsx mounts"]
+    mount --> checking["Stage: checking<br/>Show IntroScreen immediately<br/>Poll GET /inference/api/sdk/status up to 15s<br/>{ mode, hasWallet, walletAddress, eth, mor, isGateway }"]
+    checking -->|!hasWallet| wallet["Stage: wallet<br/>WalletSetupScreen<br/>Block until wallet configured<br/>Retry: reload app"]
+    checking -->|hasWallet| splash["Stage: splash<br/>initialize() dataStore<br/>startBackgroundRefresh(30s)<br/>IntroScreen holds until dataReady"]
+    splash --> ready["Stage: ready<br/>BrowserRouter + Layout + Routes<br/>Background refresh every 30s"]
 ```
 
 In this build there is no account or pass gate: once a funded wallet is
@@ -36,7 +21,8 @@ capacity is simply the wallet's MOR balance.
 
 | File | Role |
 |------|------|
-| `ui/src/App.tsx` | Onboarding state machine (`OnboardingStage` type) |
+| `ui/src/App.tsx` | Mounts the onboarding hook and routes by stage |
+| `ui/src/useOnboarding.ts` | Onboarding state machine (`OnboardingStage` type) |
 | `ui/src/components/IntroScreen.tsx` | Splash animation (matrix rain, glitch, reveal) |
 | `ui/src/stores/dataStore.ts` | `initialize()` and background refresh |
 

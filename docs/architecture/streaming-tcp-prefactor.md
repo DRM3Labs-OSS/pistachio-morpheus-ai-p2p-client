@@ -1,12 +1,32 @@
-# Streaming TCP Reads — Prefactor Analysis
+# Streaming TCP Reads — Status & Design
 
 ## Current State
 
-Pistachio reads MOR RPC responses as a single JSON blob. The provider generates the entire response, then sends it back over TCP. Pistachio waits with a 120-second timeout for the complete response.
+The HTTP path (`/inference/v1/chat/completions` with `stream=true`) still
+reads each MOR RPC response as a single JSON blob: the provider generates the
+entire response, sends it back over TCP, and Pistachio waits for the complete
+response. The SSE stream presented to HTTP clients is then **simulated** by
+chopping the finished response into chunks (`src/inference/stream/mod.rs` calls
+`initiate_and_prompt`, then `src/inference/stream/sse.rs` emits the role /
+content / stop chunks).
 
-The Go proxy-router supports per-token streaming over TCP. Each token is individually ECIES-encrypted, ECDSA-signed, wrapped in a JSON-RPC message, and sent as a separate TCP write. The consumer side reads in a loop until a `[DONE]` control message. After the first chunk arrives, the read deadline is cleared — subsequent tokens can flow indefinitely.
+The Go proxy-router supports per-token streaming over TCP. Each token is
+individually ECIES-encrypted, ECDSA-signed, wrapped in a JSON-RPC message, and
+sent as a separate TCP write. The consumer side reads in a loop until a
+`[DONE]` control message. After the first chunk arrives, the read deadline is
+cleared — subsequent tokens can flow indefinitely.
 
-Pistachio does not implement this. Streaming to HTTP clients is simulated by chopping the completed response into chunks.
+**What is already built:** the low-level streaming TCP reader exists.
+`MorRpc::send_streaming()` (`src/morrpc/tcp/stream.rs`) reads individually-
+encrypted JSON-RPC chunks in a loop, keeps the write half open, and ends on
+`[DONE]`. `ProviderClient::initiate_and_prompt_streaming()`
+(`src/provider/prompt/streaming.rs`) does the session.request handshake and
+returns a channel of decrypted chunks.
+
+**What remains:** the HTTP SSE path does not yet call
+`initiate_and_prompt_streaming()` — it still uses the single-blob
+`initiate_and_prompt` and simulates streaming. Wiring the SSE generator to the
+streaming reader is the remaining work described below.
 
 ## Why It Matters
 
@@ -14,63 +34,59 @@ Pistachio does not implement this. Streaming to HTTP clients is simulated by cho
 - **UX**: Users see nothing for 10-30 seconds then the entire response dumps at once. With streaming, tokens appear as they're generated.
 - **Success rate**: Our throughput audit shows degraded rates above 750 output tokens. Streaming would improve this because the consumer knows the provider is responding (first token arrived) vs dead (no first token within timeout).
 
-## Files to Change
+## Implementation status
 
-### 1. `src/morrpc/tcp.rs` — New streaming read method
+### 1. `src/morrpc/tcp/stream.rs` — streaming read method (DONE)
 
-Current `send_with_context()` reads one blob:
-```
-loop { read bytes → append to buf → if valid JSON: break }
-```
+`MorRpc::send_streaming()`:
+- Does NOT shut down the write half (the connection stays open for streaming)
+- Reads JSON-RPC messages in a loop, framing each via `find_json_end`
+- Per message: verify signature, decrypt ECIES, parse as a streaming chunk
+- Yields chunks via a `tokio::sync::mpsc` channel
+- Ends on the `[DONE]` marker
+- Resets the read deadline after the first chunk arrives
+- 30s timeout for the first chunk, no timeout for subsequent chunks (matching Go)
 
-Need a new `send_streaming()` that:
-- Does NOT shutdown the write half (the Go consumer keeps the connection open for streaming)
-- Reads JSON-RPC messages in a loop via a JSON decoder
-- Each message: verify signature, decrypt ECIES, parse as streaming chunk
-- Yields chunks via a channel or async stream
-- Looks for `[DONE]` marker to end the stream
-- Resets the read deadline after first chunk arrives
-- Has a 30s timeout for first chunk and no timeout for subsequent chunks (matching Go's behavior)
+For non-streaming requests (`session.request`, `session.report`), the existing
+`send_with_context()` still shuts down the write half — that behavior is
+correct and unchanged.
 
-The write-shutdown on line 112 is the key issue — Go does NOT shutdown the write side during streaming because the connection remains bidirectional. For non-streaming (session.request, session.report), the current write-shutdown behavior is correct and should be preserved.
+### 2. ECIES per-chunk decryption (DONE)
 
-### 2. `src/morrpc/crypto.rs` — Per-chunk decryption
+Each chunk is decrypted individually with the same ECIES key exchange from
+`session.request`. The ECIES decrypt path handles arbitrary-length payloads, so
+it is called once per chunk inside `send_streaming` rather than once per
+response.
 
-Current: decrypt one large ECIES payload.
-Streaming: decrypt each chunk individually. Each chunk is independently encrypted with the same ECIES key exchange from `session.request`.
+### 3. `src/provider/prompt/streaming.rs` — streaming prompt method (DONE)
 
-The ECIES decrypt function already handles arbitrary-length payloads. Per-chunk decryption should work without changes — just called once per chunk instead of once per response. Verify with test vectors.
-
-### 3. `src/provider/prompt.rs` — Streaming prompt method
-
-`initiate_and_prompt_inner()` currently calls `self.mor_rpc.send_with_context()` and returns a single `serde_json::Value`.
-
-Need a parallel `initiate_and_prompt_streaming()` that:
-- Does the same session.request handshake (non-streaming, existing code)
+`ProviderClient::initiate_and_prompt_streaming()`:
+- Does the same session.request handshake as the non-streaming path
 - Calls `self.mor_rpc.send_streaming()` for the prompt
-- Returns an async stream of decrypted chunks instead of a single JSON value
-- Handles the ECIES retry path (existing retry logic at line 184+)
+- Returns a channel of decrypted chunks instead of a single JSON value
 
-### 4. `src/inference/stream.rs` — Real streaming
+### 4. `src/inference/stream/mod.rs` — wire the SSE path to it (REMAINING)
 
-Currently simulates streaming:
+Currently simulates streaming — `src/inference/stream/mod.rs` fetches the whole
+response, then `src/inference/stream/sse.rs` emits it as SSE chunks:
 ```rust
-// line 137-138: "Note: MOR RPC may not support true streaming"
 let response_json = provider_client.initiate_and_prompt(...).await?;
-// chop into chunks and yield
+// then yield sse::role_chunk / content_chunk / stop_chunk over the finished text
 ```
 
-Replace with:
+Remaining change — call the streaming method and pass chunks through as they
+arrive:
 ```rust
-let chunk_stream = provider_client.initiate_and_prompt_streaming(...).await?;
+let mut chunks = provider_client.initiate_and_prompt_streaming(...).await?;
 // yield each chunk as it arrives from TCP
 ```
 
-The existing chunk structure (`ChatChunk`, `ChunkChoice`, `ChunkDelta`) is correct and can stay.
+The existing chunk structure (`ChatChunk`, `ChunkChoice`, `ChunkDelta`) is correct and stays.
 
-### 5. `src/inference/chat.rs` — Non-streaming path (no change)
+### 5. Non-streaming path (no change)
 
-The non-streaming path (`stream=false`) should continue to use the existing `send_with_context()` → single blob response. No changes needed here.
+The non-streaming path (`stream=false`) continues to use the existing
+`send_with_context()` → single-blob response. No change needed.
 
 ## Go Reference Implementation
 
@@ -112,10 +128,13 @@ The final chunk's decrypted message is `[DONE]` (the literal string, not JSON).
 3. **Buffering**: The JSON decoder needs to handle partial reads (a TCP read may contain half a JSON message). The Go implementation uses `json.Decoder` which handles this natively. In Rust, `serde_json::StreamDeserializer` or manual buffering with `serde_json::from_slice` in a loop.
 4. **Backward compatibility**: Some providers may not support streaming and still return a single blob. The streaming reader should handle both: if it gets one complete JSON-RPC response with no `[DONE]`, treat it as non-streaming and return the full response.
 
-## Estimated Scope
+## Remaining Scope
 
-- `tcp.rs`: ~150 lines new streaming read function
-- `prompt.rs`: ~80 lines new streaming prompt method
-- `stream.rs`: ~50 lines to replace fake streaming with real pass-through
+The TCP-level streaming reader and the streaming prompt method are already
+built (`src/morrpc/tcp/stream.rs`, `src/provider/prompt/streaming.rs`). What is
+left is wiring the HTTP SSE generator to them:
+
+- `src/inference/stream/mod.rs`: ~50 lines to replace simulated streaming with
+  a real pass-through over `initiate_and_prompt_streaming()`
 - Testing: manual against DRM3 pnode (which supports streaming via Lumerin Node v7.1.0)
 - Total: ~300 lines of new code, ~100 lines of replaced code

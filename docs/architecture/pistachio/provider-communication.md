@@ -4,17 +4,21 @@ How Pistachio talks to Morpheus AI providers via the MOR RPC protocol.
 
 ## Data Flow
 
-```
-User prompt
-  -> inference/mod.rs: chat()
-    -> provider/mod.rs: initiate_and_prompt()
-      -> morrpc/mod.rs: send() [session.request — register pubkey]
-      -> morrpc/mod.rs: send() [session.prompt — send prompt]
-    <- ECIES-encrypted response
-      -> morrpc/mod.rs: decrypt() [ECIES AES-128-CTR]
-    <- plaintext OpenAI JSON
-  -> inference/mod.rs: parse as ChatResponse
-  <- response to user
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant I as inference/mod.rs (chat)
+    participant P as provider/mod.rs (initiate_and_prompt)
+    participant M as morrpc/mod.rs
+    U->>I: prompt
+    I->>P: initiate_and_prompt()
+    P->>M: send() [session.request — register pubkey]
+    P->>M: send() [session.prompt — send prompt]
+    M-->>P: ECIES-encrypted response
+    P->>M: decrypt() [ECIES AES-128-CTR]
+    M-->>P: plaintext OpenAI JSON
+    P-->>I: parse as ChatResponse
+    I-->>U: response
 ```
 
 ## ECIES Encryption
@@ -51,7 +55,7 @@ Morpheus providers can have **two different addresses**:
 
 These differ when the provider uses delegation or a proxy contract. The marketplace endpoint map is keyed by the marketplace address. After the background chain refresh (every 5 min), the session pool replaces provider addresses with the on-chain version. If these don't match, `get_endpoint()` returns None and inference fails with `no_endpoint`.
 
-**Fix (v0.19.6):** The inference path bridges the gap at chat time. When `get_endpoint(chain_address)` returns None, it looks up the session's `bid_id` in the marketplace, finds the correct provider endpoint, and calls `set_endpoint(chain_address, endpoint)`. The mapping is cached — the bridge fires once per address, then lookups hit the cache. See `inference/chat.rs` step 3c.
+**Fix (v0.19.6):** The inference path bridges the gap at chat time. When `get_endpoint(chain_address)` returns None, it looks up the session's `bid_id` in the marketplace, finds the correct provider endpoint, and calls `set_endpoint(chain_address, endpoint)`. The mapping is cached — the bridge fires once per address, then lookups hit the cache. See `src/inference/chat/`.
 
 ```
 Session pool:  provider = 0x759701a... (from chain)

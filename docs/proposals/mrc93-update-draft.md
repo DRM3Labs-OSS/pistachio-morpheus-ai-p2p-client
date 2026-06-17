@@ -1,6 +1,8 @@
 # MRC93 Update Draft — Additional Findings
 
-> **STATUS: DRAFT — hold for Rob's review before pushing.**
+> **Status: draft.** Supplementary findings collected for a proposed MRC93
+> update. These are proposals to the Morpheus project, not descriptions of
+> shipped Pistachio behavior.
 
 Additional evidence for MRC93 based on:
 - Throughput audit across 354 requests, 2 providers, 3 test phases (May 29–30, 2026)

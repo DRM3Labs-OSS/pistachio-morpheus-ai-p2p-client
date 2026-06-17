@@ -71,7 +71,7 @@ Identity is your wallet; access is your MOR balance and Base gas.
 
 ```bash
 # Set your wallet key (hex, 0x-prefixed) — see .env.example
-export MORPHEUS_PRIVATE_KEY=0x...
+export PISTACHIO_PRIVATE_KEY=0x...
 
 # Start the server (UI + API on http://localhost:19377)
 ./target/release/pistachio serve

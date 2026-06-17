@@ -10,4 +10,4 @@ As-built implementation docs for Pistachio. These docs describe what the current
 | Onboarding | [pistachio/onboarding.md](pistachio/onboarding.md) |
 | Decisions | [decisions/](decisions/) |
 
-Architecture docs may link to Morpheus and DRM3 platform facts in [../knowledge/](../knowledge/), but should not duplicate those facts unless the Pistachio-specific implementation matters.
+Architecture docs may link to Morpheus protocol facts in [../knowledge/](../knowledge/), but should not duplicate those facts unless the Pistachio-specific implementation matters.

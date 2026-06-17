@@ -10,15 +10,15 @@ Morpheus inference has three layers:
 
 ## Flow
 
-```text
-wallet has MOR + ETH
-  -> approve MOR to Diamond
-  -> openSession with provider bid
-  -> session id becomes available after provider/chain indexing
-  -> session.request to provider
-  -> session.prompt for each inference request
-  -> after expiry, closeSession
-  -> withdraw hold-bucket MOR if applicable
+```mermaid
+flowchart TD
+    a["wallet has MOR + ETH"] --> b["approve MOR to Diamond"]
+    b --> c["openSession with provider bid"]
+    c --> d["session id becomes available<br/>after provider/chain indexing"]
+    d --> e["session.request to provider"]
+    e --> f["session.prompt for each inference request"]
+    f --> g["after expiry, closeSession"]
+    g --> h["withdraw hold-bucket MOR if applicable"]
 ```
 
 ## Important Boundaries

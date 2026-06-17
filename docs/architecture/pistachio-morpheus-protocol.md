@@ -16,17 +16,17 @@ Pistachio reads available providers and their model bids directly from Base-chai
 ```mermaid
 flowchart LR
     subgraph Base["Base L2 (Diamond Contract 0x6aBE)"]
-      PR["ProviderRegistry\ngetActiveProviders()"]
-      MK["Marketplace\ngetProviderActiveBids()"]
-      MR["ModelRegistry\ngetModel(bytes32)"]
+      PR["ProviderRegistry<br/>getActiveProviders()"]
+      MK["Marketplace<br/>getProviderActiveBids()"]
+      MR["ModelRegistry<br/>getModel(bytes32)"]
     end
-    P["Pistachio\n(your machine)"] -->|"RPC call (16 concurrent)"| PR
+    P["Pistachio<br/>(your machine)"] -->|"RPC call (16 concurrent)"| PR
     P -->|"RPC call"| MK
     P -->|"per unique model ID"| MR
-    PR --> EP["Provider Endpoints\nIP:port per provider"]
-    MK --> BD["Active Bids\nbidId, modelId, price"]
-    MR --> MN["Model Names\nhuman-readable"]
-    EP & BD & MN --> C["Local Cache\nrefreshed every 5 min"]
+    PR --> EP["Provider Endpoints<br/>IP:port per provider"]
+    MK --> BD["Active Bids<br/>bidId, modelId, price"]
+    MR --> MN["Model Names<br/>human-readable"]
+    EP & BD & MN --> C["Local Cache<br/>refreshed every 5 min"]
 ```
 
 - Providers register on-chain with their TCP endpoint (IP:port)
@@ -46,15 +46,15 @@ flowchart TB
     end
     subgraph S["2. Batch Stake (~8s for 20 models)"]
       S1["TCP: session.request x20"] --> S2["On-chain: openSession x20"]
-      S2 --> S3["30s cooldown\n(provider sync)"]
+      S2 --> S3["30s cooldown<br/>(provider sync)"]
     end
     subgraph I["3. Parallel Inference (~1-30s)"]
-      I1["Claim lanes"] --> I2["TCP: session.prompt x20\n(all in parallel)"]
+      I1["Claim lanes"] --> I2["TCP: session.prompt x20<br/>(all in parallel)"]
       I2 --> I3["AI responses"] --> I4["Release lanes"]
     end
     subgraph C["4. Close (~6s for 20 sessions)"]
-      C1["TCP: session.report x20\n(get provider receipts)"] --> C2["On-chain: closeSession x20"]
-      C2 --> C3["MOR returned\n(all 100 MOR back)"]
+      C1["TCP: session.report x20<br/>(get provider receipts)"] --> C2["On-chain: closeSession x20"]
+      C2 --> C3["MOR returned<br/>(all 100 MOR back)"]
     end
     D --> S --> I --> C
 ```
@@ -206,12 +206,12 @@ The provider needs time to see the new session on-chain. Pistachio waits 30 seco
 
 ```mermaid
 flowchart LR
-    S["Session Created\n(source: Local)"] --> CD{"30s Cooldown\nis_synced() = false"}
-    CD -->|"Time elapsed"| A["Available\nis_synced() = true"]
-    CD -->|"Still waiting"| W["Filtered from\nget_available()"]
+    S["Session Created<br/>(source: Local)"] --> CD{"30s Cooldown<br/>is_synced() = false"}
+    CD -->|"Time elapsed"| A["Available<br/>is_synced() = true"]
+    CD -->|"Still waiting"| W["Filtered from<br/>get_available()"]
     W -.-> CD
-    A --> LM["Lane Manager\nupdate_from_pool()"]
-    LM --> R["Ready\n1 lane per session"]
+    A --> LM["Lane Manager<br/>update_from_pool()"]
+    LM --> R["Ready<br/>1 lane per session"]
 ```
 
 - Base L2 blocks are ~2 seconds, but provider sync can take longer
@@ -232,7 +232,7 @@ sequenceDiagram
     participant P as Provider (proxy-router)
     participant AI as LLM Backend (LiteLLM)
 
-    U->>C: POST /v1/chat/completions<br/>{"model": "glm-5", "messages": [...]}
+    U->>C: POST /inference/v1/chat/completions<br/>{"model": "glm-5", "messages": [...]}
 
     rect rgb(26, 46, 26)
     Note over C,LM: Lane claim (atomic, under write lock)
@@ -283,7 +283,7 @@ sequenceDiagram
 - Timestamps are in MILLISECONDS (not seconds)
 - 1 session = 1 concurrent request. Provider enforces this with a per-session semaphore (`semaphore.NewWeighted(1)` per session, `session_semaphore.go:49-51`). A second request on the same session blocks until the first completes or the context is cancelled (`controller_morrpc.go:176-183`). The semaphore is acquired before the prompt handler and released via `defer` after it returns.
 - Failover: up to 5 different sessions tried on failure
-- 90s outer timeout prevents dead providers from hanging forever
+- 120s read timeout on the prompt round-trip prevents dead providers from hanging forever (`src/morrpc/tcp/send.rs`)
 - **Endpoint bridge (v0.19.6):** If the session's on-chain provider address differs from the marketplace address (provider delegation), the bridge resolves the endpoint via bid_id lookup and caches it. Fires once per address.
 
 ### 6. Provider-Signed Close

@@ -49,7 +49,7 @@ backend level -- not at the provider's TCP or semaphore layer.
 |---|---|
 | 1-3 | All succeed, 1-8s response |
 | 4-5 | All succeed, some slower (10-20s) |
-| 6-10 | First few succeed, rest timeout at 90s |
+| 6-10 | First few succeed, rest time out |
 | 10+ | Cascade failure |
 
 The threshold varies by provider and time of day. The main provider
@@ -67,15 +67,15 @@ the Diamond contract validates that `msg.sender` matches the approval
 signer, which Multicall3 breaks (see `src/contracts/multicall.rs`).
 
 Staking hits the chain, not the provider, so it has no provider-concurrency
-issue. The 90s prompt timeout below is what protects inference.
+issue. The prompt read timeout below is what protects inference.
 
 ### Timeout Budget
 
 | Operation | Timeout | Why |
 |---|---|---|
-| `session.request` (initiate) | 30s | TCP connect + provider approval |
-| `session.prompt` (inference) | 90s | AI backend response time varies by model |
-| Stake tx (on-chain) | 15s | Base chain confirms in 2s typically |
+| TCP connect | 10s | Initial socket connect to the provider (`src/morrpc/tcp/framing.rs`) |
+| `session.request` / `session.prompt` (MOR-RPC read) | 120s | Full provider response read (`src/morrpc/tcp/send.rs`) |
+| `session.report` (close report) | 10s | Provider receipt fetch (`src/provider/prompt/report.rs`) |
 
 ### Provider Report for Session Close
 

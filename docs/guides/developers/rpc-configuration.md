@@ -118,4 +118,8 @@ Pistachio does not block operation on free-only configurations. If free provider
 
 ## Implementation
 
-The pool lives in the `drm3-base-rpc` crate (private DRM3 repository). Pistachio consumes it via Cargo path dep. See `src/rpc.rs` for the Pistachio-side bridge and `src/rpc_store.rs` for the SQLite persistence layer. The HTTP routes are in `src/routes/rpc.rs` (GET/PUT `/admin/api/rpc`, POST `/admin/api/rpc/test`).
+The pool lives in the `drm3-base-rpc` crate, vendored into this repo at
+`crates/base-rpc/` and consumed via a Cargo path dependency. See `src/rpc/` for
+the Pistachio-side bridge and `src/rpc_store/` for the SQLite persistence layer.
+The HTTP routes are in `src/routes/rpc.rs` (GET/PUT `/admin/api/rpc`, POST
+`/admin/api/rpc/test`).

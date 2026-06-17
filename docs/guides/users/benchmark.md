@@ -101,7 +101,7 @@ Each request prints one line:
 
 ## Tips
 
-- **Start at 250, work up.** Don't start at 1000 — if the provider is unstable, high token levels will timeout and you'll wait 90s per failure with no data.
+- **Start at 250, work up.** Don't start at 1000 — if the provider is unstable, high token levels will timeout and you'll wait up to the per-request `--timeout` (default 180s) per failure with no data.
 - **Use `--lanes 1`** (default) for token ceiling tests. Multiple lanes introduce concurrent saturation as a confounding variable.
 - **Use `--lanes 0`** for concurrent throughput tests. Claims all available lanes and runs them in parallel.
 - **Watch for cascading 429s.** If you see hundreds of 429 errors at 0ms latency, a prior timeout locked the session semaphore. Wait 2–3 minutes for the provider to release it, then try again.

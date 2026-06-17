@@ -1,7 +1,7 @@
 # KI-010: Provider Concurrent Prompt Capacity Is Unknown and Unguarded
 
 **Status:** active
-**Severity:** high (concurrent API requests hang for 90s+ instead of failing fast)
+**Severity:** high (concurrent API requests hang until the read timeout instead of failing fast)
 **First observed:** 2026-05-22
 **Affects:** Any consumer sending concurrent `session.prompt` requests to the same provider
 
@@ -17,7 +17,7 @@ We have no way to know how many concurrent prompts a provider can actually handl
 
 3. **The bottleneck is the backend LLM service behind the proxy-router.** The proxy-router forwards prompts to a backend via HTTP (`openai.go:77` → `client.Do(req)`). This backend could be Venice AI, Ollama, vLLM, llama.cpp, or any OpenAI-compatible API. Its concurrency limit depends on the provider operator's infrastructure.
 
-4. **When the backend is at capacity, the proxy-router goroutine blocks indefinitely in `client.Do(req)`.** There is an optional `LLM_TIMEOUT` env var that adds a context timeout, but if the provider operator didn't set it, there is no timeout. The goroutine hangs. The TCP connection stays open. No response is sent. Our 90s read timeout fires.
+4. **When the backend is at capacity, the proxy-router goroutine blocks indefinitely in `client.Do(req)`.** There is an optional `LLM_TIMEOUT` env var that adds a context timeout, but if the provider operator didn't set it, there is no timeout. The goroutine hangs. The TCP connection stays open. No response is sent. Our TCP read timeout (120s, `src/morrpc/tcp/send.rs`) eventually fires.
 
 5. **The model name in responses (`venice-kimi-k26`) confirms the current provider proxies to Venice AI.** Venice applies its own rate limits per API key. The provider's concurrent capacity = Venice's rate limit for that key.
 
@@ -69,15 +69,16 @@ All 4 TCP connections established (~14ms). All 4 prompts written (986 bytes each
 
 ## Root Cause Chain
 
-```
-Venice AI rate limit (2 concurrent per API key)
-  → proxy-router goroutine blocks in client.Do(req) (no LLM_TIMEOUT set)
-    → TCP connection stays open, no response sent
-      → Pistachio waits 90s for TCP read
-        → Pistachio retries on different session, same provider
-          → Same result: blocked at Venice
-            → 240s outer timeout fires
-              → User sees 4-minute hang
+```mermaid
+flowchart TD
+    a["Venice AI rate limit (2 concurrent per API key)"]
+    a --> b["proxy-router goroutine blocks in client.Do(req) (no LLM_TIMEOUT set)"]
+    b --> c["TCP connection stays open, no response sent"]
+    c --> d["Pistachio waits on the TCP read"]
+    d --> e["Pistachio retries on different session, same provider"]
+    e --> f["Same result: blocked at Venice"]
+    f --> g["Outer timeout fires"]
+    g --> h["User sees a multi-minute hang"]
 ```
 
 ## Proxy-Router Code Reference

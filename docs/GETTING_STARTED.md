@@ -35,7 +35,7 @@ The binary is now at `./target/release/pistachio`.
 The only required configuration is your wallet key:
 
 ```bash
-export MORPHEUS_PRIVATE_KEY=0xyour_private_key
+export PISTACHIO_PRIVATE_KEY=0xyour_private_key
 ```
 
 RPC works out of the box — Pistachio cycles through free public Base RPC endpoints
