@@ -15,8 +15,8 @@ Express server using Rusty MOR SDK native bindings. OpenAI-compatible API.
 
 2. Set environment variables:
    ```bash
-   export MORPHEUS_PRIVATE_KEY="0x..."
-   export MORPHEUS_RPC_URL="https://arbitrum-sepolia.infura.io/v3/..."
+   export PISTACHIO_PRIVATE_KEY="0x..."
+   export BASE_RPC_URLS="https://arbitrum-sepolia.infura.io/v3/..."
    export MORPHEUS_DIAMOND_ADDRESS="0x..."
    ```
 

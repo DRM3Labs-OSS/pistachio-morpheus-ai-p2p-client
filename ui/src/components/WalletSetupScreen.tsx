@@ -132,7 +132,7 @@ export function WalletSetupScreen({
               Alternative: set via terminal
             </p>
             <code className="block bg-stone-900 border border-stone-700 rounded px-3 py-2 text-green-400 font-mono text-[11px]">
-              MORPHEUS_PRIVATE_KEY=0x... pistachio serve
+              PISTACHIO_PRIVATE_KEY=0x... pistachio serve
             </code>
             <p>
               Or save to{" "}

@@ -91,7 +91,7 @@ export function useOnboarding(): OnboardingState {
           return;
         }
 
-        const addr = data.pass?.wallet || data.walletAddress || "";
+        const addr = data.walletAddress || "";
         setWalletAddress(addr);
         if (data.eth) setEthBalance(data.eth);
         if (data.mor) setMorBalance(data.mor);

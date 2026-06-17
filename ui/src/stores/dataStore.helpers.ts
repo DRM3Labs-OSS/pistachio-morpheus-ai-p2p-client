@@ -51,7 +51,6 @@ export interface HealthState {
  *  from this single response instead of 6+ parallel API calls.
  */
 export interface BootstrapResponse {
-  pass?: { tier: string | null; capacityMor: number; hasNft: boolean };
   marketplace?: {
     providers: unknown[];
     providerCount: number;

@@ -6,7 +6,7 @@
  *   PISTACHIO_API_KEY=pst_xxx npx tsx scripts/throughput-test.ts [options]
  *
  * Options:
- *   --base-url URL        Gateway URL (default: https://prod.pistachio.inference.drm3.network)
+ *   --base-url URL        Gateway URL (default: http://localhost:19377, or set PISTACHIO_BASE_URL)
  *   --duration SECS       Test duration per model (default: 60)
  *   --models MODEL,...    Comma-separated model list (default: auto-detect)
  *   --max-models N        Max models to test (default: 4)
@@ -15,7 +15,8 @@
  *   --timeout MS          Per-request timeout in ms (default: 180000)
  */
 
-const BASE_URL = getArg("--base-url") || "https://prod.pistachio.inference.drm3.network";
+const BASE_URL =
+  getArg("--base-url") || process.env.PISTACHIO_BASE_URL || "http://localhost:19377";
 const DURATION_SECS = parseInt(getArg("--duration") || "60", 10);
 const MAX_MODELS = parseInt(getArg("--max-models") || "4", 10);
 const DELAY_MS = parseInt(getArg("--delay") || "0", 10);

@@ -40,7 +40,7 @@ for everything; the Diamond routes each call to the right facet.
 All reads go through `crates/base-rpc/`, a vendored resilient pool. It cycles
 across free public Base endpoints (e.g. llamarpc, publicnode, drpc) with
 per-endpoint health and backoff, first-success-wins. No paid account is required.
-Override with a private endpoint via `MORPHEUS_RPC_URL` for production reliability;
+Override with a private endpoint via `BASE_RPC_URLS` for production reliability;
 on rate-limit (429) the pool auto-rotates.
 
 ## Writes: alloy + nonce management

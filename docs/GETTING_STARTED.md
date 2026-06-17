@@ -43,7 +43,7 @@ RPC works out of the box - Pistachio cycles through free public Base RPC endpoin
 endpoint for reliability:
 
 ```bash
-export MORPHEUS_RPC_URL=https://your-base-rpc-endpoint
+export BASE_RPC_URLS=https://your-base-rpc-endpoint
 ```
 
 Contract addresses default to Morpheus mainnet and rarely need changing
@@ -111,7 +111,7 @@ are *different models*, not normalization - see the model docs for details.
 |---------|-------------|
 | Blank dashboard | UI not built - run `cd ui && npm run build`. |
 | `doctor` shows MOR/ETH = 0 | Fund your wallet with MOR + a little ETH on Base. |
-| `HTTP 429` from RPC | Free RPC rate limit - Pistachio auto-rotates; set `MORPHEUS_RPC_URL` for reliability. |
+| `HTTP 429` from RPC | Free RPC rate limit - Pistachio auto-rotates; set `BASE_RPC_URLS` for reliability. |
 | "No active session" right after staking | 30s on-chain sync cooldown - the provider needs ~2 Base blocks to see the session. |
 | Inference times out | Provider may be down - Pistachio retries across providers; check `doctor`. |
 

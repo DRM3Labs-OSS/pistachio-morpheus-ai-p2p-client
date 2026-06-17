@@ -120,7 +120,7 @@ crypto, this is the trap.
   for ~30s while the provider indexes it from chain. "No active session" right
   after staking is usually this, not an error.
 - **Free RPC rate limits (429).** The failover pool auto-rotates; set
-  `MORPHEUS_RPC_URL` to a private endpoint for reliability.
+  `BASE_RPC_URLS` to a private endpoint for reliability.
 - **Circuit breaker** trips after sustained consecutive provider failures and
   blacks out the endpoint with exponential backoff (capped at 300s); any success
   resets it. State is in-memory and lost on restart.

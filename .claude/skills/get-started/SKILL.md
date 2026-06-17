@@ -27,7 +27,7 @@ Confirm both succeed. If `cargo check` errors, surface the first error and fix i
 
 ## 4. Configure (ask the human)
 - Base wallet key: `export PISTACHIO_PRIVATE_KEY=0x...` - only the human can supply this.
-- RPC defaults to free public Base endpoints; offer `MORPHEUS_RPC_URL` to override.
+- RPC defaults to free public Base endpoints; offer `BASE_RPC_URLS` to override.
 - Remind them the wallet needs **MOR** (locked to open sessions, returned on close)
   plus a little **ETH on Base** for gas. There is no NFT, pass, account, or signup.
 
@@ -45,7 +45,7 @@ Summarize what's running and the few commands they'll use next.
 ## Troubleshooting
 - Blank dashboard → UI not built (`cd ui && npm run build`).
 - `doctor` shows MOR/ETH = 0 → fund the wallet on Base.
-- HTTP 429 from RPC → free-RPC rate limit; it auto-rotates, or set `MORPHEUS_RPC_URL`.
+- HTTP 429 from RPC → free-RPC rate limit; it auto-rotates, or set `BASE_RPC_URLS`.
 - "No active session" right after staking → ~30s on-chain sync cooldown; wait and retry.
 - Inference times out → provider may be down; it retries across providers, check `doctor`.
 

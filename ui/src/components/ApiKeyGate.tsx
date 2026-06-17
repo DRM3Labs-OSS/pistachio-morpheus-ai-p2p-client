@@ -97,7 +97,7 @@ export function RequiresApiKey({
 }) {
   const sdkStatus = useDataStore((s) => s.sdkStatus);
 
-  // Local mode: wallet + NFT = identity, no API key needed. Pass through.
+  // Local mode: the wallet is the identity, no API key needed. Pass through.
   if (!sdkStatus || sdkStatus.hasApiKey || !sdkStatus.isGateway) {
     return <>{children}</>;
   }

@@ -79,7 +79,7 @@ in-memory only. A separate hardcoded blocklist
 
 Reads go through `crates/base-rpc/`: a pool over free public Base endpoints with
 per-endpoint health, backoff, and first-success-wins dispatch. On 429 it
-auto-rotates. Override with `MORPHEUS_RPC_URL` for a private endpoint. RPC config
+auto-rotates. Override with `BASE_RPC_URLS` for a private endpoint. RPC config
 and health are exposed under `/admin/api/rpc*`.
 
 ## Core state machines (FSMs)

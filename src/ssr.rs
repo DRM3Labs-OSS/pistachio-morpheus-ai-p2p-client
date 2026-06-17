@@ -13,16 +13,16 @@ struct PageMeta {
 fn page_meta(path: &str) -> PageMeta {
     let segment = path.trim_start_matches('/').split('/').next().unwrap_or("");
     match segment {
-        "marketplace" => PageMeta { title: "Pistachio — Marketplace", description: "Live provider bids and model pricing on the Morpheus AI network." },
-        "sessions" => PageMeta { title: "Pistachio — Sessions", description: "Active staked inference sessions. Lock MOR, get AI compute, reclaim on close." },
-        "models" => PageMeta { title: "Pistachio — Models", description: "AI model catalog with health status, context windows, and provider availability." },
-        "chat" => PageMeta { title: "Pistachio — Chat", description: "Chat with AI models on the Morpheus network. OpenAI and Anthropic compatible." },
-        "wallet" => PageMeta { title: "Pistachio — Wallet", description: "MOR and ETH balances, stake management, and session accounting." },
-        "logs" => PageMeta { title: "Pistachio — Logs", description: "Real-time structured SDK logs and inference traces." },
-        "api-keys" => PageMeta { title: "Pistachio — API Keys", description: "Manage gateway API keys with rate limits and model restrictions." },
-        "api" => PageMeta { title: "Pistachio — API Docs", description: "Interactive API playground. OpenAI and Anthropic compatible endpoints." },
-        "stake-plans" => PageMeta { title: "Pistachio — Stake Plans", description: "Automated staking templates. Set targets per model and let the plan manager handle restaking." },
-        _ => PageMeta { title: "Pistachio — AI Inference SDK | DRM3", description: "Morpheus AI consumer node and gateway. Multi-provider AI routing, wallet-based auth, and MOR-staked access." },
+        "marketplace" => PageMeta { title: "Pistachio - Marketplace", description: "Live provider bids and model pricing on the Morpheus AI network." },
+        "sessions" => PageMeta { title: "Pistachio - Sessions", description: "Active staked inference sessions. Lock MOR, get AI compute, reclaim on close." },
+        "models" => PageMeta { title: "Pistachio - Models", description: "AI model catalog with health status, context windows, and provider availability." },
+        "chat" => PageMeta { title: "Pistachio - Chat", description: "Chat with AI models on the Morpheus network. OpenAI and Anthropic compatible." },
+        "wallet" => PageMeta { title: "Pistachio - Wallet", description: "MOR and ETH balances, stake management, and session accounting." },
+        "logs" => PageMeta { title: "Pistachio - Logs", description: "Real-time structured SDK logs and inference traces." },
+        "api-keys" => PageMeta { title: "Pistachio - API Keys", description: "Manage gateway API keys with rate limits and model restrictions." },
+        "api" => PageMeta { title: "Pistachio - API Docs", description: "Interactive API playground. OpenAI and Anthropic compatible endpoints." },
+        "stake-plans" => PageMeta { title: "Pistachio - Stake Plans", description: "Automated staking templates. Set targets per model and let the plan manager handle restaking." },
+        _ => PageMeta { title: "Pistachio - AI Inference SDK | DRM3", description: "Morpheus AI consumer node and gateway. Multi-provider AI routing, wallet-based auth, and MOR-staked access." },
     }
 }
 
@@ -197,12 +197,12 @@ pub async fn inject_ssr(html: &[u8], client: &MorpheusClient, path: &str) -> Vec
 <p style="margin:0 0 8px 0"><strong style="color:#fff">1.</strong> Build from source: <code style="background:#292524;padding:2px 8px;border-radius:4px;color:#4ade80">cargo build --release</code> (or download a release-channel binary)</p>
 <p style="margin:0 0 8px 0"><strong style="color:#fff">2.</strong> Configure your wallet with MOR tokens on Base</p>
 <p style="margin:0 0 8px 0"><strong style="color:#fff">3.</strong> Stake MOR on a model to open an inference session</p>
-<p style="margin:0 0 8px 0"><strong style="color:#fff">4.</strong> Chat directly with AI providers — no middlemen, fully on-chain</p>
+<p style="margin:0 0 8px 0"><strong style="color:#fff">4.</strong> Chat directly with AI providers - no middlemen, fully on-chain</p>
 </div>
 </div>
 
 <div style="font-size:11px;color:#57534e;text-align:center;padding:16px 0">
-<p style="margin:0">Pistachio v{} — Powered by <a href="https://drm3.network" style="color:#22c55e;text-decoration:none">DRM3 Labs Corp.</a></p>
+<p style="margin:0">Pistachio v{} - Powered by <a href="https://drm3.network" style="color:#22c55e;text-decoration:none">DRM3 Labs Corp.</a></p>
 <p style="margin:4px 0 0 0">Decentralized AI inference on the <a href="https://mor.org" style="color:#22c55e;text-decoration:none">Morpheus</a> network</p>
 </div>
 </div>
@@ -232,8 +232,8 @@ pub async fn inject_ssr(html: &[u8], client: &MorpheusClient, path: &str) -> Vec
             "<div id=\"root\"></div>",
             &format!("<div id=\"root\">{}</div>", ssr_html),
         )
-        .replace("<title>Pistachio — AI Inference SDK | DRM3</title>", &format!("<title>{}</title>", meta.title))
-        .replace("content=\"Pistachio — AI Inference SDK by DRM3\"", &format!("content=\"{}\"", meta.title))
+        .replace("<title>Pistachio - AI Inference SDK | DRM3</title>", &format!("<title>{}</title>", meta.title))
+        .replace("content=\"Pistachio - AI Inference SDK by DRM3\"", &format!("content=\"{}\"", meta.title))
         .replace("content=\"Open-source Morpheus inference client. Multi-provider AI routing, wallet-based auth, and MOR-staked access. OpenAI and Anthropic compatible.\"", &format!("content=\"{}\"", meta.description))
         .replace("content=\"https://pistachio.inference.drm3.network\"", &format!("content=\"{}\"", og_url))
         .into_bytes()

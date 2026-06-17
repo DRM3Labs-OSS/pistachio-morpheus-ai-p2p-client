@@ -105,9 +105,7 @@ pub async fn run(port: u16) -> anyhow::Result<()> {
 
     {
         let wallet_addr = config.wallet_address.as_deref().unwrap_or("unknown");
-        let wallet_source = if std::env::var("PISTACHIO_PRIVATE_KEY").is_ok()
-            || std::env::var("MORPHEUS_PRIVATE_KEY").is_ok()
-        {
+        let wallet_source = if std::env::var("PISTACHIO_PRIVATE_KEY").is_ok() {
             "env"
         } else {
             "config"

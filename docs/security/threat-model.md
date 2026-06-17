@@ -30,7 +30,7 @@ a server.
 | **Local mode** (`pistachio serve`) | Binds `localhost:19377`. No API key required - anyone with access to the machine can send inference requests. By design: local mode trusts the local user. |
 | **Gateway mode** (`GATEWAY_REQUIRE_AUTH=true`) | Bearer tokens required on inference endpoints. Keys managed in a local SQLite keystore; key format is `pst_`-prefixed. |
 | **Provider TCP** | Each provider is an independent, anonymous TCP service. It sees your prompts and your wallet address (you signed the handshake). It can be slow, broken, or hostile - see [gotchas.md](gotchas.md). |
-| **Base RPC** | Reads/writes go through public RPC endpoints by default. An RPC can censor or lie about reads; the failover pool mitigates outages but not a malicious endpoint. Use your own trusted RPC (`MORPHEUS_RPC_URL`) for high-value operation. |
+| **Base RPC** | Reads/writes go through public RPC endpoints by default. An RPC can censor or lie about reads; the failover pool mitigates outages but not a malicious endpoint. Use your own trusted RPC (`BASE_RPC_URLS`) for high-value operation. |
 
 ## Gateway key handling - current limitation
 
@@ -51,7 +51,7 @@ is the separately-licensed `drm3-provenance` crate (not MIT). See the repo
 
 - Dedicated low-balance hot wallet only.
 - Never expose the admin plane (`/admin/*`) to the public internet.
-- Use a private RPC endpoint for production via `MORPHEUS_RPC_URL`.
+- Use a private RPC endpoint for production via `BASE_RPC_URLS`.
 - Run a single instance per wallet (in-memory state; multiple instances
   split-brain).
 - Add a minimum-balance guard if running the auto-staker unattended (see

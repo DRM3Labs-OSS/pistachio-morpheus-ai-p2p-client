@@ -38,7 +38,7 @@ cd ui && npx tsc -p . --noEmit             # UI type-check
 - `PISTACHIO_PRIVATE_KEY=0x...` - a Base wallet key (required).
 - The wallet must hold **MOR** (staked to open sessions, returned on close) and a little
   **ETH on Base** (gas). There is **no NFT, no pass, no account, no signup**.
-- RPC defaults to free public Base endpoints; override with `MORPHEUS_RPC_URL`.
+- RPC defaults to free public Base endpoints; override with `BASE_RPC_URLS`.
 
 ## Cargo features
 
