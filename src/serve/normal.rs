@@ -30,8 +30,10 @@ pub(crate) async fn run_normal_mode(
     let addr = format!("0.0.0.0:{}", port);
     let startup_listener = super::lifecycle::bind_with_recovery(port, &addr).await?;
     let shutdown_signal = Arc::new(tokio::sync::Notify::new());
-    let startup_handle =
-        super::bootstrap::spawn_startup_health_server(startup_listener, Arc::clone(&shutdown_signal));
+    let startup_handle = super::bootstrap::spawn_startup_health_server(
+        startup_listener,
+        Arc::clone(&shutdown_signal),
+    );
 
     let early_health_store: Option<Arc<crate::model_health_store::ModelHealthStore>> =
         crate::model_health_store::ModelHealthStore::open()
@@ -246,4 +248,3 @@ pub(crate) async fn run_normal_mode(
         .await?;
     Ok(())
 }
-

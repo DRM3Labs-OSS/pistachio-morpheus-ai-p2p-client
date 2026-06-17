@@ -1,7 +1,12 @@
 # Contributing to Pistachio
 
-Thanks for your interest. Pistachio is a Rust client for Morpheus decentralized
-inference, with a React/TypeScript web UI embedded into the binary.
+Thanks for your interest! Contributions are welcome, big or small. The bar is
+simple: **open an issue or PR, keep the tests green, and be kind.** Bug reports,
+docs fixes, and questions are all fair game. If you are unsure about something,
+open an issue and ask first.
+
+Pistachio is a Rust client for Morpheus decentralized inference, with a
+React/TypeScript web UI embedded into the binary.
 
 ## Prerequisites
 
@@ -62,21 +67,23 @@ cargo check --features provenance # signed-receipt build
 | `model-catalog/` | Model registry (JSON) |
 | `docs/` | Architecture, protocol, getting-started |
 
-## Conventions
+## A few conventions (nothing strict)
 
 - Keep modules focused and small; prefer splitting a file over letting it sprawl.
-- Run `cargo fmt` and `cargo clippy` before opening a PR.
-- Commit messages describe **what changed and what you tested**, in imperative mood.
-- Small, atomic commits over large mixed ones.
-- Don't introduce a proxy/router dependency or Go code — Pistachio talks directly to
-  contracts and providers.
+- Run `cargo fmt` before opening a PR (CI checks formatting).
+- Pistachio talks directly to contracts and providers — please don't add a
+  proxy/router dependency or Go code.
 
 ## Pull requests
 
-1. Fork, branch from `main`.
-2. Make the change; keep `cargo check`, `cargo test`, and `cargo clippy` clean.
+1. Fork and branch from `main`.
+2. Make your change. Keep CI green: `cargo fmt --all --check`,
+   `cargo check --all-targets`, `cargo test`, and — if you touched the UI —
+   `cd ui && npx tsc -p . --noEmit && npm run build`.
 3. Update docs if behavior changed.
-4. Open a PR describing the change, the rationale, and how you verified it.
+4. Open a PR with a short description of what changed and how you verified it.
+
+That's it. We'll help with the rest in review.
 
 ## License
 

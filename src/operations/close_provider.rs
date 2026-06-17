@@ -79,7 +79,12 @@ pub(super) async fn fetch_close_report(
         // Fall back to on-chain address lookup (may fail — issue 008)
         match tokio::time::timeout(
             std::time::Duration::from_secs(15),
-            request_provider_report_for_session(client, signing_client, session_id, session_id_full),
+            request_provider_report_for_session(
+                client,
+                signing_client,
+                session_id,
+                session_id_full,
+            ),
         )
         .await
         {

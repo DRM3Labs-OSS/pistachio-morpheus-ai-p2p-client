@@ -57,7 +57,8 @@ pub async fn batch_create_sessions(
     };
 
     let total_wei = alloy::primitives::U256::from((total_stake * 1e18) as u128);
-    super::batch_helpers::check_balance_and_approve(&signing_client, total_stake, total_wei).await?;
+    super::batch_helpers::check_balance_and_approve(&signing_client, total_stake, total_wei)
+        .await?;
 
     let mor_rpc = MorRpc::new(client.config.private_key.as_deref().unwrap_or("")).map_err(|e| {
         (

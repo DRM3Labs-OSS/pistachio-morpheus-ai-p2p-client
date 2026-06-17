@@ -218,7 +218,8 @@ pub async fn inject_ssr(html: &[u8], client: &MorpheusClient, path: &str) -> Vec
     );
 
     let meta = page_meta(path);
-    let base_url = std::env::var("GATEWAY_BASE_URL").unwrap_or_else(|_| "http://localhost:19377".to_string());
+    let base_url =
+        std::env::var("GATEWAY_BASE_URL").unwrap_or_else(|_| "http://localhost:19377".to_string());
     let og_url = if path == "/" || path.is_empty() {
         base_url.to_string()
     } else {

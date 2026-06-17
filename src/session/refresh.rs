@@ -115,7 +115,8 @@ impl SessionManager {
                         if reclaim_mode.load(Ordering::SeqCst) == ReclaimMode::Auto as u8
                             && auto_reclaim_on
                         {
-                            run_auto_reclaim_pass(&wallet, &pool, &catalog, &chain_write_lock).await;
+                            run_auto_reclaim_pass(&wallet, &pool, &catalog, &chain_write_lock)
+                                .await;
                         }
 
                         let sessions_to_renew =

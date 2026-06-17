@@ -70,11 +70,21 @@ pub(super) async fn stake_batch_group(
                     if success {
                         let tx = result["sessionId"].as_str().map(|s| s.to_string());
                         let ms = result["stakeMs"].as_u64().unwrap_or(0);
-                        let msg =
-                            format!("Created session for {} ({:.1} MOR, {}ms)", display, stake, ms);
+                        let msg = format!(
+                            "Created session for {} ({:.1} MOR, {}ms)",
+                            display, stake, ms
+                        );
                         tracing::info!("Plan: {}", msg);
                         log_action(
-                            manager, "stake", model_id, display, &msg, Some(stake), true, None, tx,
+                            manager,
+                            "stake",
+                            model_id,
+                            display,
+                            &msg,
+                            Some(stake),
+                            true,
+                            None,
+                            tx,
                         )
                         .await;
                         {

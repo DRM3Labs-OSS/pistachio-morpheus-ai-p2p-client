@@ -84,7 +84,10 @@ impl MorpheusClient {
         &self,
         request: inference::ChatRequest,
         trace_id: Option<String>,
-    ) -> Result<(impl futures::Stream<Item = Result<inference::ChatChunk>>, serde_json::Value)> {
+    ) -> Result<(
+        impl futures::Stream<Item = Result<inference::ChatChunk>>,
+        serde_json::Value,
+    )> {
         inference::chat_stream(self, request, trace_id).await
     }
 }

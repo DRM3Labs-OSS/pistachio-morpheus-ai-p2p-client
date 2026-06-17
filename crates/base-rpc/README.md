@@ -84,4 +84,5 @@ pub enum RpcCapability {
 
 ## License
 
-Proprietary. DRM3, Inc.
+MIT © DRM3 Labs Corp. Vendored into [Pistachio](../../README.md); see the
+repository [`LICENSE`](../../LICENSE).

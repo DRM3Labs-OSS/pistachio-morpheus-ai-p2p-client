@@ -150,5 +150,4 @@ impl TelemetryStore {
             page_size: limit,
         }
     }
-
 }

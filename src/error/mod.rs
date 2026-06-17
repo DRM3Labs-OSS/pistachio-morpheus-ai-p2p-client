@@ -121,7 +121,6 @@ impl Error {
         self.context = Some(context);
         self
     }
-
 }
 
 impl fmt::Display for Error {

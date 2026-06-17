@@ -1,8 +1,6 @@
 use std::time::{Duration, Instant};
 
-use super::types::{
-    ChatRequest, ChatResponse, ChatResult, ClaimResponse, Message, ModelsResponse,
-};
+use super::types::{ChatRequest, ChatResponse, ChatResult, ClaimResponse, Message, ModelsResponse};
 
 pub(super) fn build_client(api_key: &str) -> reqwest::Client {
     let mut headers = reqwest::header::HeaderMap::new();

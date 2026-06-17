@@ -117,7 +117,6 @@ pub async fn wallet_info(State(client): State<Arc<MorpheusClient>>) -> Json<serd
 
 pub use super::wallet_stakes::{get_stakes_on_hold, withdraw_stakes};
 
-
 #[cfg(test)]
 mod tests {
     //! Guards the `/admin/api/wallet` response shape against the

@@ -2,7 +2,13 @@
 
 use super::{ChatChunk, ChunkChoice, ChunkDelta, MessageRole};
 
-fn chunk(id: &str, created: u64, model: &str, delta: ChunkDelta, finish: Option<&str>) -> ChatChunk {
+fn chunk(
+    id: &str,
+    created: u64,
+    model: &str,
+    delta: ChunkDelta,
+    finish: Option<&str>,
+) -> ChatChunk {
     ChatChunk {
         id: id.to_string(),
         object: "chat.completion.chunk".to_string(),

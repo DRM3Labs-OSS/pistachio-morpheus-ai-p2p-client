@@ -226,4 +226,6 @@ pub async fn release_session(
     }
 }
 
-pub use super::claims_admin::{claim_events, force_release_claim, list_all_claims, my_claims, EventsQuery};
+pub use super::claims_admin::{
+    claim_events, force_release_claim, list_all_claims, my_claims, EventsQuery,
+};

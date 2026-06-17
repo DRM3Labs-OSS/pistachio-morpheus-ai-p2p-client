@@ -2,7 +2,9 @@ use crate::error::{Error, Result};
 use crate::MorpheusClient;
 
 mod tiers;
-use tiers::{build_no_session_error, try_tier1_known_endpoint, try_tier2_known_provider, try_tier3_any};
+use tiers::{
+    build_no_session_error, try_tier1_known_endpoint, try_tier2_known_provider, try_tier3_any,
+};
 
 pub(crate) async fn select_session(
     client: &MorpheusClient,

@@ -21,9 +21,9 @@ use crate::transport::Transport;
 #[cfg(feature = "reqwest-transport")]
 use crate::transport::ReqwestTransport;
 
-mod wire;
 #[cfg(test)]
 mod tests;
+mod wire;
 
 use wire::{parse_rpc_response, JsonRpcRequest};
 
@@ -273,4 +273,3 @@ pub struct PoolEntryStatus {
     pub endpoint: RpcEndpoint,
     pub health: EndpointStatus,
 }
-

@@ -24,7 +24,9 @@ use super::update::{InstallMethod, InstallResult, RELEASE_CHANNEL};
 /// com.apple.quarantine` isn't applied because the file came over plain
 /// HTTP not a browser download. So no quarantine bit gets set. Documented
 /// here so future-me knows why we don't strip xattrs.
-pub(super) async fn run_direct_self_update(binary_path: Option<PathBuf>) -> Result<InstallResult, String> {
+pub(super) async fn run_direct_self_update(
+    binary_path: Option<PathBuf>,
+) -> Result<InstallResult, String> {
     let path = binary_path.ok_or_else(|| "could not resolve current binary path".to_string())?;
 
     let (os, arch) = detect_platform()?;
@@ -57,8 +59,7 @@ pub(super) async fn run_direct_self_update(binary_path: Option<PathBuf>) -> Resu
         })
         .ok_or_else(|| "no pistachio-v* release found".to_string())?;
 
-    let base =
-        format!("https://github.com/{RELEASE_CHANNEL}/releases/download/{latest_tag}");
+    let base = format!("https://github.com/{RELEASE_CHANNEL}/releases/download/{latest_tag}");
     let bin_url = format!("{base}/{asset_name}");
     let sha_url = format!("{base}/{asset_name}.sha256");
 

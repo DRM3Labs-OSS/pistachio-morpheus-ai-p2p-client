@@ -163,11 +163,7 @@ impl ClaimStore {
             })
     }
 
-    fn load_many(
-        db: &rusqlite::Connection,
-        where_clause: &str,
-        param: &str,
-    ) -> Result<Vec<Claim>> {
+    fn load_many(db: &rusqlite::Connection, where_clause: &str, param: &str) -> Result<Vec<Claim>> {
         let sql = format!(
             "SELECT claim_id, session_id, model_id, api_key_id, claimed_at, last_used_at, expires_at, idle_timeout_secs, requests_count, errors_count FROM session_claims WHERE {} ORDER BY claimed_at DESC",
             where_clause

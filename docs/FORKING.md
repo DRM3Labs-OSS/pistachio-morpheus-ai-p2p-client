@@ -43,7 +43,7 @@ brand-attributed:
 - **The `drm3-provenance` name** (the optional, separately-licensed provenance
   crate — see the README "Provenance" section; it is NOT covered by this
   repo's MIT license).
-- **Author credit** (`authors = ["DRM3, Inc."]` in `Cargo.toml`).
+- **Author credit** (`authors = ["DRM3 Labs Corp. <support@drm3.io>"]` in `Cargo.toml`).
 
 ## What is NOT required to run
 

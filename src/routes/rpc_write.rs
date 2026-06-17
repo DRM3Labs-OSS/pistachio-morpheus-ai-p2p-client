@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use drm3_base_rpc::{
-    BackoffPolicy, NoopMetrics, ReqwestTransport, RpcEndpoint as BaseRpcEndpoint, RpcPool as BasePool,
-    RpcPoolConfig,
+    BackoffPolicy, NoopMetrics, ReqwestTransport, RpcEndpoint as BaseRpcEndpoint,
+    RpcPool as BasePool, RpcPoolConfig,
 };
 
 use crate::rpc_log;

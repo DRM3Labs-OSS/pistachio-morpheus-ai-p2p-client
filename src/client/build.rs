@@ -132,8 +132,7 @@ impl MorpheusClient {
         };
         let lanes = Arc::new(lanes);
 
-        let marketplace =
-            super::enricher::init_marketplace(&config, &contracts).await;
+        let marketplace = super::enricher::init_marketplace(&config, &contracts).await;
 
         startup::begin("models");
         let t = std::time::Instant::now();
@@ -157,13 +156,9 @@ impl MorpheusClient {
             Some(Arc::clone(&chain_write_lock)),
         );
 
-        let (model_names, model_ids) = super::enricher::build_model_maps(
-            &contracts,
-            &session_manager,
-            &marketplace,
-            &catalog,
-        )
-        .await;
+        let (model_names, model_ids) =
+            super::enricher::build_model_maps(&contracts, &session_manager, &marketplace, &catalog)
+                .await;
         startup::done(
             "models",
             Some(format!("{} mappings", model_names.len() / 2)),

@@ -122,15 +122,15 @@ pub async fn install_update() -> Result<Json<InstallResult>, (StatusCode, Json<s
             .await
             .map(Json)
             .map_err(|msg| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(serde_json::json!({
-                    "error": msg,
-                    "method": "brew",
-                    "manual_command": MANUAL_BUILD,
-                })),
-            )
-        }),
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(serde_json::json!({
+                        "error": msg,
+                        "method": "brew",
+                        "manual_command": MANUAL_BUILD,
+                    })),
+                )
+            }),
         InstallMethod::Tauri => Err((
             StatusCode::UNPROCESSABLE_ENTITY,
             Json(serde_json::json!({

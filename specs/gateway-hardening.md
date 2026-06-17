@@ -109,15 +109,14 @@ Simple config-driven mapping. No database, no user management.
 [access]
 # Admins - full access to both planes
 admins = [
-  "support@drm3.io",
-  "rob@7sigma.io",
-  "robertjchristian@gmail.com",
+  "you@example.com",
+  "teammate@example.com",
 ]
 
 # API keys - for programmatic access
 [access.keys]
 # Admin key
-drm3_sk_admin_abc123 = { role = "admin", name = "Rob CLI" }
+drm3_sk_admin_abc123 = { role = "admin", name = "Admin CLI" }
 # Inference-only key
 drm3_sk_inf_xyz789 = { role = "inference", name = "Demo App" }
 
@@ -126,7 +125,7 @@ drm3_sk_inf_xyz789 = { role = "inference", name = "Demo App" }
 
 ### Why Google SSO
 
-All three admin emails are Google accounts (@drm3.io via Google Workspace, @7sigma.io via Google Workspace, @gmail.com native). One auth provider covers everything.
+The admin emails are all Google accounts (Google Workspace or native Google). One auth provider covers everything.
 
 ### Cloudflare Access Setup (Operator)
 
@@ -229,7 +228,7 @@ Every authenticated request is logged with identity context:
 
 ```
 [2026-03-15 12:34:56] [inference] support@drm3.io POST /v1/chat/completions model=llama-3.3-70b tokens=342 latency=1.2s
-[2026-03-15 12:35:01] [admin] rob@7sigma.io GET /admin/sessions
+[2026-03-15 12:35:01] [admin] admin@example.com GET /admin/sessions
 [2026-03-15 12:35:10] [inference] drm3_sk_inf_xyz789 POST /v1/chat/completions model=qwen3-32b tokens=128 latency=0.8s
 ```
 

@@ -21,14 +21,16 @@ pub async fn chat_stream(
     client: &MorpheusClient,
     request: ChatRequest,
     trace_id: Option<String>,
-) -> Result<(impl Stream<Item = Result<ChatChunk>> + Send, serde_json::Value)> {
+) -> Result<(
+    impl Stream<Item = Result<ChatChunk>> + Send,
+    serde_json::Value,
+)> {
     use async_stream::try_stream;
 
     let model_name = request.model.clone();
     let model_id = client.resolve_model_id(&model_name).await;
 
-    let (model_id, claim_result) =
-        claim_lane_with_fallback(client, &model_name, model_id).await;
+    let (model_id, claim_result) = claim_lane_with_fallback(client, &model_name, model_id).await;
     match claim_result {
         ClaimResult::Claimed {
             session_id: _,

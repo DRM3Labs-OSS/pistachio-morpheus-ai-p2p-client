@@ -101,8 +101,8 @@ pub fn to_anthropic(resp: ChatResponse) -> AnthropicResponse {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
     use super::super::types::{AnthropicMessage, ContentBlock};
+    use super::*;
     use crate::inference::{Choice, Usage};
 
     #[test]

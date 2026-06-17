@@ -2,12 +2,14 @@
 
 use axum::extract::State;
 use axum::http::StatusCode;
-use axum::{Json};
+use axum::Json;
 use rusty_mor_staked_inference_sdk::{ChatRequest, Message, MorpheusClient};
 use std::sync::Arc;
 
 // Health endpoint — public (no auth required, like OpenAI)
-pub(super) async fn gw_health(State(client): State<Arc<MorpheusClient>>) -> Json<serde_json::Value> {
+pub(super) async fn gw_health(
+    State(client): State<Arc<MorpheusClient>>,
+) -> Json<serde_json::Value> {
     let lane_stats = client.lane_stats().await;
     let cache_status = client.marketplace.status().await;
     Json(serde_json::json!({
@@ -136,9 +138,7 @@ pub(super) async fn gw_chat(
             // Sign provenance receipt (row-level, same as serve mode).
             // Only compiled in when the `provenance` feature is enabled.
             #[cfg(feature = "provenance")]
-            if let Some(keypair) =
-                rusty_mor_staked_inference_sdk::signer::get_or_create_signer()
-            {
+            if let Some(keypair) = rusty_mor_staked_inference_sdk::signer::get_or_create_signer() {
                 let usage = json.get("usage").cloned().unwrap_or(serde_json::json!({}));
                 let response_content = json
                     .get("choices")

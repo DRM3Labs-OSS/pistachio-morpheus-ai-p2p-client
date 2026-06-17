@@ -139,5 +139,4 @@ impl KeyStore {
 
         rows.map_err(|e| format!("Row error: {e}"))
     }
-
 }

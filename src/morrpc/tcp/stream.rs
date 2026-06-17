@@ -38,7 +38,10 @@ impl MorRpc {
 
         tracing::info!(category = "protocol", method = %method, address = %addr, "TCP streaming connect to {}", addr);
         let t_connect_start = Instant::now();
-        let timeout_msg = format!("Provider at {} not responding (TCP connect timeout 10s)", addr);
+        let timeout_msg = format!(
+            "Provider at {} not responding (TCP connect timeout 10s)",
+            addr
+        );
         let stream = super::framing::connect(
             addr,
             &endpoint,
@@ -69,9 +72,10 @@ impl MorRpc {
             .map_err(|e| Error::sdk("tcp_flush", format!("TCP flush failed: {}", e)))?;
         // Shutdown write half after sending — the provider needs this signal to know
         // the request is complete. The read half stays open for streaming chunks.
-        writer.shutdown().await.map_err(|e| {
-            Error::sdk("tcp_shutdown", format!("TCP shutdown failed: {}", e))
-        })?;
+        writer
+            .shutdown()
+            .await
+            .map_err(|e| Error::sdk("tcp_shutdown", format!("TCP shutdown failed: {}", e)))?;
         let write_ms = t_write_start.elapsed().as_millis() as u64;
         tracing::info!(category = "protocol", method = %method, write_ms = write_ms, "Write complete ({}ms), reading streaming response", write_ms);
 

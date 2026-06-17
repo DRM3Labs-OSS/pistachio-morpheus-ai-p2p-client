@@ -167,5 +167,4 @@ impl MorpheusClient {
             tracing::debug!("Added {} new model mappings after session refresh", added);
         }
     }
-
 }

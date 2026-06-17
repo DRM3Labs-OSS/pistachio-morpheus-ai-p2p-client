@@ -53,7 +53,9 @@ fn should_hide_rpc() -> bool {
 }
 
 fn hide_message() -> Option<String> {
-    std::env::var("HIDE_RPC_MESSAGE").ok().filter(|s| !s.is_empty())
+    std::env::var("HIDE_RPC_MESSAGE")
+        .ok()
+        .filter(|s| !s.is_empty())
 }
 
 fn redact_url(url: &str) -> String {

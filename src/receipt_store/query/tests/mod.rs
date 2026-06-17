@@ -127,4 +127,3 @@ fn fresh_install_ends_at_user_version_1() {
         .unwrap();
     assert_eq!(user_version, 1);
 }
-

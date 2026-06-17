@@ -217,4 +217,3 @@ fn report_unstake_telemetry(client: &MorpheusClient, session_id: &str, tx_hash: 
             .await;
     });
 }
-

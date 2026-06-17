@@ -54,7 +54,10 @@ pub(crate) async fn build_signing_client(
         {
             Ok(sc) => match sc.get_mor_balance().await {
                 Ok(_) => {
-                    tracing::info!("Shared signing client ready ({})", &url[..url.len().min(35)]);
+                    tracing::info!(
+                        "Shared signing client ready ({})",
+                        &url[..url.len().min(35)]
+                    );
                     return Some(Arc::new(sc));
                 }
                 Err(e) => {

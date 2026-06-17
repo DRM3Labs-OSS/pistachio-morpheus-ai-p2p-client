@@ -176,5 +176,4 @@ impl ChainWriteStore {
         .map_err(|e| format!("Update failed: {e}"))?;
         Ok(())
     }
-
 }

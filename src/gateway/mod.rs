@@ -50,7 +50,10 @@ pub async fn run(port: u16, api_key: Option<String>) -> anyhow::Result<()> {
     let app = Router::new()
         .route("/inference/health", get(handlers::gw_health))
         .route("/inference/v1/chat/completions", post(handlers::gw_chat))
-        .route("/inference/v1/messages", post(handlers::gw_anthropic_messages))
+        .route(
+            "/inference/v1/messages",
+            post(handlers::gw_anthropic_messages),
+        )
         .route("/inference/v1/models", get(handlers::gw_models))
         .route("/inference/api/auth/me", get(handlers::gw_auth_me))
         .layer(Extension(access_config))

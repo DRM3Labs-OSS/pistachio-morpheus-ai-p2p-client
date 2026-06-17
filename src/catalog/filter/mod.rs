@@ -44,8 +44,8 @@
 mod builder;
 mod matching;
 
-use super::schema::{Capability, ContextTier, ModelFamily, ModelMode, ModelSize, SpeedTier};
 use super::schema::HealthStatus;
+use super::schema::{Capability, ContextTier, ModelFamily, ModelMode, ModelSize, SpeedTier};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 

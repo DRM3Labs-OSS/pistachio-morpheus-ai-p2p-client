@@ -8,6 +8,13 @@
   <strong>A Morpheus decentralized-inference client. CLI + server, direct to the chain and to providers. Your wallet, your keys, your compute.</strong>
 </p>
 
+<p align="center">
+  <a href="https://github.com/DRM3Labs-OSS/pistachio/actions/workflows/ci.yml">
+    <img src="https://github.com/DRM3Labs-OSS/pistachio/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+</p>
+
 ---
 
 ## What Pistachio is
@@ -163,9 +170,11 @@ let pubkey: Option<String> = crate::signer::public_key();
 
 ## License & attribution
 
-Pistachio is MIT-licensed. See [`LICENSE`](LICENSE).
+MIT © DRM3 Labs Corp. See [`LICENSE`](LICENSE).
 
-Built by DRM3 Labs Corp. The "Powered by DRM3 Labs Corp." attribution, the
-Pistachio name, and the `drm3-provenance` component name are kept as attribution
-(MIT does not require this; the project ships them anyway). To repoint a fork at
-your own release channel, see [`docs/FORKING.md`](docs/FORKING.md).
+The "Powered by DRM3 Labs Corp." attribution, the Pistachio name, and the
+`drm3-provenance` component name are kept as attribution (MIT does not require
+this; the project ships them anyway). To repoint a fork at your own release
+channel, see [`docs/FORKING.md`](docs/FORKING.md).
+
+Created by [@robertjchristian](https://github.com/robertjchristian).

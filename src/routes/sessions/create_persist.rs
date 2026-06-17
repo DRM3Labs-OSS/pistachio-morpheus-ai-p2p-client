@@ -47,19 +47,22 @@ pub(super) struct PersistContext<'a> {
 pub(super) async fn persist_opened_session(ctx: &PersistContext<'_>) {
     let provider_lc = ctx.actual_provider.to_string().to_lowercase();
 
-    if let Err(e) = ctx.receipts.record_open(&crate::receipt_store::OpenedReceipt {
-        session_id: ctx.session_id,
-        chain_session_id: None,
-        bid_id: ctx.bid_id_str,
-        provider: &ctx.actual_provider.to_string(),
-        model_id: ctx.model_id_hex,
-        opened_at: ctx.now_secs,
-        opened_tx_hash: ctx.session_id,
-        opened_block: None,
-        price_per_second: &ctx.price_per_second_u128.to_string(),
-        stake_mor: &format!("{:.6}", ctx.stake_mor),
-        ends_at: ctx.ends_at,
-    }) {
+    if let Err(e) = ctx
+        .receipts
+        .record_open(&crate::receipt_store::OpenedReceipt {
+            session_id: ctx.session_id,
+            chain_session_id: None,
+            bid_id: ctx.bid_id_str,
+            provider: &ctx.actual_provider.to_string(),
+            model_id: ctx.model_id_hex,
+            opened_at: ctx.now_secs,
+            opened_tx_hash: ctx.session_id,
+            opened_block: None,
+            price_per_second: &ctx.price_per_second_u128.to_string(),
+            stake_mor: &format!("{:.6}", ctx.stake_mor),
+            ends_at: ctx.ends_at,
+        })
+    {
         tracing::warn!("receipt_store.record_open failed (non-fatal): {}", e);
     }
 
@@ -177,7 +180,9 @@ pub(super) async fn finalize_session(ctx: &PersistContext<'_>, wallet: &str) {
     ctx.client
         .add_model_mapping(ctx.actual_model_name, ctx.model_id_hex)
         .await;
-    ctx.client.add_model_mapping(ctx.model, ctx.model_id_hex).await;
+    ctx.client
+        .add_model_mapping(ctx.model, ctx.model_id_hex)
+        .await;
     tracing::info!(
         "Added model mapping: '{}' -> '{}' ({})",
         ctx.model,

@@ -11,9 +11,9 @@ use crate::template_store::TemplateStore;
 use axum::Extension;
 
 pub use super::inference_anthropic::anthropic_messages;
-pub use super::inference_lane::{KeyLaneGuard, KeyLaneTracker};
 pub(crate) use super::inference_json::check_model_excluded;
 pub(crate) use super::inference_lane::try_acquire_lane_quota;
+pub use super::inference_lane::{KeyLaneGuard, KeyLaneTracker};
 
 use super::inference_json::chat_completions_json;
 

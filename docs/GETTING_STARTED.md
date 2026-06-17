@@ -18,7 +18,7 @@ middleman service. This guide takes you from a clean clone to your first AI resp
 ## 1. Clone and build
 
 ```bash
-git clone https://github.com/drm3labs/pistachio
+git clone https://github.com/DRM3Labs-OSS/pistachio
 cd pistachio
 
 # Build the binary
