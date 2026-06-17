@@ -13,7 +13,7 @@ flowchart LR
 Lock MOR to open a session with a provider for a model. Pistachio finds the bid in
 the marketplace cache, gets a provider approval over TCP (`session.request`),
 submits the on-chain `openSession`, extracts the session id from the receipt, and
-adds it to the local pool **with the provider endpoint stored** (load-bearing —
+adds it to the local pool **with the provider endpoint stored** (load-bearing -
 see Close, below).
 
 Batch staking opens N sessions as concurrent individual transactions (not
@@ -36,10 +36,10 @@ session blocks until the first finishes. For concurrency, open more sessions.
 Session lifetime scales with stake (the contract converts stake to a stipend and
 then to duration). With `pricePerSecond=0` on current providers, no MOR is
 consumed for compute time; duration is determined purely by the stipend. The full
-stake returns on a normal close (minus a small protocol fee — see
+stake returns on a normal close (minus a small protocol fee - see
 [../security/gotchas.md](../security/gotchas.md)).
 
-## 4. Close — provider-signed report required
+## 4. Close - provider-signed report required
 
 `closeSession` succeeds immediately (`closeoutType=0`, MOR returned same block)
 **only** with a provider-signed `session.report` receipt. The close path:
@@ -91,5 +91,5 @@ See `src/operations/reclaim.rs`, `src/operations/close.rs`.
 Session metadata (model, provider, endpoint, stake) and a closed-session skip
 list are persisted to `~/.pistachio/pistachio.db` so the close path can find the
 provider endpoint and avoid resurrecting closed sessions across restarts. The
-chain remains the source of truth — local stores are caches and write logs. See
+chain remains the source of truth - local stores are caches and write logs. See
 [concurrency-and-state.md](concurrency-and-state.md).

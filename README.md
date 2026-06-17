@@ -22,9 +22,9 @@
 Pistachio is a single Rust binary that talks to the [Morpheus](https://mor.org)
 staked-inference network on Base mainnet. It is both:
 
-- a **CLI** — open and close staking sessions, run inference, check wallet
+- a **CLI** - open and close staking sessions, run inference, check wallet
   readiness, benchmark providers; and
-- a **server** — an OpenAI- and Anthropic-compatible HTTP gateway (default port
+- a **server** - an OpenAI- and Anthropic-compatible HTTP gateway (default port
   `19377`) with an embedded web UI.
 
 There is no proxy, no router service, and no off-chain database. Pistachio reads
@@ -34,7 +34,7 @@ providers directly over the MOR-RPC TCP protocol.
 ```mermaid
 flowchart LR
     you([you]) --> pist["Pistachio<br/>(CLI / server)"]
-    pist -->|RPC| chain["Base mainnet — Morpheus Diamond<br/>sessions · bids · models · balances"]
+    pist -->|RPC| chain["Base mainnet - Morpheus Diamond<br/>sessions · bids · models · balances"]
     pist -->|"MOR-RPC (TCP)"| prov["MOR providers<br/>(inference)"]
 ```
 
@@ -65,7 +65,7 @@ cargo build --release
 
 The binary is `target/release/pistachio`.
 
-> A plain `cargo build` works too — the UI is only needed if you want the web
+> A plain `cargo build` works too - the UI is only needed if you want the web
 > dashboard. Without `ui/dist/`, the server runs API-only.
 
 ## Run
@@ -77,7 +77,7 @@ There is **no DRM3 account, no NFT or access pass, and no signup** in this build
 Identity is your wallet; access is your MOR balance and Base gas.
 
 ```bash
-# Set your wallet key (hex, 0x-prefixed) — see .env.example
+# Set your wallet key (hex, 0x-prefixed) - see .env.example
 export PISTACHIO_PRIVATE_KEY=0x...
 
 # Start the server (UI + API on http://localhost:19377)
@@ -119,14 +119,14 @@ See [Provenance](#provenance) below for the optional signing feature.
 This is the open-source edition of Pistachio. Compared with the internal DRM3
 build, it has:
 
-- **No DRM3 infrastructure coupling** — no explorer / scanner / status / support
+- **No DRM3 infrastructure coupling** - no explorer / scanner / status / support
   service calls, no snapshot CDN, no warrant or NFT-pass gating. Marketplace and
   session data are read straight from Base-chain contracts.
-- **No DRM3-internal test tooling** — the network-canary and load-test UI and
+- **No DRM3-internal test tooling** - the network-canary and load-test UI and
   routes are removed. The generic `benchmark` command stays.
-- **No app-level OFAC geofence** — that is DRM3 compliance policy, not a property
+- **No app-level OFAC geofence** - that is DRM3 compliance policy, not a property
   of the Morpheus client.
-- **Provenance is opt-in** — off by default; the private build ships it on.
+- **Provenance is opt-in** - off by default; the private build ships it on.
 
 The Morpheus core is intact: session open/close, bids, the MOR token, staking
 and auto-restake, inference, the MOR-RPC TCP protocol, and on-chain transaction
@@ -139,7 +139,7 @@ Ed25519 key and attach a `_drm3_provenance` receipt, so a consumer can verify
 the request/response pair came from this instance.
 
 This is an **optional, off-by-default** cargo feature. With the feature off,
-signing is a clean no-op and **no provenance source is required to build** — the
+signing is a clean no-op and **no provenance source is required to build** - the
 default build compiles without it.
 
 ```bash

@@ -1,6 +1,6 @@
 ---
 name: get-started
-description: Onboard a developer to Pistachio — verify the toolchain, build the binary and UI, configure wallet + RPC, run it, and confirm a working inference request. Walks through each step and troubleshoots. Use when someone wants to set up, build, run, or get started with this repo.
+description: Onboard a developer to Pistachio - verify the toolchain, build the binary and UI, configure wallet + RPC, run it, and confirm a working inference request. Walks through each step and troubleshoots. Use when someone wants to set up, build, run, or get started with this repo.
 ---
 
 # Get Started with Pistachio
@@ -16,23 +16,23 @@ the Morpheus contracts on Base (JSON-RPC) and to providers over MOR-RPC (TCP). N
 proxy, no off-chain database.
 
 ## 2. Verify toolchain
-- `cargo --version` — Rust stable 1.75+ (if missing, point to https://rustup.rs).
-- `node --version` (22+) and `npm --version` — needed to build the UI.
+- `cargo --version` - Rust stable 1.75+ (if missing, point to https://rustup.rs).
+- `node --version` (22+) and `npm --version` - needed to build the UI.
 Report what's present vs missing before continuing.
 
 ## 3. Build
 - `cargo build --release`
-- `cd ui && npm install && npm run build && cd ..` — REQUIRED, or the dashboard is blank.
+- `cd ui && npm install && npm run build && cd ..` - REQUIRED, or the dashboard is blank.
 Confirm both succeed. If `cargo check` errors, surface the first error and fix it.
 
 ## 4. Configure (ask the human)
-- Base wallet key: `export PISTACHIO_PRIVATE_KEY=0x...` — only the human can supply this.
+- Base wallet key: `export PISTACHIO_PRIVATE_KEY=0x...` - only the human can supply this.
 - RPC defaults to free public Base endpoints; offer `MORPHEUS_RPC_URL` to override.
 - Remind them the wallet needs **MOR** (locked to open sessions, returned on close)
   plus a little **ETH on Base** for gas. There is no NFT, pass, account, or signup.
 
 ## 5. Check readiness, then run
-- `./target/release/pistachio doctor` — walk through any failures (wallet, RPC, ETH,
+- `./target/release/pistachio doctor` - walk through any failures (wallet, RPC, ETH,
   MOR, providers) and fix them with the human.
 - First inference: `./target/release/pistachio chat "hello" --model llama-3.3-70b`
 - Or the server: `./target/release/pistachio serve` → dashboard + API on :19377.

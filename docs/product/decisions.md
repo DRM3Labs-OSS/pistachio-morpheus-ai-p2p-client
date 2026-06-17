@@ -2,11 +2,11 @@
 
 The deliberate, load-bearing choices behind Pistachio. Each is as-built.
 
-## Wallet-only identity — no account, no NFT, no pass
+## Wallet-only identity - no account, no NFT, no pass
 
 In this build there is no DRM3 account, no NFT or access pass, and no signup.
 Identity is your wallet; access is your MOR balance and Base gas. Once a funded
-wallet is configured, the UI goes straight to the dashboard — there is no account
+wallet is configured, the UI goes straight to the dashboard - there is no account
 or pass gate.
 
 Why: it keeps Pistachio a permissionless Morpheus client. The chain already
@@ -34,13 +34,13 @@ gas and a small fee.
 
 The server exposes a drop-in OpenAI surface (`/inference/v1/chat/completions`,
 `/inference/v1/models`) and an Anthropic surface (`/inference/v1/messages`,
-translated to/from OpenAI internally). Existing OpenAI/Anthropic clients — and
-Claude Code — work by changing only the base URL.
+translated to/from OpenAI internally). Existing OpenAI/Anthropic clients - and
+Claude Code - work by changing only the base URL.
 
 Why: adoption. The decentralized plumbing is hidden behind the interface
 developers already use.
 
-## Direct-to-chain, direct-to-provider — no proxy
+## Direct-to-chain, direct-to-provider - no proxy
 
 Pistachio reads all marketplace, session, model, and balance state directly from
 Base-chain contracts, and sends prompts straight to providers over TCP. There is
@@ -50,7 +50,7 @@ of failure or trust. Do not add a proxy/router dependency.
 ## Wallet trust model (local vs gateway)
 
 - **Local mode** (`pistachio serve`) binds to `localhost:19377` and requires no
-  API key — it trusts the local user.
+  API key - it trusts the local user.
 - **Gateway mode** (`GATEWAY_REQUIRE_AUTH=true`) requires Bearer tokens on
   inference endpoints, for headless/multi-tenant deployments.
 

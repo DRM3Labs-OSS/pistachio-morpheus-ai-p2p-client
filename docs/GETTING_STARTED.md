@@ -1,16 +1,16 @@
 # Getting Started
 
 Pistachio is a Morpheus decentralized-inference client. It talks **directly** to the
-Morpheus smart contracts on Base and to inference providers over TCP — no proxy, no
+Morpheus smart contracts on Base and to inference providers over TCP - no proxy, no
 middleman service. This guide takes you from a clean clone to your first AI response.
 
 ## What you need
 
-- **Rust** (stable, 1.75+) — <https://rustup.rs>
-- **Node.js** 22+ and **npm** — to build the web UI
+- **Rust** (stable, 1.75+) - <https://rustup.rs>
+- **Node.js** 22+ and **npm** - to build the web UI
 - A **Base wallet** (private key) funded with:
-  - **MOR** — staked to open inference sessions (returned in full when the session closes)
-  - **ETH on Base** — a small amount for transaction gas
+  - **MOR** - staked to open inference sessions (returned in full when the session closes)
+  - **ETH on Base** - a small amount for transaction gas
 
 > There is **no account, no signup, and no NFT/pass**. Your wallet *is* your identity.
 > Your staking capacity is simply your wallet's MOR balance.
@@ -24,7 +24,7 @@ cd pistachio
 # Build the binary
 cargo build --release
 
-# Build the web UI (required for `serve` — without it the dashboard is blank)
+# Build the web UI (required for `serve` - without it the dashboard is blank)
 cd ui && npm install && npm run build && cd ..
 ```
 
@@ -38,7 +38,7 @@ The only required configuration is your wallet key:
 export PISTACHIO_PRIVATE_KEY=0xyour_private_key
 ```
 
-RPC works out of the box — Pistachio cycles through free public Base RPC endpoints
+RPC works out of the box - Pistachio cycles through free public Base RPC endpoints
 (llamarpc, publicnode, drpc, 1rpc) and fails over automatically. To use your own
 endpoint for reliability:
 
@@ -93,7 +93,7 @@ claude
 
 You lock MOR to open a session; the contract converts the locked amount into session
 *duration*. On the current network, compute price is effectively zero, so the **full
-stake returns when the session closes** — the only real cost is ETH gas for the
+stake returns when the session closes** - the only real cost is ETH gas for the
 open/close transactions. One session = one concurrent request lane; open more sessions
 for more concurrency. Pistachio handles restaking and reclaiming automatically.
 
@@ -103,22 +103,22 @@ Full detail: [`docs/architecture/session-lifecycle.md`](architecture/session-lif
 
 Models can carry capability suffixes (`:web`, `:uncensored`, `:fast`, `:large`). Ask
 for the base name (`qwen3-235b`) and Pistachio resolves the registered variant. These
-are *different models*, not normalization — see the model docs for details.
+are *different models*, not normalization - see the model docs for details.
 
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 |---------|-------------|
-| Blank dashboard | UI not built — run `cd ui && npm run build`. |
+| Blank dashboard | UI not built - run `cd ui && npm run build`. |
 | `doctor` shows MOR/ETH = 0 | Fund your wallet with MOR + a little ETH on Base. |
-| `HTTP 429` from RPC | Free RPC rate limit — Pistachio auto-rotates; set `MORPHEUS_RPC_URL` for reliability. |
-| "No active session" right after staking | 30s on-chain sync cooldown — the provider needs ~2 Base blocks to see the session. |
-| Inference times out | Provider may be down — Pistachio retries across providers; check `doctor`. |
+| `HTTP 429` from RPC | Free RPC rate limit - Pistachio auto-rotates; set `MORPHEUS_RPC_URL` for reliability. |
+| "No active session" right after staking | 30s on-chain sync cooldown - the provider needs ~2 Base blocks to see the session. |
+| Inference times out | Provider may be down - Pistachio retries across providers; check `doctor`. |
 
 ## Next steps
 
-- [README](../README.md) — overview and feature list
-- [CONTRIBUTING](../CONTRIBUTING.md) — build, test, feature flags, code layout
-- [Architecture](architecture/README.md) — how the client is put together
-- [Provenance](../README.md#provenance) — optional signed inference receipts
-- [FORKING](FORKING.md) — repointing the release channel for your own fork
+- [README](../README.md) - overview and feature list
+- [CONTRIBUTING](../CONTRIBUTING.md) - build, test, feature flags, code layout
+- [Architecture](architecture/README.md) - how the client is put together
+- [Provenance](../README.md#provenance) - optional signed inference receipts
+- [FORKING](FORKING.md) - repointing the release channel for your own fork

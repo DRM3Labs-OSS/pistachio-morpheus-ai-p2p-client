@@ -26,13 +26,13 @@ session. The server-select path (no claim, server picks a session per request)
 still works for simple cases.
 
 ```
-POST /inference/v1/sessions/claim    — lock a lane (body: { "model": "..." })
-POST /inference/v1/sessions/release  — unlock
-GET  /inference/v1/sessions/mine     — list my claims
+POST /inference/v1/sessions/claim    - lock a lane (body: { "model": "..." })
+POST /inference/v1/sessions/release  - unlock
+GET  /inference/v1/sessions/mine     - list my claims
 ```
 
 Inference resolves a caller's claim **implicitly** by API key + model and routes
-to the claimed session, bypassing the lane manager — there is no request header.
+to the claimed session, bypassing the lane manager - there is no request header.
 Idle claims auto-release (default 300s). Claims are persisted in SQLite and
 revalidated on boot (claims pointing at dead sessions are released). Admin can
 list and force-release any claim (`/admin/api/claims`). Source: `src/session/claims.rs`,
@@ -57,11 +57,11 @@ and the system recovers from chain within one refresh cycle.
 
 | Table / DB | Purpose |
 |---|---|
-| `pistachio.db` — closed-session skip list | Don't resurrect closed sessions from stale chain reads. |
-| `pistachio.db` — chain-writes log | Audit of on-chain txs (stake, close, withdraw). |
-| `pistachio.db` — templates / preferences / telemetry / model-health | Staking templates, user prefs, inference event log, health probes. |
-| `claims.db` — session claims | Exclusive lane claims by API key. |
-| `keys.db` — gateway keys | Bearer API keys (gateway mode). |
+| `pistachio.db` - closed-session skip list | Don't resurrect closed sessions from stale chain reads. |
+| `pistachio.db` - chain-writes log | Audit of on-chain txs (stake, close, withdraw). |
+| `pistachio.db` - templates / preferences / telemetry / model-health | Staking templates, user prefs, inference event log, health probes. |
+| `claims.db` - session claims | Exclusive lane claims by API key. |
+| `keys.db` - gateway keys | Bearer API keys (gateway mode). |
 
 > Because session pool, lane manager, and operation registry are in-memory,
 > **Pistachio must run as a single instance per wallet.** Multiple instances

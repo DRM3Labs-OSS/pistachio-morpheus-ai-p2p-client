@@ -1,6 +1,6 @@
 # Roadmap & Known Limitations
 
-Planned work and limitations worth flagging. **Nothing here is shipped** — see
+Planned work and limitations worth flagging. **Nothing here is shipped** - see
 [../architecture/](../architecture/) and [../product/](../product/) for as-built
 behavior. Items move out of this doc when they land.
 
@@ -10,7 +10,7 @@ behavior. Items move out of this doc when they land.
 
 The low-level pieces exist (`src/morrpc/tcp/stream.rs::send_streaming`,
 `src/provider/prompt/streaming.rs::initiate_and_prompt_streaming`), but they are
-**not wired into the HTTP path** — `initiate_and_prompt_streaming` has no call
+**not wired into the HTTP path** - `initiate_and_prompt_streaming` has no call
 site. The SSE path (`src/inference/stream/mod.rs`) reads the full response with
 the non-streaming `initiate_and_prompt` and emits simulated chunks. Wiring real
 per-token streaming would let the read deadline reset on first token, fixing the
@@ -53,7 +53,7 @@ detail lives in [../security/gotchas.md](../security/gotchas.md).
 - **Output-token ceilings are provider-specific** (~920 on the main public
   provider) and undiscoverable before staking.
 - **Large prompts fail "invalid signature"** (~1K-token effective context) due to
-  a Go proxy-router JSON re-serialization bug — no client-side fix preserves full
+  a Go proxy-router JSON re-serialization bug - no client-side fix preserves full
   context.
 - **Close requires a provider-signed report**, or MOR locks ~24h.
 - **A small protocol fee (~0.3%) is taken on every close**, so an unattended

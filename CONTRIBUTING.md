@@ -58,7 +58,7 @@ cargo check --features provenance # signed-receipt build
 | `src/` | Rust client source |
 | `src/contracts/` | Direct Base smart-contract calls (sessions, bids, MOR token) |
 | `src/session/`, `src/plan/` | Session lifecycle + automated staking |
-| `src/morrpc/` | MOR RPC protocol — direct TCP to providers |
+| `src/morrpc/` | MOR RPC protocol - direct TCP to providers |
 | `src/inference/`, `src/provider/` | Inference path and provider communication |
 | `src/routes/`, `src/serve/`, `src/ssr.rs` | HTTP server, routing, server-side rendering (`serve` feature) |
 | `src/anthropic.rs` | Anthropic ↔ OpenAI translation (Claude Code support) |
@@ -71,14 +71,14 @@ cargo check --features provenance # signed-receipt build
 
 - Keep modules focused and small; prefer splitting a file over letting it sprawl.
 - Run `cargo fmt` before opening a PR (CI checks formatting).
-- Pistachio talks directly to contracts and providers — please don't add a
+- Pistachio talks directly to contracts and providers - please don't add a
   proxy/router dependency or Go code.
 
 ## Pull requests
 
 1. Fork and branch from `main`.
 2. Make your change. Keep CI green: `cargo fmt --all --check`,
-   `cargo check --all-targets`, `cargo test`, and — if you touched the UI —
+   `cargo check --all-targets`, `cargo test`, and - if you touched the UI -
    `cd ui && npx tsc -p . --noEmit && npm run build`.
 3. Update docs if behavior changed.
 4. Open a PR with a short description of what changed and how you verified it.

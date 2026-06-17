@@ -1,7 +1,7 @@
 # Gotchas & Battle Scars
 
 Hard-won operational lessons. Most of these are properties of the **Morpheus
-network and providers**, not bugs in Pistachio — but you must account for them.
+network and providers**, not bugs in Pistachio - but you must account for them.
 
 ## Auto-staker fee drain (account for it)
 
@@ -13,11 +13,11 @@ zero over thousands of cycles (observed ~157 MOR over ~1000 sessions).
 
 Mitigations:
 - Treat each open/close cycle as costing ~0.3% of stake, on top of ETH gas.
-- **Stake larger, cycle less** — fewer cycles, fewer fees and less gas.
+- **Stake larger, cycle less** - fewer cycles, fewer fees and less gas.
 - Add a minimum-balance guard so the auto-staker can never fully drain.
 - Stop the plan manager (`POST /admin/api/plan/stop`) when not serving traffic.
 
-## Close requires a provider-signed report — or MOR locks for ~24h
+## Close requires a provider-signed report - or MOR locks for ~24h
 
 `closeSession` succeeds immediately (`closeoutType=0`, MOR returned same block)
 **only** when accompanied by a provider-signed `session.report` receipt. Without
@@ -28,7 +28,7 @@ The current Diamond rejects a user-signed close with
 `InsufficientRightsForOperation(address,address)` (selector `0x2e980d14`). So the
 close path must always: request `session.report` over TCP, then call
 `closeSession` with the provider's receipt. If the provider is uncooperative, the
-session is classified `locked` (not `reclaimable`) — showing locked MOR as
+session is classified `locked` (not `reclaimable`) - showing locked MOR as
 reclaimable would be dishonest accounting.
 
 > The "store the provider endpoint at stake time" decision exists precisely for
@@ -61,7 +61,7 @@ same wall.
 
 Pistachio reads each provider response as one blob with a **120-second** TCP read
 timeout (connect timeout 10s). Because there is no per-token streaming yet, a long
-response that takes longer than 120s to fully generate times out — even though the
+response that takes longer than 120s to fully generate times out - even though the
 provider is actively producing tokens. This is why success rates degrade at high
 output-token counts. See the streaming note in
 [../roadmap/README.md](../roadmap/README.md).
@@ -72,7 +72,7 @@ The main public provider becomes unresponsive above ~920 output tokens (timeout,
 not truncation). This is the provider's backend configuration, not the protocol or
 the client: a correctly-configured backend served identical requests up to 8,000
 output tokens with zero failures. Consumers cannot discover a provider's ceiling
-before staking — you find it by failing.
+before staking - you find it by failing.
 
 ## Large prompts fail with "invalid signature" (~1K-token effective context)
 
@@ -84,7 +84,7 @@ above roughly 3.5KB (~800-1000 tokens) almost always fail.
 
 This is a **provider-side bug with no client-side fix** that preserves full
 context. Pistachio detects the error after a large payload and reclassifies it as
-`payload_too_large`, then fails over — but if all providers run the same
+`payload_too_large`, then fails over - but if all providers run the same
 proxy-router, all attempts fail identically.
 
 ## max_tokens handling
@@ -107,7 +107,7 @@ defensively; don't assume an error means the provider is down.
 
 Provider responses may be ECIES-encrypted (go-ethereum compatible: secp256k1
 ECDH + AES-128-CTR + HMAC-SHA256). The HMAC tag covers `IV || ciphertext`, not
-just the ciphertext. Getting this wrong silently fails all encrypted inference —
+just the ciphertext. Getting this wrong silently fails all encrypted inference -
 it cost the project 90 days of silent failures historically. If you touch the
 crypto, this is the trap.
 

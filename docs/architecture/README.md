@@ -7,8 +7,8 @@ is the Base chain and the inference providers, and Pistachio reads both directly
 ```mermaid
 flowchart TD
     you([You / API]) --> pist["Pistachio<br/>CLI · HTTP server · embedded web UI"]
-    pist -->|"chain plane — JSON-RPC"| chain["Base mainnet — Morpheus contracts<br/>sessions · bids · models · balances"]
-    pist -->|"inference plane — MOR-RPC (TCP)"| prov["Morpheus providers<br/>direct inference"]
+    pist -->|"chain plane - JSON-RPC"| chain["Base mainnet - Morpheus contracts<br/>sessions · bids · models · balances"]
+    pist -->|"inference plane - MOR-RPC (TCP)"| prov["Morpheus providers<br/>direct inference"]
 ```
 
 ## The two planes
@@ -19,7 +19,7 @@ flowchart TD
   with health tracking and backoff. Opening or closing a session is an on-chain
   transaction.
 - **Inference plane (TCP, MOR-RPC).** Once a session is open, prompts go straight
-  to the provider over a TCP connection — a new connection per request. Responses
+  to the provider over a TCP connection - a new connection per request. Responses
   may be plaintext or ECIES-encrypted.
 
 ## Key flows

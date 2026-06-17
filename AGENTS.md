@@ -1,4 +1,4 @@
-# AGENTS.md — Pistachio
+# AGENTS.md - Pistachio
 
 Guidance for AI coding agents (and humans) working in this repo. Everything here is
 **as-built** and verified against the code.
@@ -35,7 +35,7 @@ cd ui && npx tsc -p . --noEmit             # UI type-check
 
 ## To actually run it (runtime requirements)
 
-- `PISTACHIO_PRIVATE_KEY=0x...` — a Base wallet key (required).
+- `PISTACHIO_PRIVATE_KEY=0x...` - a Base wallet key (required).
 - The wallet must hold **MOR** (staked to open sessions, returned on close) and a little
   **ETH on Base** (gas). There is **no NFT, no pass, no account, no signup**.
 - RPC defaults to free public Base endpoints; override with `MORPHEUS_RPC_URL`.
@@ -62,7 +62,7 @@ source present**; signing is a no-op.
 
 - Keep `cargo check`, `cargo clippy`, and the UI `tsc` green; run `cargo fmt`.
 - Prefer small, focused modules.
-- Don't add a proxy/router dependency or Go code — Pistachio talks directly to chain + providers.
+- Don't add a proxy/router dependency or Go code - Pistachio talks directly to chain + providers.
 - Build the UI before `serve`.
 - A new session has a ~30s on-chain sync cooldown before it's usable for inference.
 

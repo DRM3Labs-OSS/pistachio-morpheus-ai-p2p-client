@@ -41,7 +41,7 @@ brand-attributed:
 - **"Powered by DRM3 Labs Corp." footer / links** in the UI and SSR output.
 - **The Pistachio name.**
 - **The `drm3-provenance` name** (the optional, separately-licensed provenance
-  crate — see the README "Provenance" section; it is NOT covered by this
+  crate - see the README "Provenance" section; it is NOT covered by this
   repo's MIT license).
 - **Author credit** (`authors = ["DRM3 Labs Corp. <support@drm3.io>"]` in `Cargo.toml`).
 

@@ -68,7 +68,7 @@ All on-chain writes are serialized through a single chain-write lock on the
 client, so nonce assignment is consistent across all concurrent callers (plan
 manager, reclaim, manual creates, auto-restake).
 
-## Batch staking is concurrent individual txs — NOT Multicall3
+## Batch staking is concurrent individual txs - NOT Multicall3
 
 To open N sessions, Pistachio fires N individual `openSession` transactions
 concurrently (`futures::future::join_all`, `src/routes/sessions/batch.rs`).
@@ -76,7 +76,7 @@ concurrently (`futures::future::join_all`, `src/routes/sessions/batch.rs`).
 
 **Multicall3 is deliberately not used for writes.** The SessionRouter validates
 `msg.sender == approval.user`. Through Multicall3, `msg.sender` is the Multicall3
-contract, so every inner `openSession` reverts — silently, because the outer
+contract, so every inner `openSession` reverts - silently, because the outer
 multicall succeeds with `allowFailure: true` and 0 sessions created. The code is
 kept as a documented postmortem in `src/contracts/multicall.rs` (no executable
 batch-open path).
@@ -89,7 +89,7 @@ batch-open path).
    approval, locks the MOR, emits `SessionOpened`. Parse the session id from the
    receipt logs.
 4. Add the session to the local pool, **storing the provider endpoint** (needed
-   for close — see [session-lifecycle.md](session-lifecycle.md)).
+   for close - see [session-lifecycle.md](session-lifecycle.md)).
 
 ## The closeSession flow
 

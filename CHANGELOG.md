@@ -1,25 +1,25 @@
 # Pistachio Changelog
 
-> Note (2026-06-11): entries for v0.24.0 through v0.29.1 are missing — that work is summarized under v0.30.0. Tags exist for each version in the private repo. Also note the v0.30.1 tag was cut without a `Cargo.toml` version bump, so v0.30.1-tagged builds self-report `0.30.0`.
+> Note (2026-06-11): entries for v0.24.0 through v0.29.1 are missing - that work is summarized under v0.30.0. Tags exist for each version in the private repo. Also note the v0.30.1 tag was cut without a `Cargo.toml` version bump, so v0.30.1-tagged builds self-report `0.30.0`.
 
 ## Unreleased
 - **Fix.** Early port binding, accurate RPC rate limit banner.
-- **Fix.** Streaming defaults off — providers return the full response, not per-token, so SSE streaming only simulates incremental delivery.
+- **Fix.** Streaming defaults off - providers return the full response, not per-token, so SSE streaming only simulates incremental delivery.
 
 ## v0.30.1 (2026-06-02)
 - **Feature.** Synthetic `rawResponse` for streaming chat cards.
 
 ## v0.30.0 (2026-06-01)
-- **Feature.** SSE streaming for `/v1/chat/completions` — `stream: true` yields incremental content chunks, thinking blocks, and a `_pistachio` metadata event before `[DONE]` with session/provider/stake/usage/latency.
-- **Feature.** Streaming model failover — up to 6 attempts on retriable errors (sessions_not_synced, provider_timeout, empty response), auto-switches to next staked model with transition message.
+- **Feature.** SSE streaming for `/v1/chat/completions` - `stream: true` yields incremental content chunks, thinking blocks, and a `_pistachio` metadata event before `[DONE]` with session/provider/stake/usage/latency.
+- **Feature.** Streaming model failover - up to 6 attempts on retriable errors (sessions_not_synced, provider_timeout, empty response), auto-switches to next staked model with transition message.
 - **Feature.** Streaming settings toggle in Chat UI, default on.
-- **Feature.** Benchmark command (`pistachio benchmark`) — HTTP throughput testing against any gateway with concurrent lanes, tiered prompts, JSON export, report generator.
-- **Feature.** `pistachio doctor` — single readiness diagnostic (wallet, RPC, ETH, MOR, pass, sessions, providers).
+- **Feature.** Benchmark command (`pistachio benchmark`) - HTTP throughput testing against any gateway with concurrent lanes, tiered prompts, JSON export, report generator.
+- **Feature.** `pistachio doctor` - single readiness diagnostic (wallet, RPC, ETH, MOR, pass, sessions, providers).
 - **Feature.** Auto-reclaim toggle with preference persistence and sidebar status.
-- **Feature.** Core Models template — 13 proven models, 7 MOR, balanced fill.
+- **Feature.** Core Models template - 13 proven models, 7 MOR, balanced fill.
 - **Feature.** RPC endpoint hiding (`HIDE_RPC_ENDPOINTS`, `HIDE_RPC_MESSAGE`) for hosted gateways.
-- **Fix.** `operations::get()` runs zombie GC — stuck reclaim operations no longer survive indefinitely.
-- **Fix.** Panic-safe double-spawn for reclaim — panics mark operation Failed instead of Running forever.
+- **Fix.** `operations::get()` runs zombie GC - stuck reclaim operations no longer survive indefinitely.
+- **Fix.** Panic-safe double-spawn for reclaim - panics mark operation Failed instead of Running forever.
 - **Fix.** Provider endpoint shown on sessions list.
 - **Fix.** Claim fallback to chain cache, race condition fix, 2-min expiry buffer.
 - **Fix.** Reclaim resume_refresh on all exit paths, allow reclaim while plan runs.
@@ -28,16 +28,16 @@
 - **Fix.** Dockerfile `ARG CACHEBUST` for Depot layer cache busting.
 
 ## v0.23.13 (2026-05-22)
-- **Fix.** Strip `session_id` from chat request body before forwarding to provider — litellm-backed providers reject unknown keys, causing 400 errors on all inference through claimed lanes. Affects both chat and stream paths.
+- **Fix.** Strip `session_id` from chat request body before forwarding to provider - litellm-backed providers reject unknown keys, causing 400 errors on all inference through claimed lanes. Affects both chat and stream paths.
 
 ## v0.22.3 (2026-05-19)
-- **Feature.** Telemetry store — every inference, session open, and session close persisted to SQLite. Filterable by model, session, event type. Sortable columns, click-to-expand detail, pagination (100/250/500/1K). Copy as JSON or Markdown for support. Version field on every event.
+- **Feature.** Telemetry store - every inference, session open, and session close persisted to SQLite. Filterable by model, session, event type. Sortable columns, click-to-expand detail, pagination (100/250/500/1K). Copy as JSON or Markdown for support. Version field on every event.
 - **Feature.** In-app Provider Limits page documenting provider architecture, token caps, concurrency reality, known providers, and protocol gaps. Copy as Markdown.
 - **Feature.** Docs landing page with cards for all docs (Pistachio+Morpheus, Provider Limits, TCP Protocol) and tools (API, Telemetry).
 - **Feature.** Support page rebuilt with resource cards, external links, version info, and ticket system.
 - **Feature.** RPC management embedded in Settings as a collapsible section.
-- **Fix.** Close singleton scope changed from wallet-level to per-session — parallel closes no longer block each other.
-- **Fix.** Chain cache anti-resurrection — `merge_from` filters active sessions against blacklist, `mark_closed` persists immediately.
+- **Fix.** Close singleton scope changed from wallet-level to per-session - parallel closes no longer block each other.
+- **Fix.** Chain cache anti-resurrection - `merge_from` filters active sessions against blacklist, `mark_closed` persists immediately.
 - **Fix.** Blacklist cleanup uses unfiltered chain data (was incorrectly clearing on first merge).
 - **UI.** Sidebar redesigned: 4 icon buttons (Settings, API, Support, Docs) with active-page highlighting. Wallet card with icon and title. "Base Network" status. Nav reordered (Monitor above Test). Admin group removed.
 - **UI.** Models page renamed to "Model Bids". Provider addresses link to Basescan.
@@ -46,56 +46,56 @@
 - **Docs.** CHANGELOG filled in v0.19.8 through v0.22.2. README broken link fixed.
 
 ## v0.22.2 (2026-05-19)
-- **Fix.** Chain session cache invalidated after close — session counts update immediately in the UI instead of waiting for the next 5-minute background refresh.
+- **Fix.** Chain session cache invalidated after close - session counts update immediately in the UI instead of waiting for the next 5-minute background refresh.
 - **Fix.** Plan targets and budget stats hidden when autostaker is not running. Previously they showed stale data from the last active plan.
 - **Fix.** Claim route resolves model display name to hex ID correctly (was comparing name string vs hash, always mismatching).
 
 ## v0.22.1 (2026-05-19)
 - **Feature.** Claim event logging with timestamps, events API endpoint, demo autostake template (30 MOR across 3 models).
-- **Feature.** TypeScript client SDK (`@drm3/pistachio-client`) — session claim, inference, release lifecycle.
-- **Feature.** Session Claim API — consumer lane mutex with claim/release/mine endpoints, SQLite persistence, auto-release background task.
+- **Feature.** TypeScript client SDK (`@drm3/pistachio-client`) - session claim, inference, release lifecycle.
+- **Feature.** Session Claim API - consumer lane mutex with claim/release/mine endpoints, SQLite persistence, auto-release background task.
 - **Feature.** TCP Protocol reference page in-app with Mermaid lifecycle diagram, shared Mermaid component, v0.23 roadmap doc.
 - **Feature.** Claims UI page, dashboard card, SessionTracer TCP trace integration.
 - **Fix.** TCP Protocol page separates Morpheus protocol spec from Pistachio config sections.
-- **Fix.** Model name in chat metadata — own line, larger, scannable.
+- **Fix.** Model name in chat metadata - own line, larger, scannable.
 - **Fix.** Plan activity hover preserves row color instead of replacing with stone background.
 
 ## v0.22.0 (2026-05-18)
-- **Feature.** TCP protocol observability — every TCP interaction logged with connect/write/read timing, error classification, session/bid/model correlation.
-- **Feature.** MOR-RPC protocol reference — all 9 methods, error constants, ECIES construction, capacity model documented.
-- **Feature.** Session tracing — per-session TCP event feed in SessionTracer, protocol + inference log correlation.
-- **Feature.** Inference log detail — session ID, provider address, latency, token counts, errors shown inline in Activity Log.
-- **Fix.** Provider timeouts bumped — 60s init, 90s prompt, 90s legacy send (was 30s/60s/30s). Reduces false timeouts on slow providers.
-- **Fix.** Circuit breaker removed from `get_endpoint()` — was causing a death spiral where 50+ failures blocked all provider lookups even though the endpoint existed.
+- **Feature.** TCP protocol observability - every TCP interaction logged with connect/write/read timing, error classification, session/bid/model correlation.
+- **Feature.** MOR-RPC protocol reference - all 9 methods, error constants, ECIES construction, capacity model documented.
+- **Feature.** Session tracing - per-session TCP event feed in SessionTracer, protocol + inference log correlation.
+- **Feature.** Inference log detail - session ID, provider address, latency, token counts, errors shown inline in Activity Log.
+- **Fix.** Provider timeouts bumped - 60s init, 90s prompt, 90s legacy send (was 30s/60s/30s). Reduces false timeouts on slow providers.
+- **Fix.** Circuit breaker removed from `get_endpoint()` - was causing a death spiral where 50+ failures blocked all provider lookups even though the endpoint existed.
 
 ## v0.21.0 (2026-05-18)
 - **Feature.** Docker Hub distribution. GHCR image, binary, marketplace templates, cost table.
 - **Feature.** Persistent Fly volumes with configurable wipe-on-boot (`WIPE_ON_BOOT=true` for demo, `false` for prod).
 
 ## v0.20.0 (2026-05-18)
-- **Feature.** In-app DRM3Pass NFT mint — one-click onboarding with gas estimate, on-chain pass capacity fallback when Explorer is down.
+- **Feature.** In-app DRM3Pass NFT mint - one-click onboarding with gas estimate, on-chain pass capacity fallback when Explorer is down.
 - **Feature.** Grouped plan templates by use case (Capability, Use Case). New Template button for custom staking plans.
-- **Feature.** Gateway auth gate — pretty login page, 7-day session cookie, ALLOWED_HOSTS host protection.
-- **Fix.** Pass gate enforcement — server-side capacity check blocks staking with 0 capacity. Was dead code before.
-- **Fix.** Demo stays open — auth gate only fires for non-demo gateway instances.
+- **Feature.** Gateway auth gate - pretty login page, 7-day session cookie, ALLOWED_HOSTS host protection.
+- **Fix.** Pass gate enforcement - server-side capacity check blocks staking with 0 capacity. Was dead code before.
+- **Fix.** Demo stays open - auth gate only fires for non-demo gateway instances.
 
 ## v0.19.8 (2026-05-17)
 - **Feature.** Production banner color differentiation, `ALLOWED_HOSTS` host-level protection for gateway deployments.
 - **Docs.** Gateway deployments guide, auth strategy, deploy-your-own instructions.
 
 ## v0.19.7 (2026-05-17)
-- **Feature.** Gateway instance identity system. New `GATEWAY_INSTANCE` env var separates auth model (local vs gateway) from instance branding (demo vs prod vs custom). Same binary, zero recompilation — configuration via env vars only.
+- **Feature.** Gateway instance identity system. New `GATEWAY_INSTANCE` env var separates auth model (local vs gateway) from instance branding (demo vs prod vs custom). Same binary, zero recompilation - configuration via env vars only.
   - `GATEWAY_INSTANCE=demo`: green "LIVE DEMO" banner with pulsing badge, SKU `pistachio-demo`
   - `GATEWAY_INSTANCE=prod`: subtle "PROD" label, SKU `pistachio-prod`, no demo links
   - Any custom value (e.g. `acme`): shows instance name, SKU `pistachio-{name}`
   - Unset: backward compatible, behaves as demo
 - **Feature.** `GATEWAY_BASE_URL` env var for OG tag base URL. Defaults to `https://pistachio.inference.drm3.network`. Set to your domain for custom deployments.
-- **Feature.** `fly.prod.toml` — production Fly.io config (2 CPU, 2GB RAM, higher concurrency). Deploy with `fly deploy --config fly.prod.toml`.
+- **Feature.** `fly.prod.toml` - production Fly.io config (2 CPU, 2GB RAM, higher concurrency). Deploy with `fly deploy --config fly.prod.toml`.
 - **API.** SDK status endpoint (`/inference/api/sdk/status`) now includes `instance` field (nullable string).
 
 ## v0.19.6 (2026-05-17)
-- **Fix.** `no_endpoint` error after background chain refresh when provider uses address delegation. Morpheus providers can have a marketplace/bid address that differs from their on-chain session address. After the 5-min chain refresh, the session pool used the on-chain address, but the endpoint map only knew the marketplace address — causing `get_endpoint()` to return None. The inference path now bridges the gap via bid_id lookup in the marketplace and caches the mapping. Verified 410/410 = 100% success rate over 10 minutes across multiple chain refresh cycles.
-- **Template.** Added "All-in Qwen 3.5 35B" stock template — `qwen35-35b-a3b`, percentage mode 100%, 25 MOR per session, unlimited lanes. Stakes as many sessions as available MOR allows.
+- **Fix.** `no_endpoint` error after background chain refresh when provider uses address delegation. Morpheus providers can have a marketplace/bid address that differs from their on-chain session address. After the 5-min chain refresh, the session pool used the on-chain address, but the endpoint map only knew the marketplace address - causing `get_endpoint()` to return None. The inference path now bridges the gap via bid_id lookup in the marketplace and caches the mapping. Verified 410/410 = 100% success rate over 10 minutes across multiple chain refresh cycles.
+- **Template.** Added "All-in Qwen 3.5 35B" stock template - `qwen35-35b-a3b`, percentage mode 100%, 25 MOR per session, unlimited lanes. Stakes as many sessions as available MOR allows.
 - **Docs.** Provider Address Delegation section added to provider-communication.md, session-lifecycle.md, pistachio-morpheus-protocol.md (sequence diagram updated), and CLAUDE.md. The endpoint bridge step is now visible in the inference sequence diagram.
 - **UI.** Updated `no_endpoint` error message to suggest retrying ("The provider may be offline or restarting. Try again in a moment.").
 
@@ -142,14 +142,14 @@
 - **Breaking (internal).** The `/admin/catalog/models` endpoint has been removed. Its only caller was the UI's catalog client, which has been migrated to `/admin/api/models` in the same release. `/admin/catalog/export` remains for bootstrapping new provider catalogs.
 
 ## v0.9.51 (2026-04-19)
-- Fix: hosted demo chat would 401 with "session expired" even after a successful AuthGate login. Root cause was an early-return in App.tsx — when the backend reported `mode === 'full'` (gateway with verified wallet+pass), the auto-fetch of the gateway API key was skipped, leaving `setGatewayKey()` empty and every inference call going out without an Authorization header. Reorder so the key fetch always runs whenever `isGateway`, regardless of mode.
+- Fix: hosted demo chat would 401 with "session expired" even after a successful AuthGate login. Root cause was an early-return in App.tsx - when the backend reported `mode === 'full'` (gateway with verified wallet+pass), the auto-fetch of the gateway API key was skipped, leaving `setGatewayKey()` empty and every inference call going out without an Authorization header. Reorder so the key fetch always runs whenever `isGateway`, regardless of mode.
 
 ## v0.9.50 (2026-04-19)
 - Wallet glance strip now sits at the top of the Chat page on every viewport. Three cells: stakes count, MOR staked, MOR locked (claimable + on-hold). Especially useful on narrow viewports and the live demo where the sidebar collapses and users couldn't otherwise see their stake state without leaving the chat surface.
 - Dashboard wallet strip is now a responsive grid (2 cols on phones, 3 on tablets, 6 across on desktop). Old shape was flex-wrap with inline vertical dividers that dangled at wrap boundaries; now grid-backed dividers always sit between adjacent cells.
 - Auth + error messaging tightened so the gateway never blames users when we're misconfigured. The 401 message no longer names "Bearer" or "API key" (was: "Authentication required. Provide an API key via Authorization: Bearer <key>" → now: "Access denied. Sign in or check back later."). Same neutral language for 403 admin-only rejections. The Chat error renderer translates auth errors into "Your session expired or could not be verified. Please refresh the page and sign in again." instead of showing the raw API string.
 - AuthGate copy made neutral: prompt is "Enter your access key to continue" instead of leaking that it's a Bearer-required gateway. Failure messages distinguish "could not verify" (neutral, possibly user OR backend at fault) from "service unavailable" without ever revealing which.
-- ErrorBoundary hides technical details (raw stack, error message) behind a "Show technical details" toggle. Default visible content is "Something went wrong. Please try again." with Reload + Go Back. The escape hatch for support stays — copy-to-clipboard is one click — but users no longer see component stacks at first glance.
+- ErrorBoundary hides technical details (raw stack, error message) behind a "Show technical details" toggle. Default visible content is "Something went wrong. Please try again." with Reload + Go Back. The escape hatch for support stays - copy-to-clipboard is one click - but users no longer see component stacks at first glance.
 
 ## v0.9.49 (2026-04-18)
 - One-click in-app updates now work for curl-installed users too. The Update modal's "Install & Restart" button on a direct install downloads the latest matching binary from drm3-releases, verifies its SHA-256, atomically swaps it over the running binary, and prompts a restart. Brew users have been getting one-click since v0.9.47; this closes the gap for the curl/manual install path. macOS Gatekeeper note in `src/routes/update.rs` for future maintainers.
@@ -157,7 +157,7 @@
 - Playwright stake-plans spec rewritten against the current "Auto-Staker" + selected-plan-banner UI. The old assertions hardcoded a "Starter 5x10" default plan that no longer exists; new spec asserts only stable shapes (banner present, Switch Plan card present, sidebar nav link present) so it survives plan-data evolution.
 
 ## v0.9.48 (2026-04-17)
-- Maintenance release. Validates the auto-update path end-to-end — first real exercise of the Tauri updater since the wiring landed in v0.9.45.
+- Maintenance release. Validates the auto-update path end-to-end - first real exercise of the Tauri updater since the wiring landed in v0.9.45.
 - Lockfile sync from the v0.9.47 bump (`drm3-mor-app` and `rusty-mor-staked-inference-sdk` to `0.9.47` in the desktop `Cargo.lock`).
 - No functional changes since v0.9.47.
 
@@ -191,8 +191,8 @@
 - **Dashboard MOR accounting.** Adds on-hold and total columns so the dashboard strip reconciles with `/wallet` and basescan. Previously on-hold MOR (post-close 1-day lock plus withdrawable) only appeared on the Wallet page.
 
 ## v0.5.35 (2026-04-02)
-- **Key registry** — fetches published DRM3 signing keys from status.drm3.network
-- **Cashew key verification** — checks receipt public_key against published keys on every read
+- **Key registry** - fetches published DRM3 signing keys from status.drm3.network
+- **Cashew key verification** - checks receipt public_key against published keys on every read
 - Verification timing reported in health endpoint (`cashew_verification.verification_ms`)
 - Warn-only on unknown signer (data still usable, logged)
 - Background hourly key refresh from /.well-known/drm3-keys.json

@@ -1,4 +1,4 @@
-# Pistachio — Product Overview
+# Pistachio - Product Overview
 
 Pistachio is a single Rust binary that connects you to decentralized AI inference
 on the [Morpheus](https://mor.org) network (Base mainnet). It is both a **CLI**
@@ -10,7 +10,7 @@ database.
 ```mermaid
 flowchart LR
     you([you]) --> pist["Pistachio<br/>(CLI / server, localhost:19377)"]
-    pist -->|JSON-RPC| chain["Base mainnet — Morpheus contracts<br/>sessions · bids · models · balances"]
+    pist -->|JSON-RPC| chain["Base mainnet - Morpheus contracts<br/>sessions · bids · models · balances"]
     pist -->|"MOR-RPC (TCP)"| prov["Morpheus providers<br/>(inference)"]
 ```
 
@@ -23,7 +23,7 @@ flowchart LR
 
 Your private key never leaves your machine. No cloud broker, no middleman.
 
-## Access model — wallet is identity
+## Access model - wallet is identity
 
 **Your wallet is your identity.** There is no account, no signup, no API keys in
 local mode, no NFT and no access pass. If your wallet holds MOR on Base, you can
@@ -37,7 +37,7 @@ stake it to open inference sessions.
 
 There is no anonymous browse mode: no wallet means no access.
 
-## Economics — MOR is collateral, not payment
+## Economics - MOR is collateral, not payment
 
 When you open a session, your MOR is **locked** in the Morpheus contract as a
 deposit, not spent. Providers are compensated by Morpheus protocol emissions, not
@@ -61,17 +61,17 @@ per-close fees). Exact durations depend on live network state
 **One session is one concurrent request lane.** Want N parallel requests? Open N
 sessions. The plan manager (auto-staker) can keep a target number of sessions
 open per model automatically. Note that staking N sessions does **not** guarantee
-a provider can serve N concurrent prompts — backend capacity is separate and
+a provider can serve N concurrent prompts - backend capacity is separate and
 opaque (see [../security/gotchas.md](../security/gotchas.md)).
 
 ## Interfaces
 
-- **Web dashboard** at `http://localhost:19377` — model catalog with health,
+- **Web dashboard** at `http://localhost:19377` - model catalog with health,
   wallet balances, active sessions, live inference logs, marketplace view.
-- **OpenAI-compatible API** — `POST /inference/v1/chat/completions`.
-- **Anthropic-compatible API** — `POST /inference/v1/messages`; point Claude
+- **OpenAI-compatible API** - `POST /inference/v1/chat/completions`.
+- **Anthropic-compatible API** - `POST /inference/v1/messages`; point Claude
   Code at it with `export ANTHROPIC_BASE_URL=http://localhost:19377/inference`.
-- **CLI** — `pistachio chat`, `doctor`, `benchmark`, `session`, `wallet`, etc.
+- **CLI** - `pistachio chat`, `doctor`, `benchmark`, `session`, `wallet`, etc.
 
 ## Headless / server operation
 

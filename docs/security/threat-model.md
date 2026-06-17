@@ -21,18 +21,18 @@ a server.
   to owner-only permissions (`chmod 600`) on creation.
 - Local SQLite stores live under `~/.pistachio/` (e.g. `pistachio.db`). Treat the
   directory as sensitive; do not commit any of it.
-- Legacy installs may have `~/.mor/config.toml` — same handling.
+- Legacy installs may have `~/.mor/config.toml` - same handling.
 
 ## Trust boundaries
 
 | Boundary | Posture |
 |---|---|
-| **Local mode** (`pistachio serve`) | Binds `localhost:19377`. No API key required — anyone with access to the machine can send inference requests. By design: local mode trusts the local user. |
+| **Local mode** (`pistachio serve`) | Binds `localhost:19377`. No API key required - anyone with access to the machine can send inference requests. By design: local mode trusts the local user. |
 | **Gateway mode** (`GATEWAY_REQUIRE_AUTH=true`) | Bearer tokens required on inference endpoints. Keys managed in a local SQLite keystore; key format is `pst_`-prefixed. |
-| **Provider TCP** | Each provider is an independent, anonymous TCP service. It sees your prompts and your wallet address (you signed the handshake). It can be slow, broken, or hostile — see [gotchas.md](gotchas.md). |
+| **Provider TCP** | Each provider is an independent, anonymous TCP service. It sees your prompts and your wallet address (you signed the handshake). It can be slow, broken, or hostile - see [gotchas.md](gotchas.md). |
 | **Base RPC** | Reads/writes go through public RPC endpoints by default. An RPC can censor or lie about reads; the failover pool mitigates outages but not a malicious endpoint. Use your own trusted RPC (`MORPHEUS_RPC_URL`) for high-value operation. |
 
-## Gateway key handling — current limitation
+## Gateway key handling - current limitation
 
 Gateway keys are currently stored in plaintext in local SQLite, and the admin API
 can return full keys. Treat the keystore and the entire admin plane as sensitive,
@@ -55,4 +55,4 @@ is the separately-licensed `drm3-provenance` crate (not MIT). See the repo
 - Run a single instance per wallet (in-memory state; multiple instances
   split-brain).
 - Add a minimum-balance guard if running the auto-staker unattended (see
-  [gotchas.md](gotchas.md) — fee drain).
+  [gotchas.md](gotchas.md) - fee drain).

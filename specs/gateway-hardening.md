@@ -1,4 +1,4 @@
-# Gateway Architecture — As Built
+# Gateway Architecture - As Built
 
 > Architecture of the Pistachio inference gateway: admin/inference plane separation, access control, and OpenAI compatibility.
 
@@ -9,7 +9,7 @@
 
 ## Context
 
-Pistachio is a complete inference engine — session management, staking, provider communication, load balancing, UI. It replaces the Lumerin node with a light, modular Rust binary. One process, one port, direct to Morpheus smart contracts.
+Pistachio is a complete inference engine - session management, staking, provider communication, load balancing, UI. It replaces the Lumerin node with a light, modular Rust binary. One process, one port, direct to Morpheus smart contracts.
 
 This document describes the gateway hardening that was implemented for hosted deployment at pistachio.inference.drm3.network.
 
@@ -71,8 +71,8 @@ Internal management API. Used by operators to manage staking, sessions, wallet, 
 
 Single UI with role-based view switcher in the navigation menu:
 
-- **Admin view:** Full dashboard — sessions, wallet, plans, marketplace, logs (current UI)
-- **Inference view:** Simplified — chat playground, model browser, usage stats
+- **Admin view:** Full dashboard - sessions, wallet, plans, marketplace, logs (current UI)
+- **Inference view:** Simplified - chat playground, model browser, usage stats
 
 The UI detects the user's role from the auth context and shows the appropriate default view. Admins can switch between views. Inference users only see the inference view.
 
@@ -254,18 +254,18 @@ The gateway exposes session management (staking) and inference. With access cont
 
 | Attack | Mitigation | Residual Risk |
 |--------|-----------|---------------|
-| Unauthorized access | Cloudflare Access + API keys | Low — edge auth |
-| Malicious restaking | Admin role required for staking ops | Low — config-driven admin list |
-| Inference abuse | Audit logging, rate limits possible | Medium — bounded by MOR stake |
-| Wallet drain | SDK doesn't expose transfer/send | None — not possible via API |
-| Accidental port exposure | Non-standard port (19377+ range) | Low — nothing else runs there |
-| Wrong service on tunnel | Tunnel bound to specific machine credentials | Low — machine-specific |
+| Unauthorized access | Cloudflare Access + API keys | Low - edge auth |
+| Malicious restaking | Admin role required for staking ops | Low - config-driven admin list |
+| Inference abuse | Audit logging, rate limits possible | Medium - bounded by MOR stake |
+| Wallet drain | SDK doesn't expose transfer/send | None - not possible via API |
+| Accidental port exposure | Non-standard port (19377+ range) | Low - nothing else runs there |
+| Wrong service on tunnel | Tunnel bound to specific machine credentials | Low - machine-specific |
 
 ### Worst Case (Authenticated Attacker)
 
 An authenticated inference user could:
 - Send many inference requests (bounded by available lanes/sessions)
-- That's it — no access to admin endpoints
+- That's it - no access to admin endpoints
 
 An authenticated admin attacker could:
 - Restake or cancel sessions (max damage: ~500 MOR locked for 1 day)
@@ -287,12 +287,12 @@ Reserve port range `19377-19399` for Cloudflare-tunneled services on dev machine
 
 | Phase | Goal | Status |
 |-------|------|--------|
-| 1. OpenAI Error Compatibility | Any OpenAI client works | **DONE** — `/v1/chat/completions` works with OpenAI Python/Node SDKs |
-| 2. Route Separation | Admin/inference boundary | **DONE** — `/admin/*` for management, `/v1/*` for inference |
-| 3. Access Control | Role-based auth in Rust | **DONE** — `pistachio gateway` sets `GATEWAY_REQUIRE_AUTH=true`, Bearer token auth via keystore |
-| 4. UI Role Switcher | Role-appropriate views | **NOT STARTED** — single admin view only |
-| 5. Gateway Mode | CLI mode for deployment | **DONE** — `pistachio gateway` command, deployed on Fly.io |
-| 6. Integration Testing | E2E proof | **PARTIAL** — tested manually, no automated harness |
+| 1. OpenAI Error Compatibility | Any OpenAI client works | **DONE** - `/v1/chat/completions` works with OpenAI Python/Node SDKs |
+| 2. Route Separation | Admin/inference boundary | **DONE** - `/admin/*` for management, `/v1/*` for inference |
+| 3. Access Control | Role-based auth in Rust | **DONE** - `pistachio gateway` sets `GATEWAY_REQUIRE_AUTH=true`, Bearer token auth via keystore |
+| 4. UI Role Switcher | Role-appropriate views | **NOT STARTED** - single admin view only |
+| 5. Gateway Mode | CLI mode for deployment | **DONE** - `pistachio gateway` command, deployed on Fly.io |
+| 6. Integration Testing | E2E proof | **PARTIAL** - tested manually, no automated harness |
 
 ### What's Built
 
@@ -317,11 +317,11 @@ Reserve port range `19377-19399` for Cloudflare-tunneled services on dev machine
 
 ### Cloudflare Tunnel
 
-Expose the gateway at `pistachio.inference.drm3.network` via Cloudflare Tunnel. Named tunnel with machine-specific credentials, Cloudflare Access with Google SSO, DNS via `cloudflared tunnel route dns`. Independent of the implementation phases above — can be set up once the gateway runs locally.
+Expose the gateway at `pistachio.inference.drm3.network` via Cloudflare Tunnel. Named tunnel with machine-specific credentials, Cloudflare Access with Google SSO, DNS via `cloudflared tunnel route dns`. Independent of the implementation phases above - can be set up once the gateway runs locally.
 
 ### Provenance Integration
 
-Attach cryptographic receipts (via `drm3-provenance`) to every inference request: model, provider, stake, timestamp — all signed with Ed25519. Return receipt in `morpheus_meta.receipt`. Chain receipts for Synapse pipeline operations. Merkle root anchoring for batch verification. Depends on key management decisions (which keypair signs?) and public key discovery (where do verifiers find keys?).
+Attach cryptographic receipts (via `drm3-provenance`) to every inference request: model, provider, stake, timestamp - all signed with Ed25519. Return receipt in `morpheus_meta.receipt`. Chain receipts for Synapse pipeline operations. Merkle root anchoring for batch verification. Depends on key management decisions (which keypair signs?) and public key discovery (where do verifiers find keys?).
 
 ### Multi-Wallet Support
 

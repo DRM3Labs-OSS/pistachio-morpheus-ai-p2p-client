@@ -14,7 +14,7 @@ and live network testing, and verified against Pistachio's implementation
 | TLS | None |
 | Framing | JSON object + `\n`, then TCP write-shutdown |
 | Read completion | Read until valid JSON or timeout |
-| Connection reuse | None — each method call opens a NEW TCP connection |
+| Connection reuse | None - each method call opens a NEW TCP connection |
 
 Every interaction is a separate connection:
 `Connect → write JSON\n → shutdown(write) → read response → close`.
@@ -28,25 +28,25 @@ Every interaction is a separate connection:
 
 The 120s read timeout covers the **entire** response. Because Pistachio does not
 yet do per-token streaming reads, a long response that takes longer than 120s to
-fully generate times out even while the provider is actively producing tokens —
+fully generate times out even while the provider is actively producing tokens -
 the main cause of degraded success at high output-token counts.
 
 ## Core methods
 
-### `session.request` — provider approval
+### `session.request` - provider approval
 
 Consumer requests permission to stake. Signed params (field order is critical):
 `user` (lowercase 0x hex), `key` (uncompressed secp256k1 pubkey, `04`-prefixed),
 `spend` (wei), `timestamp` (**milliseconds**), `bidid` (bytes32 hex). Response:
 `approval` (ABI-encoded), `approvalSig` (provider ECDSA), `providerPubKey`
-(ephemeral pubkey for ECIES). The approval has a short TTL — staking late fails
+(ephemeral pubkey for ECIES). The approval has a short TTL - staking late fails
 on-chain with `SessionApprovalExpired()` (`0x69edda4d`).
 
 A provider-side capacity gate (`ConcurrentSlots`) may reject this with "Provider
-at capacity" / "no capacity". This is checked at `session.request` only — never at
+at capacity" / "no capacity". This is checked at `session.request` only - never at
 `session.prompt` (see [../security/gotchas.md](../security/gotchas.md)).
 
-### `session.prompt` — inference
+### `session.prompt` - inference
 
 Sent after `openSession` + cooldown. Signed params: `sessionid` (bytes32),
 `message` (JSON-stringified OpenAI chat body), `timestamp` (ms). Response is the
@@ -54,7 +54,7 @@ backend's chat-completion JSON, either plaintext or ECIES-encrypted (see below).
 `session.request` is sent once per session (the provider pubkey is cached); only
 `session.prompt` repeats per request.
 
-### `session.report` — close receipt
+### `session.report` - close receipt
 
 Returns a provider-signed receipt required for a clean close. The receipt is
 ABI-encoded: `(bytes32 sessionId, uint256 chainId, uint128 timestamp, uint32
@@ -84,7 +84,7 @@ Provider responses may be encrypted. Wire format:
 - Cipher: AES-128-CTR
 - HMAC: HMAC-SHA-256 over **`IV || ciphertext`** (the IV is included)
 
-The IV-in-HMAC detail is the classic trap — omitting it silently fails all
+The IV-in-HMAC detail is the classic trap - omitting it silently fails all
 encrypted inference. Implementation: `src/morrpc/crypto.rs`. The encrypted blob
 may arrive in `result.message` or `error.message`; Pistachio handles both and
 retries once with a fresh `session.request` key exchange if decryption fails.
@@ -100,10 +100,10 @@ On-chain (Diamond) revert selectors worth knowing:
 
 | Selector | Meaning |
 |---|---|
-| `0x69edda4d` | `SessionApprovalExpired()` — approval TTL exceeded |
-| `0x2e980d14` | `InsufficientRightsForOperation()` — user-signed close rejected |
+| `0x69edda4d` | `SessionApprovalExpired()` - approval TTL exceeded |
+| `0x2e980d14` | `InsufficientRightsForOperation()` - user-signed close rejected |
 | `0xe9fb372e` | `SessionAlreadyClosed()` |
-| `0x1de03f33` | `SessionBidNotFound()` — bid retracted |
+| `0x1de03f33` | `SessionBidNotFound()` - bid retracted |
 
 When a bid is retracted or a provider returns a model error, Pistachio quarantines
 the bid id for 30 minutes (`src/client/resolve.rs`) and refreshes the marketplace
