@@ -19,7 +19,6 @@ fn page_meta(path: &str) -> PageMeta {
         "chat" => PageMeta { title: "Pistachio — Chat", description: "Chat with AI models on the Morpheus network. OpenAI and Anthropic compatible." },
         "wallet" => PageMeta { title: "Pistachio — Wallet", description: "MOR and ETH balances, stake management, and session accounting." },
         "logs" => PageMeta { title: "Pistachio — Logs", description: "Real-time structured SDK logs and inference traces." },
-        "load-test" => PageMeta { title: "Pistachio — Load Test", description: "Stress test Morpheus AI providers with concurrent inference requests." },
         "api-keys" => PageMeta { title: "Pistachio — API Keys", description: "Manage gateway API keys with rate limits and model restrictions." },
         "api" => PageMeta { title: "Pistachio — API Docs", description: "Interactive API playground. OpenAI and Anthropic compatible endpoints." },
         "stake-plans" => PageMeta { title: "Pistachio — Stake Plans", description: "Automated staking templates. Set targets per model and let the plan manager handle restaking." },

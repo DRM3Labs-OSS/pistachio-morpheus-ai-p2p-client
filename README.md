@@ -24,16 +24,11 @@ There is no proxy, no router service, and no off-chain database. Pistachio reads
 all state directly from Base-chain contracts via RPC, and talks to inference
 providers directly over the MOR-RPC TCP protocol.
 
-```
-            ┌────────────┐   RPC    ┌───────────────────┐
-   you ───► │  Pistachio │ ───────► │  Base mainnet      │  (sessions, bids,
-            │  (CLI/srv) │          │  Morpheus Diamond  │   models, balances)
-            └─────┬──────┘          └───────────────────┘
-                  │  MOR-RPC (TCP)
-                  ▼
-          ┌───────────────────┐
-          │  MOR providers     │  (inference)
-          └───────────────────┘
+```mermaid
+flowchart LR
+    you([you]) --> pist["Pistachio<br/>(CLI / server)"]
+    pist -->|RPC| chain["Base mainnet — Morpheus Diamond<br/>sessions · bids · models · balances"]
+    pist -->|"MOR-RPC (TCP)"| prov["MOR providers<br/>(inference)"]
 ```
 
 ## How it works

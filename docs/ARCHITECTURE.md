@@ -4,15 +4,11 @@ Pistachio is a **single binary** that speaks directly to the Morpheus protocol. 
 is no proxy, router service, or intermediate cache: ground truth is the Base chain and
 the inference providers, and Pistachio reads both directly.
 
-```
-                 ┌─────────────────────────────────────────┐
-   You / API ───▶│                Pistachio                 │
-                 │  CLI · HTTP server · embedded web UI      │
-                 └───────┬───────────────────────┬──────────┘
-                         │ JSON-RPC              │ MOR RPC (TCP)
-                         ▼                       ▼
-                  Base mainnet            Morpheus providers
-              (Morpheus contracts)        (direct inference)
+```mermaid
+flowchart TD
+    you([You / API]) --> pist["Pistachio<br/>CLI · HTTP server · embedded web UI"]
+    pist -->|"chain plane — JSON-RPC"| chain["Base mainnet — Morpheus contracts<br/>sessions · bids · models · balances"]
+    pist -->|"inference plane — MOR RPC (TCP)"| prov["Morpheus providers<br/>direct inference"]
 ```
 
 ## The two planes
