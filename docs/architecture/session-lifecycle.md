@@ -1,120 +1,95 @@
-# Session Lifecycle: How Pistachio Manages Morpheus Sessions
+# Session Lifecycle
 
-**Definitive reference. Updated 2026-05-06 after v0.15.30 provider-signed close fix.**
-
-## The Flow
+A session is a staked MOR position on the Morpheus Diamond. **One session is one
+concurrent inference lane.**
 
 ```mermaid
 flowchart LR
-    stake["STAKE<br/>~8s"] --> cooldown["COOLDOWN<br/>30s"] --> use["USE<br/>∞"] --> close["CLOSE<br/>~3s"] --> ret["MOR RETURNS<br/>immediate"]
+    stake["STAKE<br/>(openSession)"] --> cooldown["COOLDOWN<br/>~30s"] --> use["USE<br/>(inference)"] --> close["CLOSE<br/>(provider-signed)"] --> ret["MOR RETURNS"]
 ```
 
-### 1. Stake (openSession)
+## 1. Stake (openSession)
 
-The user stakes MOR to open a session with a provider for a model.
+Lock MOR to open a session with a provider for a model. Pistachio finds the bid in
+the marketplace cache, gets a provider approval over TCP (`session.request`),
+submits the on-chain `openSession`, extracts the session id from the receipt, and
+adds it to the local pool **with the provider endpoint stored** (load-bearing —
+see Close, below).
+
+Batch staking opens N sessions as concurrent individual transactions (not
+Multicall3). See [blockchain-stack.md](blockchain-stack.md).
+
+## 2. Cooldown (~30s)
+
+After staking, the provider needs time to index the new session from Base blocks.
+The session exists in the pool but is excluded from inference selection for
+`SESSION_SYNC_COOLDOWN_SECS` (30s). Prompts sent before sync get "session cannot
+be loaded". If all sessions are in cooldown, chat reports a cooldown countdown.
+"No active session" right after staking is almost always this.
+
+## 3. Use (inference)
+
+The session is available for inference. The provider enforces **one concurrent
+request per session** via a per-session semaphore; a second request on the same
+session blocks until the first finishes. For concurrency, open more sessions.
+
+Session lifetime scales with stake (the contract converts stake to a stipend and
+then to duration). With `pricePerSecond=0` on current providers, no MOR is
+consumed for compute time; duration is determined purely by the stipend. The full
+stake returns on a normal close (minus a small protocol fee — see
+[../security/gotchas.md](../security/gotchas.md)).
+
+## 4. Close — provider-signed report required
+
+`closeSession` succeeds immediately (`closeoutType=0`, MOR returned same block)
+**only** with a provider-signed `session.report` receipt. The close path:
 
 ```mermaid
 flowchart TD
-    a["User clicks Stake (or the plan manager auto-stakes)"]
-    a --> b["Find bid in marketplace cache (model to provider + bid ID)"]
-    b --> c["TCP to provider: session.request (get approval)"]
-    c --> d["On-chain tx: openSession(user, stake, approval, sig)"]
-    d --> e["Provider validates, contract locks MOR, emits SessionOpened"]
-    e --> f["Session ID extracted from receipt logs"]
-    f --> g["Added to local pool with provider_endpoint stored"]
+    a["Close request"] --> b["Look up stored provider endpoint (saved at stake time)"]
+    b --> c["TCP session.report → provider-signed receipt"]
+    c --> d["On-chain closeSession(sessionId, providerReport)"]
+    d --> e["closeoutType=0: MOR returns immediately"]
 ```
 
-**Batch staking (v0.15.22+):** N models stake concurrently. Each gets
-its own on-chain tx with a unique nonce from CachedNonceManager.
-Provider approvals throttled to 3 concurrent (v0.15.28).
-20 models in ~8 seconds.
+| Close type | When | MOR return |
+|---|---|---|
+| `closeoutType=0` (normal) | Provider signed the receipt | Immediate |
+| `closeoutType=1` (dispute) | No provider receipt | Held ~24h, then `withdrawUserStakes` |
 
-**Multicall3 does NOT work** for openSession. The Diamond contract
-validates `msg.sender == approval.user`. Multicall3's address is
-the sender, not the user's. Removed in v0.15.22.
+The current Diamond rejects a **user-signed** close with
+`InsufficientRightsForOperation(address,address)` (selector `0x2e980d14`). So a
+provider report is mandatory for a clean close. If the provider is uncooperative,
+the session is classified `locked`, not `reclaimable`.
 
-### 2. Cooldown (30 seconds)
+### Why the endpoint is stored at stake time
 
-After staking, the provider needs time to see the session on-chain
-(~2 Base blocks). The session is created locally but marked as
-"syncing" for 30 seconds.
+A provider's **on-chain session address** can differ from its **marketplace
+address** (delegation/proxy). The marketplace endpoint map is keyed by the
+marketplace address; after a background chain refresh the session pool may hold
+the on-chain address, for which `get_endpoint()` returns None. Storing the
+endpoint at stake time lets close use it directly. The inference path has a
+parallel safeguard: an **endpoint bridge** (`src/inference/phases/send.rs`,
+`bridge_endpoint()`) that, when `get_endpoint()` returns None, resolves the
+endpoint via the session's `bid_id` in the marketplace and caches the mapping
+(fires once per address).
 
-### 3. Use (inference)
+## 5. Reclaim (close expired)
 
-The session is available for inference. Each session supports 1
-concurrent request (provider per-session semaphore). Multiple
-sessions = multiple concurrent requests on different models.
+Expired sessions are closed and MOR returned, either automatically on the refresh
+cycle (when auto-reclaim is enabled) or manually. Reclaim prefetches provider
+reports in parallel, then closes sequentially (nonces are sequential), pauses the
+background refresh during the operation (prevents zombie resurrection of
+already-closed sessions), and is singleton per wallet via the operation registry.
+Per-session outcomes are `closed`, `already-closed` (stale), `failed`, `locked`
+(provider won't sign), or `skipped` (deadline reached).
 
-Session lifetime: 5 MOR ≈ 10 minutes. The session expires on-chain
-after the stipend runs out. MOR is NOT consumed (pricePerSecond=0
-on current providers); the full stake returns on close.
+See `src/operations/reclaim.rs`, `src/operations/close.rs`.
 
-### 4. Close (PROVIDER-SIGNED report)
+## Persistence
 
-**This is the critical fix from v0.15.30.**
-
-```mermaid
-flowchart TD
-    a["Close request"]
-    a --> b["Look up stored provider_endpoint (set at stake time)"]
-    b --> c["TCP to provider: session.report (get signed receipt)"]
-    c --> d["Provider signs: session was used, here is my receipt"]
-    d --> e["On-chain tx: closeSession(sessionId, providerReport)"]
-    e --> f["closeoutType=0 (normal): MOR returns IMMEDIATELY"]
-```
-
-**Before v0.15.30:** Every close was a dispute (closeoutType=1)
-because the on-chain provider address didn't match our marketplace
-address. The close code couldn't find the provider endpoint, fell
-back to a user-signed receipt, and the contract locked MOR for 24h.
-
-**The fix:** Store the provider endpoint URL at stake time in the
-Session struct. At close time, use that stored endpoint directly
-instead of looking up by the on-chain provider address.
-
-### Close Types
-
-| Type | When | MOR Return |
-|------|------|-----------|
-| closeoutType=0 (normal) | Provider signed the receipt | Immediate |
-| closeoutType=1 (dispute) | No provider receipt | 24 hours locked |
-
-## Nonce Management
-
-All on-chain transactions (open, close) use the same wallet with
-sequential nonces. Alloy's `CachedNonceManager` assigns nonces
-under a per-address mutex.
-
-**Resilience (v0.15.17+):**
-- Pre-flight nonce sync before batch operations
-- Auto-reset on nonce errors ("nonce too low/high")
-- Post-batch reset for clean state
-- Manual reset: POST /admin/api/nonce/reset
-
-See `docs/architecture/nonce-strategy.md` for full details.
-
-## Provider Quirks (v0.15.24+)
-
-Some providers register model names on-chain that don't match their
-backend. The `provider_quirks` module remaps known broken names at
-inference time.
-
-See `src/inference/provider_quirks.rs` for the current table.
-
-## Database Persistence
-
-Session metadata (model name, provider, endpoint, stake) is persisted
-to `~/.pistachio/pistachio.db` via the `session_meta_store`. This
-survives restarts so the close code can find the provider endpoint
-even after a reboot.
-
-## Issues Resolved
-
-| Issue | Root Cause | Fix | Version |
-|---|---|---|---|
-| Session creation hangs 30-120s | Pool RwLock deadlock during catalog refresh | Scoped write lock | v0.15.19 |
-| Multicall3 staking creates no sessions | msg.sender mismatch | Removed, use concurrent individual txs | v0.15.22 |
-| Every close locks MOR 24h | Provider address mismatch → no report → dispute | Store endpoint at stake time, call directly | v0.15.30 |
-| Nonce drift blocks all txs | CachedNonceManager local counter ahead of chain | Auto-reset on errors, pre/post batch sync | v0.15.17 |
-| 11/20 TCP failures in batch | 20 concurrent approvals overwhelm provider | Throttle to 3 concurrent | v0.15.28 |
-| `no_endpoint` after 5-min refresh | Provider delegation: chain address ≠ marketplace address. Chain refresh overwrites session provider with on-chain address; endpoint map only knows marketplace address | Bid-id bridge in inference path resolves endpoint via marketplace lookup, caches mapping | v0.19.6 |
+Session metadata (model, provider, endpoint, stake) and a closed-session skip
+list are persisted to `~/.pistachio/pistachio.db` so the close path can find the
+provider endpoint and avoid resurrecting closed sessions across restarts. The
+chain remains the source of truth — local stores are caches and write logs. See
+[concurrency-and-state.md](concurrency-and-state.md).

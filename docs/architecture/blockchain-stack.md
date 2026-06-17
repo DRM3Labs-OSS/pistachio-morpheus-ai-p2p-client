@@ -1,188 +1,102 @@
-# Blockchain Stack: How Pistachio Talks to the Chain
+# Blockchain Stack
 
-Everything from "user clicks Stake" to "session exists on Base mainnet."
+How Pistachio reads from and writes to the Morpheus contracts on Base.
 
-## The Layers
+## Contracts (Base mainnet)
 
-```mermaid
-flowchart TD
-    u["User clicks &quot;Stake 5 MOR on glm-4.7&quot;"]
-    ui["Pistachio UI<br/>POST /admin/api/sessions {model, stake}"]
-    srv["Pistachio Rust Server<br/>1. Find bid in marketplace cache<br/>2. TCP to provider: session.request → approval bytes + signature<br/>3. On-chain tx: openSession(...) via alloy (build, sign, send)"]
-    alloy["Alloy (Rust library)<br/>Builds calldata · signs with wallet key<br/>Assigns nonce (CachedNonceManager)<br/>Sends over HTTP to RPC · waits for receipt"]
-    rpc["RPC endpoint (HTTP)<br/>Receives eth_sendRawTransaction<br/>Forwards to Base L2 sequencer · returns tx hash<br/>Later: eth_getTransactionReceipt"]
-    chain["Base L2 Chain<br/>Sequencer includes tx in next block<br/>EVM executes openSession() on Diamond<br/>Diamond proxy delegates to SessionRouter<br/>SessionRouter validates + creates session<br/>Emits SessionOpened(...) · block confirmed (~2s)"]
-    u --> ui --> srv --> alloy --> rpc --> chain
-```
+| Contract | Address | Purpose |
+|---|---|---|
+| Morpheus Diamond / SessionRouter | `0x6aBE1d282f72B474E54527D93b979A4f64d3030a` | Open/close sessions, enumerate user sessions, read session state, withdraw held stakes. |
+| MOR token (ERC-20) | `0x7431aDa8a591C955a994a21710752EF9b882b8e3` | Token staked into sessions. |
 
-## What is Alloy?
+Chain id is `8453` (Base). Addresses are defined in `src/contracts/mod.rs` (with
+config defaults in `src/config/`).
 
-**Alloy** is the Rust library for Ethereum. It replaces the older `ethers-rs`.
-Think of it as "web3.js but for Rust." Version: 0.8 (in our Cargo.toml).
+### The Diamond (EIP-2535)
 
-What it does for us:
-- **ABI encoding**: converts Rust function calls into EVM calldata bytes
-- **Transaction signing**: signs with the wallet's private key (secp256k1)
-- **Nonce management**: CachedNonceManager tracks which nonce to use next
-- **Gas estimation**: estimates gas needed for the transaction
-- **RPC transport**: sends JSON-RPC calls over HTTP to Alchemy
-- **Receipt polling**: waits for the transaction to be mined and returns the receipt
+The Morpheus protocol uses the EIP-2535 Diamond pattern: one contract address
+delegates calls to facets (SessionRouter, Marketplace, ProviderRegistry,
+ModelRegistry) by function selector. Pistachio calls the single Diamond address
+for everything; the Diamond routes each call to the right facet.
 
-Key types in our code:
-- `RootProvider` — the base HTTP connection to the RPC
-- `SigningProvider` — RootProvider + wallet signer + nonce manager + gas filler
-- `ProviderBuilder` — builds the provider stack with fillers
+> The Diamond is upgradeable and facets can be swapped without notice. Behavior
+> has changed under us before (provider-signed close became required). If a
+> previously-working contract call starts reverting, suspect a facet upgrade.
 
-File: `src/contracts/signing/mod.rs` (`SigningProvider` type definition and construction)
+### Functions Pistachio uses
 
-## What is a Nonce?
+| Function | For |
+|---|---|
+| `balanceOf` / `allowance` / `approve` (MOR token) | Balance, approval checks, MOR approval before staking. |
+| `openSession(...)` | Open a staked inference session. |
+| `closeSession(receipt, signature)` | Close a session and return MOR. |
+| `getUserSessions(wallet, offset, limit)` | Enumerate a wallet's session ids. |
+| `getSession(sessionId)` | Read session state (bucket as active / claimable / closed). |
+| `getUserStakesOnHold(wallet, iters)` | Read post-close hold buckets. |
+| `withdrawUserStakes(wallet, iters)` | Withdraw held MOR after the timelock. |
 
-Every Ethereum account has a **nonce** — a counter that increments with each
-transaction. It prevents replay attacks and enforces ordering.
+## Reads: the RPC failover pool
 
-```
-Wallet: 0x8b54...6860
-Nonce:  502  (next tx must use nonce 502)
+All reads go through `crates/base-rpc/`, a vendored resilient pool. It cycles
+across free public Base endpoints (e.g. llamarpc, publicnode, drpc) with
+per-endpoint health and backoff, first-success-wins. No paid account is required.
+Override with a private endpoint via `MORPHEUS_RPC_URL` for production reliability;
+on rate-limit (429) the pool auto-rotates.
 
-tx A: nonce=502 → mines first
-tx B: nonce=503 → mines after A
-tx C: nonce=504 → mines after B
-```
+## Writes: alloy + nonce management
 
-If you send tx B (nonce=503) before tx A (nonce=502) mines, tx B sits in
-the mempool waiting for A. If A is dropped (gas too low), B is stuck forever.
+Writes (`openSession`, `closeSession`, `approve`, `withdrawUserStakes`) are built,
+signed (secp256k1), and sent with [alloy](https://github.com/alloy-rs/alloy). The
+signing stack lives in `src/contracts/signing/`.
 
-**CachedNonceManager** (alloy built-in):
-- Reads the nonce from chain once (`eth_getTransactionCount`)
-- Increments locally for each subsequent tx
-- Per-address mutex ensures concurrent txs get unique sequential nonces
-- If a tx drops, the local counter is ahead of chain → subsequent txs fail
-- Fix: reconstruct the signing client (re-reads nonce from chain)
+### Nonce strategy
 
-File: `src/contracts/signing/mod.rs` (nonce filler setup and signing-client construction)
+Each transaction uses the next sequential account nonce. Pistachio uses alloy's
+`CachedNonceManager`: it reads the on-chain nonce once, then increments locally
+under a per-address mutex. This makes concurrent staking fast (N nonces assigned
+in ~1ms, all txs hit the mempool together).
 
-## What is the Diamond Contract?
+**The risk:** if a tx is dropped between nonce assignment and mining, the local
+counter runs ahead of chain and subsequent txs stall ("nonce too high"). Pistachio
+recovers automatically: any tx error containing nonce strings ("nonce too low",
+"nonce too high", "replacement transaction underpriced") triggers
+`auto_reset_nonce_on_error` → `reset_signing_client`
+(`src/client/signing.rs`), which reconstructs the client and re-reads the nonce
+from chain. A manual escape hatch exists at `POST /admin/api/nonce/reset`.
 
-The Morpheus protocol uses the **EIP-2535 Diamond** pattern. One contract
-address (`0x6aBE1d282f72B474E54527D93b979A4f64d3030a`) that delegates calls
-to different **facets** (sub-contracts) based on the function selector.
+All on-chain writes are serialized through a single chain-write lock on the
+client, so nonce assignment is consistent across all concurrent callers (plan
+manager, reclaim, manual creates, auto-restake).
 
-```mermaid
-flowchart LR
-    d["Diamond (0x6aBE...)"]
-    d --> sr["SessionRouter facet<br/>openSession · closeSession · getSession"]
-    d --> mp["Marketplace facet<br/>getBid · getActiveBids"]
-    d --> pr["ProviderRegistry<br/>getProvider · getEndpoint"]
-    d --> mr["ModelRegistry<br/>getModel · getModelName"]
-```
+## Batch staking is concurrent individual txs — NOT Multicall3
 
-Pistachio calls the Diamond address for everything. The Diamond routes
-each call to the correct facet automatically.
+To open N sessions, Pistachio fires N individual `openSession` transactions
+concurrently (`futures::future::join_all`, `src/routes/sessions/batch.rs`).
+`CachedNonceManager` assigns them sequential nonces; they mine in 1-2 Base blocks.
 
-File: `src/contracts/diamond/` (read-only calls), `src/contracts/signing/` (write calls)
+**Multicall3 is deliberately not used for writes.** The SessionRouter validates
+`msg.sender == approval.user`. Through Multicall3, `msg.sender` is the Multicall3
+contract, so every inner `openSession` reverts — silently, because the outer
+multicall succeeds with `allowFailure: true` and 0 sessions created. The code is
+kept as a documented postmortem in `src/contracts/multicall.rs` (no executable
+batch-open path).
 
-## What is Multicall3?
+## The openSession flow
 
-**Multicall3** is a utility smart contract deployed at a well-known address
-on every EVM chain (`0xcA11bde05977b3631167028862bE2a173976CA11`). It lets
-you batch multiple contract calls into a single transaction.
+1. Find the bid in the marketplace cache (provider address, model id, price).
+2. TCP `session.request` to the provider → approval bytes + provider signature.
+3. On-chain `openSession(user, stake, approval, sig)`; contract validates the
+   approval, locks the MOR, emits `SessionOpened`. Parse the session id from the
+   receipt logs.
+4. Add the session to the local pool, **storing the provider endpoint** (needed
+   for close — see [session-lifecycle.md](session-lifecycle.md)).
 
-```
-Without Multicall3:          With Multicall3:
-tx1: openSession(modelA)     tx1: multicall.aggregate3([
-tx2: openSession(modelB)           openSession(modelA),
-tx3: openSession(modelC)           openSession(modelB),
-                                   openSession(modelC),
-3 txs, 3 nonces, ~9s              ])
-                              1 tx, 1 nonce, ~3s
-```
+## The closeSession flow
 
-### The msg.sender Problem
+1. Request a provider-signed `session.report` over TCP (short timeout).
+2. On-chain `closeSession(sessionId, providerReport)`:
+   - With the report → `closeoutType=0` (normal): MOR returns same block.
+   - Without it → `closeoutType=1` (dispute): MOR held ~24h.
+3. Local cleanup; add the id to the closed-session skip list.
 
-When Multicall3 calls `openSession`, the Diamond sees `msg.sender = Multicall3`
-(not the user's wallet). If the SessionRouter validates that the caller
-matches the approval signer, the call reverts because the addresses don't match.
-
-**This is why Multicall3 batch staking was removed.** The Multicall3 tx
-succeeded (status=1) because `allowFailure: true` was set on each inner call.
-But every inner `openSession` reverted because msg.sender was wrong: the
-receipt had 0 logs and 0 events, so no sessions were created. Pistachio now
-sends concurrent individual transactions instead (see below).
-
-```
-User wallet: 0x8b54...6860
-Multicall3:  0xcA11...CA11
-
-openSession checks: require(msg.sender == approval.user)
-  msg.sender = 0xcA11...CA11 (Multicall3, not the user)
-  approval.user = 0x8b54...6860 (the user)
-  → REVERT (silently swallowed by allowFailure)
-```
-
-File: `src/contracts/multicall.rs` (kept as a documented postmortem; the executable Multicall3 batch-open code has been removed)
-
-### Correct Approach: Concurrent Individual Transactions
-
-Instead of Multicall3, send N individual `openSession` transactions
-concurrently. CachedNonceManager assigns nonces N through N+48. All txs
-hit the mempool at once and mine in 1-2 blocks (~4-6 seconds).
-
-```mermaid
-flowchart LR
-    s["Send concurrently<br/>(within ~100ms)"]
-    s --> t1["tx1: nonce=502<br/>openSession(modelA)"]
-    s --> t2["tx2: nonce=503<br/>openSession(modelB)"]
-    s --> t3["tx3: nonce=504<br/>openSession(modelC)"]
-    t1 --> b["mined in block 12345 (~2s later)"]
-    t2 --> b
-    t3 --> b
-```
-
-This is nearly as fast as Multicall3 but preserves msg.sender.
-
-## The openSession Flow
-
-```
-1. Find bid in marketplace cache
-   → bid has: provider address, model ID, price per second
-
-2. TCP to provider (MOR RPC protocol):
-   → Send session.request with: user, pubkey, spend, timestamp, bidId
-   → Provider returns: approval bytes + approval signature
-   → These authorize the provider to accept sessions from this user
-
-3. On-chain transaction:
-   → Call SessionRouter.openSession(user, stake, isDirectPay, approval, sig)
-   → Contract validates approval signature (provider signed it)
-   → Contract locks the staked MOR
-   → Contract emits SessionOpened(user, sessionId, provider)
-   → Receipt contains the sessionId in event logs
-
-4. Local pool update:
-   → Add session to local pool with the on-chain sessionId
-   → Update lane manager so inference can use it immediately
-   → Set provider endpoint for the session's provider
-```
-
-File: `src/routes/sessions/create.rs` (single session flow); on-chain open in `src/contracts/open.rs` (`open_session_with_approval`)
-
-## The closeSession Flow
-
-```
-1. Request provider report (optional, 15s timeout):
-   → TCP to provider: session.report with sessionId
-   → Provider returns signed receipt (proves session was used)
-   → If provider doesn't respond: proceed without it (dispute close)
-
-2. On-chain transaction:
-   → Call SessionRouter.closeSession(sessionId, report)
-   → With provider report: closeoutType=0 (normal, MOR returns immediately)
-   → Without provider report: closeoutType=1 (dispute, MOR locked 24 hours)
-
-3. Local cleanup:
-   → Remove session from pool
-   → Invalidate chain session cache
-```
-
-File: `src/operations/close.rs` (single session close)
-File: `src/operations/reclaim.rs` (batch close for expired sessions)
+See `src/operations/close.rs` and `src/operations/reclaim.rs`.

@@ -119,6 +119,6 @@ are *different models*, not normalization — see the model docs for details.
 
 - [README](../README.md) — overview and feature list
 - [CONTRIBUTING](../CONTRIBUTING.md) — build, test, feature flags, code layout
-- [Architecture](ARCHITECTURE.md) — how the client is put together
+- [Architecture](architecture/README.md) — how the client is put together
 - [Provenance](../README.md#provenance) — optional signed inference receipts
 - [FORKING](FORKING.md) — repointing the release channel for your own fork

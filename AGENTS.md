@@ -69,4 +69,4 @@ source present**; signing is a no-op.
 ## More
 
 [README](README.md) · [Getting Started](docs/GETTING_STARTED.md) ·
-[Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md)
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture/README.md)

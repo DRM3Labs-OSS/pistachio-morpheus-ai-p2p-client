@@ -1,9 +1,11 @@
-# Product Docs
+# Product
 
-Product truth: what users should believe about Pistachio today.
+What Pistachio is, who it is for, and the product decisions that shape it.
 
 | Doc | What |
 |---|---|
-| [pistachio/overview.md](pistachio/overview.md) | Product overview and current user-facing capability set. |
-| [pistachio/accounting-model.md](pistachio/accounting-model.md) | How wallet, staked, claimable, and on-hold MOR are presented. |
-| [pistachio/staking-comparison.md](pistachio/staking-comparison.md) | Where Pistachio fits among MOR staking options. |
+| [overview.md](overview.md) | What Pistachio is, how it works, the access model, economics. |
+| [decisions.md](decisions.md) | The load-bearing product decisions (wallet-only identity, MOR-as-collateral, OpenAI/Anthropic compatibility) and why. |
+
+For setup and first run, see [../GETTING_STARTED.md](../GETTING_STARTED.md).
+For the technical design, see [../architecture/](../architecture/).
