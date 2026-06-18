@@ -39,8 +39,9 @@ There is no anonymous browse mode: no wallet means no access.
 
 ## Economics - MOR is collateral, not payment
 
-When you open a session, your MOR is **locked** in the Morpheus contract as a
-deposit, not spent. Providers are compensated by Morpheus protocol emissions, not
+This is how the Morpheus protocol works, not a Pistachio policy - every Morpheus
+client behaves this way. When you open a session, your MOR is **locked** in the
+Morpheus contract as a deposit, not spent. Providers are compensated by Morpheus protocol emissions, not
 from your stake. When a session closes normally, your stake returns to your
 wallet.
 

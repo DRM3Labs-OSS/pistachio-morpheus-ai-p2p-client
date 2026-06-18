@@ -19,16 +19,17 @@ avoid.
 > None of that is in this OSS edition. See the repo [README](../../README.md)
 > "What differs from the private build".
 
-## MOR is collateral, not payment
+## Not a decision: MOR is collateral (this is Morpheus protocol economics)
 
-Pistachio is not a wrapper around a paid API. You lock MOR to open a session and
-get it back (minus a small protocol fee and ETH gas) when the session closes.
-Providers are paid by Morpheus protocol emissions. This makes per-token inference
-cost effectively zero, with cost dominated by ETH gas per open/close cycle.
-
-Consequence: the product optimizes for **longer sessions, fewer cycles** (stake
-more per session) rather than minimizing locked capital, because each cycle costs
-gas and a small fee.
+This is here only to head off a common misread - it is **not** a Pistachio design
+choice. It is how the Morpheus protocol itself works, and every Morpheus client
+inherits it. You lock MOR to open a session and get it back (minus a small
+protocol fee and ETH gas) when the session closes; providers are paid by Morpheus
+protocol emissions, not from your stake. So per-token inference cost is
+effectively zero and cost is dominated by ETH gas per open/close cycle, which is
+why staking more per session (longer sessions, fewer cycles) spends less on gas
+and fees. Pistachio does not decide any of this; it just reflects it. See
+[overview.md](overview.md) for the full economics.
 
 ## OpenAI- and Anthropic-compatible by default
 
