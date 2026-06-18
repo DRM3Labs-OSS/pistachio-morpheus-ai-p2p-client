@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pistachio Model Report</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a1a;
+      color: #e5e5e5;
+      padding: 2rem;
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; }
+    h1 { font-size: 2rem; margin-bottom: 0.5rem; color: #15803d; }
+    h2 { font-size: 1.5rem; margin: 2rem 0 1rem; color: #fff; border-bottom: 1px solid #333; padding-bottom: 0.5rem; }
+    h3 { font-size: 1.1rem; margin: 1.5rem 0 0.5rem; color: #a3a3a3; }
+    .subtitle { color: #737373; font-size: 0.9rem; margin-bottom: 2rem; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .stat { background: #262626; padding: 1rem; border-radius: 8px; text-align: center; }
+    .stat-value { font-size: 2rem; font-weight: bold; color: #15803d; }
+    .stat-label { color: #737373; font-size: 0.8rem; text-transform: uppercase; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+    th { text-align: left; padding: 0.75rem; background: #262626; color: #a3a3a3; font-weight: 500; }
+    td { padding: 0.75rem; border-bottom: 1px solid #333; }
+    tr:hover { background: #262626; }
+    .status-healthy { color: #15803d; }
+    .status-degraded { color: #eab308; }
+    .status-broken { color: #ef4444; }
+    .status-unknown { color: #737373; }
+    .tag { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.75rem; margin: 0.1rem; }
+    .tag-cap { background: #1e3a5f; color: #60a5fa; }
+    .tag-web { background: #1e4620; color: #4ade80; }
+    .verified { color: #15803d; }
+    .unverified { color: #737373; }
+    .findings { background: #262626; padding: 1.5rem; border-radius: 8px; margin: 1rem 0; }
+    .finding { margin: 0.75rem 0; padding-left: 1rem; border-left: 3px solid #15803d; }
+    .finding.warning { border-color: #eab308; }
+    .finding.error { border-color: #ef4444; }
+    .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #333; color: #525252; font-size: 0.8rem; }
+    @media print {
+      body { background: white; color: black; }
+      .stat { border: 1px solid #ddd; }
+      th { background: #f5f5f5; }
+      td { border-bottom: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Pistachio Model Report</h1>
+    <p class="subtitle">
+      Generated: 2026-03-06 |
+      Catalog v1.1.0 |
+      Last Updated: 2026-03-06
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">34</div>
+        <div class="stat-label">Total Models</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">13</div>
+        <div class="stat-label">Staked</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">21</div>
+        <div class="stat-label">Not Staked</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">8</div>
+        <div class="stat-label">Context Verified</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">4</div>
+        <div class="stat-label">True 128K</div>
+      </div>
+    </div>
+
+    <h2>Key Findings</h2>
+    <div class="findings">
+      <div class="finding">
+        <strong>True 128K Context:</strong> Qwen 3 235B, Qwen 3 Coder 480B, GLM 4.7 Flash, MiniMax M2.5
+      </div>
+      <div class="finding warning">
+        <strong>Limited Context (Advertised 128K, Actual 64K):</strong>
+        Llama 3.3 70B, Llama 3.2 3B, Mistral 3.1 24B, Hermes 3 Llama 405B
+      </div>
+      <div class="finding error">
+        <strong>Broken Models (Provider Issues):</strong> Hermes 4 14B, GLM 4.6, GLM 4.6 (Web)
+      </div>
+      <div class="finding warning">
+        <strong>Degraded Models (Low Success Rate):</strong> Qwen 3 Next 80B, Qwen 3 Next 80B (Web)
+      </div>
+      <div class="finding">
+        <strong>Awaiting Staking (21 models):</strong>
+        Need MOR stake to test these models.
+      </div>
+    </div>
+
+    <h2>Staked Models (13)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Lanes</th>
+          <th>Context</th>
+          <th>Verified</th>
+          <th>Reliability</th>
+          <th>Latency</th>
+          <th>Capabilities</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+            <td><strong>Llama 3.3 70B</strong></td>
+            <td>1</td>
+            <td>64K</td>
+            <td class="verified">
+              64K ✓
+            </td>
+            <td class="status-degraded">moderate (83%)</td>
+            <td>3456ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span></td>
+          </tr><tr>
+            <td><strong>Llama 3.2 3B</strong></td>
+            <td>1</td>
+            <td>64K</td>
+            <td class="verified">
+              64K ✓
+            </td>
+            <td class="status-degraded">moderate (83%)</td>
+            <td>1319ms</td>
+            <td><span class="tag tag-cap">structured output</span></td>
+          </tr><tr>
+            <td><strong>Llama 3.2 3B (Web)</strong></td>
+            <td>1</td>
+            <td>64K</td>
+            <td class="unverified">
+              —
+            </td>
+            <td class="status-unknown">untested </td>
+            <td>—</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-web">web search</span></td>
+          </tr><tr>
+            <td><strong>Qwen 3 235B</strong></td>
+            <td>22</td>
+            <td>128K</td>
+            <td class="verified">
+              128K ✓
+            </td>
+            <td class="status-healthy">solid (100%)</td>
+            <td>7646ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-cap">multilingual</span></td>
+          </tr><tr>
+            <td><strong>Qwen 3 Coder 480B</strong></td>
+            <td>1</td>
+            <td>128K</td>
+            <td class="verified">
+              128K ✓
+            </td>
+            <td class="status-healthy">solid (100%)</td>
+            <td>1615ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">code</span><span class="tag tag-cap">reasoning</span></td>
+          </tr><tr>
+            <td><strong>Mistral 3.1 24B</strong></td>
+            <td>1</td>
+            <td>64K</td>
+            <td class="verified">
+              64K ✓
+            </td>
+            <td class="status-degraded">moderate (83%)</td>
+            <td>3488ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span></td>
+          </tr><tr>
+            <td><strong>Hermes 3 Llama 405B</strong></td>
+            <td>1</td>
+            <td>64K</td>
+            <td class="verified">
+              64K ✓
+            </td>
+            <td class="status-degraded">moderate (83%)</td>
+            <td>3720ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-cap">agents</span></td>
+          </tr><tr>
+            <td><strong>Hermes 3 Llama 405B (Web)</strong></td>
+            <td>1</td>
+            <td>64K</td>
+            <td class="unverified">
+              —
+            </td>
+            <td class="status-unknown">untested </td>
+            <td>—</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-cap">agents</span><span class="tag tag-web">web search</span></td>
+          </tr><tr>
+            <td><strong>GLM 4.7 Flash</strong></td>
+            <td>3</td>
+            <td>128K</td>
+            <td class="verified">
+              128K ✓
+            </td>
+            <td class="status-healthy">solid (100%)</td>
+            <td>5847ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">multilingual</span></td>
+          </tr><tr>
+            <td><strong>GLM 4.7 Flash (Web)</strong></td>
+            <td>2</td>
+            <td>128K</td>
+            <td class="unverified">
+              —
+            </td>
+            <td class="status-unknown">untested </td>
+            <td>—</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+          </tr><tr>
+            <td><strong>GLM 4.7 (Web)</strong></td>
+            <td>1</td>
+            <td>128K</td>
+            <td class="unverified">
+              —
+            </td>
+            <td class="status-unknown">untested </td>
+            <td>—</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+          </tr><tr>
+            <td><strong>MiniMax M2.5</strong></td>
+            <td>4</td>
+            <td>128K</td>
+            <td class="verified">
+              128K ✓
+            </td>
+            <td class="status-healthy">solid (100%)</td>
+            <td>4336ms</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span></td>
+          </tr><tr>
+            <td><strong>MiniMax M2.5 (Web)</strong></td>
+            <td>1</td>
+            <td>128K</td>
+            <td class="unverified">
+              —
+            </td>
+            <td class="status-unknown">untested </td>
+            <td>—</td>
+            <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-web">web search</span></td>
+          </tr>
+      </tbody>
+    </table>
+
+    <h2>Not Staked (21)</h2>
+    <p style="color: #737373; margin-bottom: 1rem;">These models are listed by Morpheus but require MOR stake to test.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Reported Context</th>
+          <th>Speed Tier</th>
+          <th>Capabilities</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Llama 3.3 70B (Web)</td>
+          <td>64K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Qwen 3 235B (Web)</td>
+          <td>128K</td>
+          <td>quality</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Qwen 3 Coder 480B (Web)</td>
+          <td>128K</td>
+          <td>quality</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">code</span><span class="tag tag-cap">reasoning</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Qwen 3 Next 80B</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-cap">multilingual</span></td>
+        </tr><tr>
+          <td>Qwen 3 Next 80B (Web)</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Qwen 3 4B</td>
+          <td>32K</td>
+          <td>fast</td>
+          <td><span class="tag tag-cap">structured output</span></td>
+        </tr><tr>
+          <td>Qwen 3 4B (Web)</td>
+          <td>32K</td>
+          <td>fast</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Mistral 3.1 24B (Web)</td>
+          <td>64K</td>
+          <td>fast</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>GLM 4.7</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span></td>
+        </tr><tr>
+          <td>GLM 4.7 Thinking</td>
+          <td>128K</td>
+          <td>quality</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span></td>
+        </tr><tr>
+          <td>GLM 4.7 Thinking (Web)</td>
+          <td>128K</td>
+          <td>quality</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>GLM 5</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span></td>
+        </tr><tr>
+          <td>GLM 5 (Web)</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>GPT OSS 120B</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span></td>
+        </tr><tr>
+          <td>GPT OSS 120B (Web)</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">code</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Venice Uncensored</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span></td>
+        </tr><tr>
+          <td>Venice Uncensored (Web)</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Kimi K2.5</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span></td>
+        </tr><tr>
+          <td>Kimi K2.5 (Web)</td>
+          <td>128K</td>
+          <td>balanced</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-cap">multilingual</span><span class="tag tag-web">web search</span></td>
+        </tr><tr>
+          <td>Kimi K2 Thinking</td>
+          <td>128K</td>
+          <td>quality</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span></td>
+        </tr><tr>
+          <td>Kimi K2 Thinking (Web)</td>
+          <td>128K</td>
+          <td>quality</td>
+          <td><span class="tag tag-cap">structured output</span><span class="tag tag-cap">reasoning</span><span class="tag tag-web">web search</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    
+    <h2>Broken Models (3)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Issue</th>
+          <th>Last Verified</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="status-broken">Hermes 4 14B</td>
+          <td>Provider not found on all requests. Upstream offline.</td>
+          <td>2026-03-06</td>
+        </tr><tr>
+          <td class="status-broken">GLM 4.6</td>
+          <td>Model ID not recognized upstream. Hash mismatch.</td>
+          <td>2026-03-06</td>
+        </tr><tr>
+          <td class="status-broken">GLM 4.6 (Web)</td>
+          <td>Same issues as base model.</td>
+          <td>2026-03-06</td>
+        </tr>
+      </tbody>
+    </table>
+    
+
+    <div class="footer">
+      <p>Report generated by DRM3 Model Catalog Tools</p>
+      <p>Data source: mor_gateway catalog v1.1.0</p>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  rust:
+    name: rust (fmt + check + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: fmt
+        run: cargo fmt --all --check
+
+      # NOTE: `cargo clippy --all-targets -- -D warnings` is intentionally not
+      # gated here: the tree currently carries pre-existing clippy lints
+      # (type-complexity, too-many-arguments, dead_code) that predate this OSS
+      # cut. `cargo check` + `cargo test` keep the build honest; clippy can be
+      # promoted to a hard gate once the backlog is cleared.
+      - name: check
+        run: cargo check --all-targets
+
+      - name: test
+        run: cargo test
+
+  ui:
+    name: ui (tsc + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: install
+        run: npm ci
+
+      - name: type-check
+        run: npx tsc -p . --noEmit
+
+      - name: build
+        run: npm run build
