@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
-use drm3_base_rpc::{
+use drm3_rpc_pool::{
     health::BackoffPolicy, NoopMetrics, ReqwestTransport, RpcError, RpcPool, RpcPoolConfig,
 };
 use http_body_util::{BodyExt, Full};

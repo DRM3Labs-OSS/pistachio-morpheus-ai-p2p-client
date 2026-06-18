@@ -79,11 +79,11 @@ impl Config {
         Arc::new(RpcPool::new(self.rpc_url.clone()))
     }
 
-    /// Build a capability-aware `drm3_base_rpc::RpcPoolConfig` for the new
+    /// Build a capability-aware `drm3_rpc_pool::RpcPoolConfig` for the new
     /// async pool. Same precedence as `create_rpc_pool`.
-    pub fn base_rpc_pool_config(&self) -> drm3_base_rpc::RpcPoolConfig {
+    pub fn base_rpc_pool_config(&self) -> drm3_rpc_pool::RpcPoolConfig {
         if let Some(list) = self.base_rpc_urls.as_ref().filter(|v| !v.is_empty()) {
-            return drm3_base_rpc::RpcPoolConfig::from_urls(list.iter().cloned());
+            return drm3_rpc_pool::RpcPoolConfig::from_urls(list.iter().cloned());
         }
         rpc::config_default_with_override(self.rpc_url.as_deref())
     }

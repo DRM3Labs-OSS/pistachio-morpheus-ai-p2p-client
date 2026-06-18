@@ -15,7 +15,7 @@ use std::sync::{
 use std::time::Duration;
 
 use async_trait::async_trait;
-use drm3_base_rpc::{
+use drm3_rpc_pool::{
     health::BackoffPolicy, NoopMetrics, RpcEndpoint, RpcPool, RpcPoolConfig, Transport,
 };
 use proptest::prelude::*;

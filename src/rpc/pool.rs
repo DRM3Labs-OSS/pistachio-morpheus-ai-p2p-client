@@ -83,7 +83,7 @@ impl RpcPool {
         }
 
         info!(
-            "Base-RPC pool initialized with {} endpoints (priority order; first-success-wins)",
+            "Base RPC pool initialized with {} endpoints (priority order; first-success-wins)",
             endpoints.len()
         );
 

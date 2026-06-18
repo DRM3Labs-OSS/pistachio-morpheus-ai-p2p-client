@@ -37,7 +37,7 @@ for everything; the Diamond routes each call to the right facet.
 
 ## Reads: the RPC failover pool
 
-All reads go through `crates/base-rpc/`, a vendored resilient pool. It cycles
+All reads go through `crates/rpc-pool/`, a vendored resilient pool. It cycles
 across free public Base endpoints (e.g. llamarpc, publicnode, drpc) with
 per-endpoint health and backoff, first-success-wins. No paid account is required.
 Override with a private endpoint via `BASE_RPC_URLS` for production reliability;

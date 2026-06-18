@@ -15,7 +15,7 @@ flowchart TD
 
 - **Chain plane (Base, JSON-RPC).** Sessions, marketplace bids, the model
   registry, and balances all live on-chain. Pistachio reads them directly through
-  a resilient RPC failover pool (`crates/base-rpc/`) that cycles across endpoints
+  a resilient RPC failover pool (`crates/rpc-pool/`) that cycles across endpoints
   with health tracking and backoff. Opening or closing a session is an on-chain
   transaction.
 - **Inference plane (TCP, MOR-RPC).** Once a session is open, prompts go straight
@@ -51,7 +51,7 @@ flowchart TD
 | `src/morrpc/`, `src/provider/`, `src/inference/` | Provider protocol + inference path |
 | `src/anthropic/` | Anthropic ↔ OpenAI translation (Claude Code support) |
 | `src/routes/`, `src/serve/`, `src/ssr.rs` | HTTP server (`serve` feature) |
-| `crates/base-rpc/` | Vendored resilient Base-RPC failover pool |
+| `crates/rpc-pool/` | Vendored resilient RPC failover pool |
 | `ui/` | React + Vite dashboard (embedded via `rust-embed`) |
 | `model-catalog/` | Model registry (JSON) |
 

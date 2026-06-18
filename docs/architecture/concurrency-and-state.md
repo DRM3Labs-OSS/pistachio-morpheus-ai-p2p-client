@@ -77,7 +77,7 @@ in-memory only. A separate hardcoded blocklist
 
 ## RPC failover
 
-Reads go through `crates/base-rpc/`: a pool over free public Base endpoints with
+Reads go through `crates/rpc-pool/`: a pool over free public Base endpoints with
 per-endpoint health, backoff, and first-success-wins dispatch. On 429 it
 auto-rotates. Override with `BASE_RPC_URLS` for a private endpoint. RPC config
 and health are exposed under `/admin/api/rpc*`.

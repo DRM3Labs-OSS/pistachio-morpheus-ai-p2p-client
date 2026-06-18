@@ -10,7 +10,7 @@ use axum::response::IntoResponse;
 use axum::{Extension, Json};
 use serde::Serialize;
 
-use drm3_base_rpc::RpcCapability;
+use drm3_rpc_pool::RpcCapability;
 
 use crate::rpc::DEFAULT_RPC_ENDPOINTS;
 use crate::rpc_store::RpcStore;

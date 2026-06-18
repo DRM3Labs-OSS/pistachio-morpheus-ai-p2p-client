@@ -1,4 +1,4 @@
-# drm3-base-rpc
+# drm3-rpc-pool
 
 Resilient Base-chain JSON-RPC failover pool.
 
@@ -18,7 +18,7 @@ These are **Base mainnet RPC endpoints** (llamarpc, publicnode, alchemy, infura,
 ## Usage
 
 ```rust
-use drm3_base_rpc::{RpcEndpoint, RpcPool, RpcPoolConfig, RpcCapability};
+use drm3_rpc_pool::{RpcEndpoint, RpcPool, RpcPoolConfig, RpcCapability};
 use serde_json::json;
 
 #[tokio::main]

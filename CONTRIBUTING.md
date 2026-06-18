@@ -62,7 +62,7 @@ cargo check --features provenance # signed-receipt build
 | `src/inference/`, `src/provider/` | Inference path and provider communication |
 | `src/routes/`, `src/serve/`, `src/ssr.rs` | HTTP server, routing, server-side rendering (`serve` feature) |
 | `src/anthropic.rs` | Anthropic ↔ OpenAI translation (Claude Code support) |
-| `crates/base-rpc/` | Vendored resilient Base-RPC failover pool |
+| `crates/rpc-pool/` | Vendored resilient RPC failover pool |
 | `ui/` | React + Vite + TypeScript dashboard (built into the binary via `rust-embed`) |
 | `model-catalog/` | Model registry (JSON) |
 | `docs/` | Architecture, protocol, getting-started |

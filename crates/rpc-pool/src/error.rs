@@ -1,4 +1,4 @@
-//! Error type for drm3-base-rpc.
+//! Error type for drm3-rpc-pool.
 
 use thiserror::Error;
 

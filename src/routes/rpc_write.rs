@@ -9,7 +9,7 @@ use axum::{Extension, Json};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use drm3_base_rpc::{
+use drm3_rpc_pool::{
     BackoffPolicy, NoopMetrics, ReqwestTransport, RpcEndpoint as BaseRpcEndpoint,
     RpcPool as BasePool, RpcPoolConfig,
 };

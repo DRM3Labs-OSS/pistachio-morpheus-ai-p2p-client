@@ -100,7 +100,7 @@ hmac = "0.12"
 # llamarpc, publicnode, drpc, ankr, etc. Morpheus runs on Base. The MOR RPC
 # Protocol — direct TCP to inference providers — lives in src/morrpc/ and is
 # unrelated). Vendored locally so the build is self-contained.
-drm3-base-rpc = { path = "crates/base-rpc" }
+drm3-rpc-pool = { path = "crates/rpc-pool" }
 
 # DRM3 Ed25519 provenance receipt signing. Optional, OFF by default — only the
 # `provenance` feature pulls it in. Source is NOT vendored here; it lives in the

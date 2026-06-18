@@ -104,7 +104,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "drm3-base-rpc"
+name = "drm3-rpc-pool"
 version = "0.1.0"
 dependencies = [
  "async-trait",

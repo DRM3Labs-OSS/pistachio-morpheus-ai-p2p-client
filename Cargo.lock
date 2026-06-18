@@ -1636,20 +1636,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
-name = "drm3-base-rpc"
-version = "0.1.0"
-dependencies = [
- "async-trait",
- "parking_lot",
- "reqwest",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "drm3-provenance"
 version = "0.1.0"
 source = "git+https://github.com/drm3labs/drm3-provenance#2bc26f75829c2f6801141d7b6b42a6da9c6a5841"
@@ -1667,6 +1653,20 @@ dependencies = [
  "sha2",
  "thiserror 1.0.69",
  "unicode-normalization",
+]
+
+[[package]]
+name = "drm3-rpc-pool"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "parking_lot",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -3080,8 +3080,8 @@ dependencies = [
  "ctr",
  "dirs",
  "dotenvy",
- "drm3-base-rpc",
  "drm3-provenance",
+ "drm3-rpc-pool",
  "futures",
  "hex",
  "hmac",

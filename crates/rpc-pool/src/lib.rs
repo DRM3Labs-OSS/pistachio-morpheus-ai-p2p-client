@@ -1,4 +1,4 @@
-//! drm3-base-rpc — resilient Base-chain JSON-RPC failover pool.
+//! drm3-rpc-pool — resilient Base-chain JSON-RPC failover pool.
 //!
 //! These are **Base mainnet RPC endpoints** (llamarpc, publicnode, alchemy,
 //! infura, etc.). Morpheus happens to run on Base — that does not make this

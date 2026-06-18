@@ -55,7 +55,7 @@ source present**; signing is a no-op.
 | `src/session/`, `src/plan/` | Session lifecycle + automated staking |
 | `src/morrpc/`, `src/provider/`, `src/inference/` | Provider protocol + inference path |
 | `src/routes/`, `src/serve/`, `src/ssr.rs` | HTTP server (`serve` feature) |
-| `crates/base-rpc/` | Vendored resilient Base-RPC failover pool |
+| `crates/rpc-pool/` | Vendored resilient RPC failover pool |
 | `ui/` | React + Vite dashboard (embedded via `rust-embed`) |
 
 ## Conventions / gotchas

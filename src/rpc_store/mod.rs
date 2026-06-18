@@ -25,7 +25,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 
 use crate::store_base;
-use drm3_base_rpc::{RpcCapability, RpcEndpoint, RpcPoolConfig};
+use drm3_rpc_pool::{RpcCapability, RpcEndpoint, RpcPoolConfig};
 
 /// Single stored RPC endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use std::sync::RwLock;
 use std::time::{Duration, Instant as StdInstant};
 
-use drm3_base_rpc::{
+use drm3_rpc_pool::{
     BackoffPolicy, NoopMetrics, ReqwestTransport, RpcCapability, RpcEndpoint as BaseRpcEndpoint,
     RpcPool as BasePool, RpcPoolConfig,
 };
