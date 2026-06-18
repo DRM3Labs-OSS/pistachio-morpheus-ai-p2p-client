@@ -1,0 +1,659 @@
+{
+  "provider": "morpheus",
+  "version": "1.2.0",
+  "lastUpdated": "2026-04-22T00:00:00Z",
+  "models": [
+    {
+      "id": "hermes-4-14b",
+      "displayName": "Hermes 4 14B",
+      "note": "Staked model. Fast 14B model with agent capabilities.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "llama-3.3-70b",
+      "displayName": "Llama 3.3 70B",
+      "note": "Reliable performer. Context probed to 64K (128K reported fails upstream).",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "llama-3.3-70b:web",
+      "displayName": "Llama 3.3 70B (Web)",
+      "note": "Web search variant. Needs staking and verification.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "displayName": "Llama 3.2 3B",
+      "note": "Fast small model. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "llama-3.2-3b:web",
+      "displayName": "Llama 3.2 3B (Web)",
+      "note": "Web search variant of fast small model.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "qwen3-235b",
+      "displayName": "Qwen 3 235B",
+      "note": "Large reasoning model. Full 128K context VERIFIED. Uses reasoning_content field.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-235b:web",
+      "displayName": "Qwen 3 235B (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-coder-480b-a35b-instruct",
+      "displayName": "Qwen 3 Coder 480B",
+      "note": "Top-tier coding model. Full 128K context VERIFIED.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-coder-480b-a35b-instruct:web",
+      "displayName": "Qwen 3 Coder 480B (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-next-80b",
+      "displayName": "Qwen 3 Next 80B",
+      "note": "Intermittent issues. 16.3% success rate in load testing. Not currently staked.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "qwen3-next-80b:web",
+      "displayName": "Qwen 3 Next 80B (Web)",
+      "note": "Web search variant. Same reliability issues as base model.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "qwen3-4b",
+      "displayName": "Qwen 3 4B",
+      "note": "Small Qwen model. Listed but not staked. Needs verification.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "qwen3-4b:web",
+      "displayName": "Qwen 3 4B (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "mistral-31-24b",
+      "displayName": "Mistral 3.1 24B",
+      "note": "Fast and reliable. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "mistral-31-24b:web",
+      "displayName": "Mistral 3.1 24B (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "hermes-3-llama-3.1-405b",
+      "displayName": "Hermes 3 Llama 405B",
+      "note": "Large agent-capable model. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "quality"
+    },
+    {
+      "id": "hermes-3-llama-3.1-405b:web",
+      "displayName": "Hermes 3 Llama 405B (Web)",
+      "note": "Web search variant with agent capabilities.",
+      "contextWindow": 64000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "quality"
+    },
+    {
+      "id": "hermes-4-14b",
+      "displayName": "Hermes 4 14B",
+      "note": "2 sessions staked. Fast 14B model with agent capabilities.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-4.7-flash",
+      "displayName": "GLM 4.7 Flash",
+      "note": "Fast multilingual model. Full 128K context VERIFIED.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-4.7-flash:web",
+      "displayName": "GLM 4.7 Flash (Web)",
+      "note": "Web search variant of fast multilingual model.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-4.7",
+      "displayName": "GLM 4.7",
+      "note": "Multilingual reasoning model. Listed but not staked.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.7:web",
+      "displayName": "GLM 4.7 (Web)",
+      "note": "Web search variant. Staked and available.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.7-thinking",
+      "displayName": "GLM 4.7 Thinking",
+      "note": "Chain-of-thought reasoning. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "glm-4.7-thinking:web",
+      "displayName": "GLM 4.7 Thinking (Web)",
+      "note": "Web search + reasoning. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "glm-5",
+      "displayName": "GLM 5",
+      "note": "Latest GLM version. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5:web",
+      "displayName": "GLM 5 (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.6",
+      "displayName": "GLM 4.6",
+      "hidden": true,
+      "note": "Model ID not recognized upstream. Hash mismatch.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.6:web",
+      "displayName": "GLM 4.6 (Web)",
+      "hidden": true,
+      "note": "Same issues as base model.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "gpt-oss-120b",
+      "displayName": "GPT OSS 120B",
+      "note": "Open-source GPT alternative. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "gpt-oss-120b:web",
+      "displayName": "GPT OSS 120B (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "venice-uncensored",
+      "displayName": "Venice Uncensored",
+      "note": "Uncensored model. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "venice-uncensored:web",
+      "displayName": "Venice Uncensored (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "MiniMax-M2.5",
+      "displayName": "MiniMax M2.5",
+      "note": "Compact reasoning model. Full 128K context VERIFIED.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "MiniMax-M2.5:web",
+      "displayName": "MiniMax M2.5 (Web)",
+      "note": "Web search variant.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2.5",
+      "displayName": "Kimi K2.5",
+      "note": "Multilingual model. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2.5:web",
+      "displayName": "Kimi K2.5 (Web)",
+      "note": "Web search variant. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2-thinking",
+      "displayName": "Kimi K2 Thinking",
+      "note": "Chain-of-thought reasoning. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "kimi-k2-thinking:web",
+      "displayName": "Kimi K2 Thinking (Web)",
+      "note": "Web search + reasoning. Needs staking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    }
+  ]
+}
