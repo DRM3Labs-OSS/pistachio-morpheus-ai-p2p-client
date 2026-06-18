@@ -46,8 +46,10 @@ flowchart LR
   one concurrent inference lane. The SDK opens, refreshes, and reclaims sessions
   automatically.
 - **Free RPCs out of the box.** A failover pool cycles through public Base RPCs
-  (llamarpc, publicnode, drpc, …) and falls back to a user-provided endpoint
-  (e.g. Alchemy) if configured. No paid account required.
+  (llamarpc, publicnode, drpc, …) so no paid account is *required* to get started.
+  For meaningful or production use, configure your **own** RPC key (e.g. Alchemy)
+  via `BASE_RPC_URLS`: the free public endpoints rate-limit (429) under real load,
+  and a private endpoint is what makes Pistachio reliable.
 - **Inference is OpenAI/Anthropic compatible.** Point any OpenAI or Anthropic
   client at the local server.
 
@@ -102,6 +104,9 @@ curl http://localhost:19377/inference/v1/chat/completions \
 # Anthropic-compatible (e.g. Claude Code)
 export ANTHROPIC_BASE_URL=http://localhost:19377/inference
 ```
+
+Copy-paste runnable examples (curl, Python, Node, Claude Code) are in
+[`examples/`](./examples/).
 
 ## Install on macOS
 

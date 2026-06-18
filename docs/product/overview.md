@@ -45,10 +45,11 @@ Morpheus contract as a deposit, not spent. Providers are compensated by Morpheus
 from your stake. When a session closes normally, your stake returns to your
 wallet.
 
-> **Caveat:** "100% returns" is the design intent, but each close has actually
-> been observed to take a small protocol fee (~0.3% of stake). For an
-> auto-staker that cycles MOR continuously, these fees accumulate. See
-> [../security/gotchas.md](../security/gotchas.md) ("Auto-staker fee drain").
+> **Caveat:** "100% returns" is the design intent. We once observed a close
+> return slightly less than the stake (~0.3%), but this is not confirmed as an
+> inherent protocol fee and is likely config/provider-specific. Either way, give
+> any unattended auto-staker a minimum-balance guard. See
+> [../security/gotchas.md](../security/gotchas.md) ("Auto-staker stake drift").
 
 Your only obvious recurring cost is ETH gas for the open/close transactions.
 

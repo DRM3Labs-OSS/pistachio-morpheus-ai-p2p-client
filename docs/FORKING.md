@@ -33,3 +33,8 @@ brand-attributed:
 You do not need a DRM3 account, an NFT/pass, or any signup to build and run this
 binary. You need a wallet funded with MOR (to stake) and ETH on Base (for gas).
 See the README for build/run instructions.
+
+A paid RPC account is also not *required* - Pistachio ships with a free public
+Base RPC failover pool. But for meaningful or production use you should configure
+your **own** RPC key (e.g. Alchemy) via `BASE_RPC_URLS`, because the free public
+endpoints rate-limit under real load.

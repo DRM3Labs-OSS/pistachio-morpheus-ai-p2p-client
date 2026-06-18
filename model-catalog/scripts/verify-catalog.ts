@@ -16,7 +16,7 @@ import { readFile, writeFile } from 'fs/promises';
 import { join } from 'path';
 
 // Configuration
-// SDK server - the Rust binary or typescript-server example
+// SDK server - the Rust binary (pistachio serve)
 const SDK_URL = process.env.SDK_URL || 'http://localhost:3030';
 const CONCURRENCY_PER_MODEL = parseInt(process.env.CONCURRENCY || '3', 10);
 const REQUESTS_PER_MODEL = parseInt(process.env.REQUESTS || '5', 10);
@@ -333,7 +333,7 @@ async function verifyModel(model: CatalogModel): Promise<ModelVerification> {
 }
 
 async function main() {
-  const catalogPath = join(import.meta.dir, '..', 'catalogs', 'mor-gateway.json');
+  const catalogPath = join(import.meta.dir, '..', 'catalogs', 'morpheus-models.json');
 
   console.log('='.repeat(60));
   console.log('Model Catalog Verification');

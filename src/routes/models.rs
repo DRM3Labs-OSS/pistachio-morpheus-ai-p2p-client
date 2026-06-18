@@ -141,7 +141,7 @@ pub async fn catalog_export(State(client): State<Arc<MorpheusClient>>) -> Json<s
         "timestamp": chrono::Utc::now().to_rfc3339(),
         "total_models": discovered.len(),
         "models": discovered,
-        "_instructions": "Copy this to update model-catalog/catalogs/mor-gateway.json"
+        "_instructions": "Copy this to update model-catalog/catalogs/morpheus-models.json"
     }))
 }
 

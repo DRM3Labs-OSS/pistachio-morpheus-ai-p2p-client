@@ -10,7 +10,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const CATALOG_PATH = join(__dirname, '../../model-catalog/catalogs/mor-gateway.json');
+const CATALOG_PATH = join(__dirname, '../../model-catalog/catalogs/morpheus-models.json');
 
 const API_BASE = process.env.API_URL || 'http://localhost:8083';
 const CONTEXT_SIZES = [4000, 8000, 16000, 32000, 64000, 128000];

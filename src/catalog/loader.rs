@@ -16,12 +16,12 @@ impl Catalog {
     pub(super) fn load_static_defaults() -> HashMap<String, StaticModel> {
         // Try multiple catalog file locations
         let catalog_paths = [
-            std::path::PathBuf::from("model-catalog/catalogs/mor-gateway.json"),
-            std::path::PathBuf::from("../model-catalog/catalogs/mor-gateway.json"),
+            std::path::PathBuf::from("model-catalog/catalogs/morpheus-models.json"),
+            std::path::PathBuf::from("../model-catalog/catalogs/morpheus-models.json"),
             std::env::current_exe()
                 .ok()
                 .and_then(|p| p.parent().map(|p| p.to_path_buf()))
-                .map(|p| p.join("model-catalog/catalogs/mor-gateway.json"))
+                .map(|p| p.join("model-catalog/catalogs/morpheus-models.json"))
                 .unwrap_or_default(),
         ];
 
@@ -41,7 +41,7 @@ impl Catalog {
 
         // No catalog file on disk — use embedded fallback compiled into the binary
         tracing::info!("No catalog file on disk, using embedded fallback");
-        let embedded = include_str!("../../model-catalog/catalogs/mor-gateway.json");
+        let embedded = include_str!("../../model-catalog/catalogs/morpheus-models.json");
         match serde_json::from_str::<CatalogFileEmbed>(embedded) {
             Ok(catalog) => {
                 let mut map = HashMap::new();

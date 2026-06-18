@@ -1,18 +1,19 @@
-# DRM3 Model Catalog
+# Pistachio Model Catalog
 
-Static model metadata used by Pistachio.
+Pistachio's own static metadata for Morpheus models.
 
-This folder is not the source of truth for runtime provider health, live lane counts, or current session availability. Runtime state comes from Pistachio and Cashew at request time. The current JSON still contains some legacy runtime-looking fields (`status`, `lanes`, `lastVerified`, `testResults`) until the v0.11.19 catalog cleanup lands; do not add new behavior that depends on those fields.
+This is not a registry for any wider ecosystem. It is the small, static metadata set that Pistachio ships with: model ids, display names, context and output limits, capabilities, and tiers. It is embedded into the Pistachio binary at build time (via `include_str!`) and served at `/models`.
+
+This folder is not the source of truth for runtime provider health, live lane counts, or current session availability. Runtime state comes from Pistachio at request time and is merged into `/admin/api/models`. Runtime-looking fields (`status`, `lanes`, `lastVerified`, `testResults`) were removed from the JSON in the v0.11.19 catalog cleanup; the schema rejects them. Do not add behavior that depends on those fields.
 
 ## Files
 
 | Path | Purpose |
 |---|---|
-| `catalogs/mor-gateway.json` | Static model list for the Morpheus gateway provider. |
+| `catalogs/morpheus-models.json` | Static model list for Morpheus models. |
 | `schema/catalog.schema.json` | JSON schema used by the local validator. |
-| `scripts/validate.ts` | Validates catalog shape. |
-| `scripts/verify-catalog.ts` | Probes models and emits a report. |
-| `viewer/` | Static catalog viewer for maintainers. |
+| `scripts/validate.ts` | Validates catalog shape against the schema. |
+| `scripts/verify-catalog.ts` | Probes models against a running server and prints results. |
 
 ## What Belongs Here
 
@@ -30,7 +31,7 @@ This folder is not the source of truth for runtime provider health, live lane co
 - Probe results that expire.
 - Wallet-specific session availability.
 
-Those are runtime observations. Pistachio should expose them through merged API responses, not hardcoded JSON.
+Those are runtime observations. Pistachio surfaces them through merged API responses, not hardcoded JSON.
 
 ## Commands
 
@@ -46,10 +47,4 @@ To probe models against a running Pistachio server:
 SDK_URL=http://localhost:19377 bun run verify
 ```
 
-Review the generated report before applying any changes. Treat probe output as evidence, not as automatic catalog truth.
-
-## Active Cleanup
-
-The static/runtime split is tracked in:
-
-[`docs/roadmap/active/pistachio-v0.11.19-catalog-cleanup.md`](../docs/roadmap/active/pistachio-v0.11.19-catalog-cleanup.md)
+Treat probe output as evidence for a manual edit, not as automatic catalog truth.

@@ -62,8 +62,8 @@ export const NETWORKS: Record<NetworkId, NetworkMeta> = {
 // =============================================================================
 
 export const PROVIDERS: Record<ProviderType, ProviderMeta> = {
-  mor_gateway: {
-    id: "mor_gateway" as ProviderType,
+  morpheus: {
+    id: "morpheus" as ProviderType,
     name: "MOR Inference Gateway",
     shortName: "MOR",
     description:
@@ -116,5 +116,5 @@ export function getProviderLogo(id: ProviderType): string {
 }
 
 // Default fallbacks
-export const DEFAULT_PROVIDER: ProviderMeta = PROVIDERS.mor_gateway;
+export const DEFAULT_PROVIDER: ProviderMeta = PROVIDERS.morpheus;
 export const DEFAULT_NETWORK: NetworkMeta = NETWORKS.morpheus;

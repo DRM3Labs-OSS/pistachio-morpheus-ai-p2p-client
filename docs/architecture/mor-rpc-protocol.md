@@ -68,11 +68,11 @@ For every method: serialize the unsigned params to JSON (in the field order abov
 → `hash = keccak256(json)` → `signature = ecdsaSign(hash, walletPrivKey)` (65-byte
 recoverable) → prepend a `signature` field to the final JSON.
 
-> **Trap:** the Go provider re-serializes the JSON before re-hashing to verify.
-> Go's `json.Marshal` and Rust's `serde_json` diverge on unicode escaping / field
-> order for larger payloads, so prompts above ~3.5KB get rejected as "invalid
-> signature". This is a provider-side bug, documented in
-> [../security/gotchas.md](../security/gotchas.md).
+> **Trap:** large prompts have been observed getting rejected as "invalid
+> signature" above ~1K-token effective context, but only with the
+> provider.mor.org provider; other providers handled large prompts fine. It is
+> provider-specific, not a universal protocol bug, and the root cause is not
+> confirmed. See [../security/gotchas.md](../security/gotchas.md).
 
 ## ECIES (go-ethereum compatible)
 

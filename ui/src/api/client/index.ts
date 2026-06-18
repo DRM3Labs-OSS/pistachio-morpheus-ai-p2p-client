@@ -4,7 +4,7 @@
  * ## Architecture
  *
  * Data sources:
- * 1. **Catalog** (mor-gateway.json) - Static model metadata, capabilities, tiers (v0.11.19: runtime fields removed)
+ * 1. **Catalog** (morpheus-models.json) - Static model metadata, capabilities, tiers (v0.11.19: runtime fields removed)
  * 2. **SDK Server** (/api/sessions, /admin/api/models, etc) - Live blockchain data merged with static catalog
  *
  * ## Source of Truth

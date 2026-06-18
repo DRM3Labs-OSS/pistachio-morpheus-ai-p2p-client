@@ -39,31 +39,23 @@ inference routing and UI. Not started.
 
 ### Smaller planned items
 
-- A safe default `max_tokens` cap (e.g. 500) when the caller omits one, instead of
-  relying on opaque provider/backend defaults.
 - Post-stake session probing: probe a freshly-opened session before routing real
   traffic, so the first request doesn't eat a timeout against a dead provider.
 - Provider health scoring fed into the auto-staker to prefer healthier providers.
 
-## Known limitations (network / protocol, may never be ours to fix)
+## Known limitations (network / protocol level)
 
 These are properties of the Morpheus network and providers. Full operational
 detail lives in [../security/gotchas.md](../security/gotchas.md).
 
 - **Output-token ceilings are provider-specific** (~920 on the main public
   provider) and undiscoverable before staking.
-- **Large prompts fail "invalid signature"** (~1K-token effective context) due to
-  a Go proxy-router JSON re-serialization bug - no client-side fix preserves full
-  context.
+- **Large prompts rejected as "invalid signature"** above ~1K-token effective
+  context, observed with provider.mor.org specifically. Other providers handled
+  large prompts fine, so it is provider-specific, not a universal protocol bug;
+  root cause not confirmed.
 - **Close requires a provider-signed report**, or MOR locks ~24h.
-- **A small protocol fee (~0.3%) is taken on every close**, so an unattended
-  auto-staker slowly drains the wallet.
+- **Observed stake drift on close** (once, ~0.3%), not confirmed as an inherent
+  protocol fee and likely config/provider-specific. Give any unattended
+  auto-staker a minimum-balance guard regardless.
 - **Provider errors are unstructured** and there is no protocol version field.
-
-## Proposals to the Morpheus project
-
-DRM3 has separately drafted protocol-improvement proposals to the Morpheus
-project (contract deployment transparency, a formal MOR-RPC spec + test vectors, a
-provider response contract, provider quality/accountability, provider capability
-advertisement, and a protocol-level `max_tokens` default). Those are advocacy to
-upstream, not Pistachio features, and are not tracked here.

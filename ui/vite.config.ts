@@ -24,7 +24,7 @@ export default defineConfig({
     name: 'serve-catalog',
     configureServer(server) {
       server.middlewares.use('/catalog/models', (_req, res) => {
-        const catalogPath = path.resolve(__dirname, '../model-catalog/catalogs/mor-gateway.json');
+        const catalogPath = path.resolve(__dirname, '../model-catalog/catalogs/morpheus-models.json');
         try {
           const data = fs.readFileSync(catalogPath, 'utf-8');
           res.setHeader('Content-Type', 'application/json');

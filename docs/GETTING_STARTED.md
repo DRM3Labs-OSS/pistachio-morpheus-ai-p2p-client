@@ -51,11 +51,15 @@ export PISTACHIO_PRIVATE_KEY=0xyour_private_key
 ```
 
 RPC works out of the box - Pistachio cycles through free public Base RPC endpoints
-(llamarpc, publicnode, drpc, 1rpc) and fails over automatically. To use your own
-endpoint for reliability:
+(llamarpc, publicnode, drpc, 1rpc) and fails over automatically. No paid account
+is required to get started.
+
+For meaningful or production use, configure your **own** RPC key (e.g. Alchemy):
+the free public endpoints rate-limit (429) under real load, and a private endpoint
+is what makes Pistachio reliable.
 
 ```bash
-export BASE_RPC_URLS=https://your-base-rpc-endpoint
+export BASE_RPC_URLS=https://base-mainnet.g.alchemy.com/v2/your-api-key
 ```
 
 Contract addresses default to Morpheus mainnet and rarely need changing

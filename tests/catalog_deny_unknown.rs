@@ -1,7 +1,7 @@
 //! Pins the intent that `StaticModel` rejects runtime fields.
 //!
 //! Shipped in v0.11.19: `StaticModel` declares `#[serde(deny_unknown_fields)]`
-//! and `mor-gateway.json` carries only static metadata. This test guards
+//! and `morpheus-models.json` carries only static metadata. This test guards
 //! against regression.
 //!
 //! Rationale: a silent no-op on catalog edits (v0.11.17 added `testResults`
@@ -10,7 +10,7 @@
 
 use pistachio::StaticModel;
 
-/// Snippet of `mor-gateway.json` exactly as it ships today — `status` and
+/// Snippet of `morpheus-models.json` exactly as it ships today, with `status` and
 /// `lanes` included alongside the declared struct fields.
 const QWEN3_235B_SNIPPET: &str = r#"{
   "id": "qwen3-235b",

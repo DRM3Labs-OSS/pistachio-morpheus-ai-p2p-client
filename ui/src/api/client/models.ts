@@ -63,7 +63,7 @@ function adminModelToSpec(m: AdminModel): ModelSpec {
   return {
     id: m.id,
     displayName: m.displayName || m.id,
-    provider: "mor_gateway",
+    provider: "morpheus",
     contextWindow: m.contextWindow ?? m.contextLength ?? 128000,
     maxOutput: m.maxOutput ?? 4096,
     capabilities: (m.capabilities || []).filter(

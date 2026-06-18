@@ -55,4 +55,4 @@ is the separately-licensed `drm3-provenance` crate (not MIT). See the repo
 - Run a single instance per wallet (in-memory state; multiple instances
   split-brain).
 - Add a minimum-balance guard if running the auto-staker unattended (see
-  [gotchas.md](gotchas.md) - fee drain).
+  [gotchas.md](gotchas.md) - stake drift).

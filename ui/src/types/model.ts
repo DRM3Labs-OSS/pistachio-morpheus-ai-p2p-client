@@ -70,7 +70,7 @@ export function getReliabilityTier(
 
 // MOR only
 export type NetworkId = "morpheus";
-export type ProviderType = "mor_gateway";
+export type ProviderType = "morpheus";
 
 // ============================================================================
 // Catalog Types (Source of Truth)

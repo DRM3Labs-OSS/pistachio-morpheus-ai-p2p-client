@@ -1,4 +1,4 @@
-//! Loads the on-disk `model-catalog/catalogs/mor-gateway.json` through the
+//! Loads the on-disk `model-catalog/catalogs/morpheus-models.json` through the
 //! same code path Pistachio uses at startup and asserts the required static
 //! fields are populated. Also asserts runtime fields (`status`, `lanes`,
 //! `testResults`, `lastVerified`) are not surfaced in the struct's Debug
@@ -62,19 +62,19 @@ fn catalog_debug_has_no_runtime_fields() {
 
 #[test]
 fn catalog_json_has_no_runtime_fields() {
-    // Raw file-level assertion: the JSON on disk must not declare runtime fields.
+    // Raw file-level assertion: the JSON on disk must not declare runtime fields. (morpheus-models.json)
     // With `deny_unknown_fields` (Step 2) these would fail to parse anyway, but
     // we want the red signal to come from the JSON itself so Step 3 can only
     // land by stripping the fields.
     let paths = [
-        std::path::PathBuf::from("model-catalog/catalogs/mor-gateway.json"),
-        std::path::PathBuf::from("../model-catalog/catalogs/mor-gateway.json"),
+        std::path::PathBuf::from("model-catalog/catalogs/morpheus-models.json"),
+        std::path::PathBuf::from("../model-catalog/catalogs/morpheus-models.json"),
     ];
     let source = paths
         .iter()
         .find(|p| p.exists())
         .map(|p| std::fs::read_to_string(p).expect("read catalog json"))
-        .expect("mor-gateway.json not found in expected locations");
+        .expect("morpheus-models.json not found in expected locations");
 
     for forbidden in [
         "\"status\":",
@@ -84,7 +84,7 @@ fn catalog_json_has_no_runtime_fields() {
     ] {
         assert!(
             !source.contains(forbidden),
-            "mor-gateway.json still declares runtime field {forbidden}. \
+            "morpheus-models.json still declares runtime field {forbidden}. \
              Runtime data is surfaced by /admin/api/models at runtime, not baked into static metadata."
         );
     }

@@ -1,20 +1,29 @@
-# Gotchas & Battle Scars
+# Operational & Protocol Gotchas
 
-Hard-won operational lessons. Most of these are properties of the **Morpheus
-network and providers**, not bugs in Pistachio - but you must account for them.
+Hard-won operational lessons: provider quirks, session-lifecycle traps, and cost
+behavior. Most of these are properties of the **Morpheus network and providers**,
+not bugs in Pistachio, but you must account for them. This page is operational and
+architectural, not a security analysis. Genuine security and threat content (key
+handling, hot-wallet posture, attack surface) lives in
+[threat-model.md](threat-model.md).
 
-## Auto-staker fee drain (account for it)
+## Auto-staker stake drift (guard against it)
 
-The naive assumption "MOR returns in full because `pricePerSecond=0`" is wrong:
-the contract takes a small fee on close. Observed: a 50.0000 MOR stake returned
-~49.8423 MOR (~0.3%). An auto-staker that cycles stake → expire → close →
-restake indefinitely accumulates these fees and will trend the wallet toward
-zero over thousands of cycles (observed ~157 MOR over ~1000 sessions).
+We observed, once, a MOR stake returning slightly less than it went in: a 50.0000
+MOR stake returned ~49.8423 MOR. This was **not** confirmed as an inherent
+protocol fee on close. It is more likely tied to a specific provider or config
+setting (for example a "consumer pays MOR" pricing mode) than to guaranteed
+contract behavior, and it has not been reproduced as inherent. Do not treat
+"the contract takes a fee on close" or "~157 MOR over ~1000 sessions" as a law.
 
-Mitigations:
-- Treat each open/close cycle as costing ~0.3% of stake, on top of ETH gas.
-- **Stake larger, cycle less** - fewer cycles, fewer fees and less gas.
-- Add a minimum-balance guard so the auto-staker can never fully drain.
+Regardless of the cause, a long-running unattended auto-staker that cycles
+stake → expire → close → restake indefinitely deserves a safety net:
+
+- Add a minimum-balance guard so the auto-staker can never fully drain the wallet.
+  This is prudent for any unattended loop, independent of whether a per-close cost
+  exists.
+- **Stake larger, cycle less** - fewer cycles means less ETH gas and less exposure
+  to any per-cycle cost if one does apply for your provider/config.
 - Stop the plan manager (`POST /admin/api/plan/stop`) when not serving traffic.
 
 ## Close requires a provider-signed report - or MOR locks for ~24h
@@ -41,7 +50,7 @@ reclaimable would be dishonest accounting.
 A session opened but never used can be force-closed by the provider as a dispute,
 sending the stake through the 24h hold. MOR is not lost (auto-withdraw recovers
 it), but the cycle (open → dispute → hold → withdraw → restake → dispute) looks
-alarming and bleeds the per-close fee each time. Don't open sessions you won't
+alarming and burns ETH gas on each round trip. Don't open sessions you won't
 use.
 
 ## Provider concurrency ≠ session count
@@ -74,18 +83,18 @@ the client: a correctly-configured backend served identical requests up to 8,000
 output tokens with zero failures. Consumers cannot discover a provider's ceiling
 before staking - you find it by failing.
 
-## Large prompts fail with "invalid signature" (~1K-token effective context)
+## Large prompts rejected as "invalid signature" (provider-specific)
 
-The Go proxy-router re-serializes incoming JSON before verifying the signature
-hash. Go's `json.Marshal` and Rust's `serde_json` produce different bytes for the
-same data (unicode escaping, field order), so larger payloads diverge and the
-provider rejects them as "invalid signature." Short ASCII prompts survive; prompts
-above roughly 3.5KB (~800-1000 tokens) almost always fail.
+Observed with the **provider.mor.org** provider specifically: prompts above roughly
+1K tokens of effective context were rejected as "invalid signature," while short
+ASCII prompts went through. This was **not** universal. Other providers handled
+large prompts fine, including a DRM3 pnode provider backed by Morpheus that served
+10K-token prompts without trouble. So this is provider-specific behavior, not a
+universal protocol bug.
 
-This is a **provider-side bug with no client-side fix** that preserves full
-context. Pistachio detects the error after a large payload and reclassifies it as
-`payload_too_large`, then fails over - but if all providers run the same
-proxy-router, all attempts fail identically.
+The root cause is not confirmed. Pistachio detects the error after a large payload,
+reclassifies it as `payload_too_large`, and fails over to another provider, which
+typically succeeds.
 
 ## max_tokens handling
 
