@@ -70,7 +70,7 @@ export function ApiKeys({ embedded }: { embedded?: boolean } = {}) {
 
       <KeySection
         title="Admin Keys"
-        description="Full access to all endpoints — dashboard, sessions, wallet, staking, and inference."
+        description="Full access to all endpoints: dashboard, sessions, wallet, staking, and inference."
         keys={adminKeys}
         loading={loading}
         onCopy={copyKey}
@@ -80,7 +80,7 @@ export function ApiKeys({ embedded }: { embedded?: boolean } = {}) {
 
       <KeySection
         title="Inference Keys"
-        description="Inference only — chat completions and model listing. Cannot access admin endpoints."
+        description="Inference only: chat completions and model listing. Cannot access admin endpoints."
         keys={inferenceKeys}
         loading={loading}
         onCopy={copyKey}

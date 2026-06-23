@@ -11,19 +11,19 @@ pub async fn llms_txt() -> impl axum::response::IntoResponse {
 > Decentralized AI inference client by DRM3 Labs. Drop-in replacement for OpenAI and Anthropic APIs.
 
 ## What It Is
-Pistachio connects to the Morpheus decentralized AI network. It routes your requests to GPU providers on-chain — no centralized API vendor, no rate limits from OpenAI/Anthropic.
+Pistachio connects to the Morpheus decentralized AI network. It routes your requests to GPU providers on-chain. No centralized API vendor, no rate limits from OpenAI/Anthropic.
 
 ## Why Use It
-- Works with existing OpenAI and Anthropic SDKs — just change base_url
-- No centralized vendor accounts — pay with MOR on Base via staked sessions
+- Works with existing OpenAI and Anthropic SDKs - just change base_url
+- No centralized vendor accounts - pay with MOR on Base via staked sessions
 - Models: llama-3.3-70b, qwen3-235b, and others from the Morpheus marketplace
 - Claude Code compatible: export ANTHROPIC_BASE_URL=http://localhost:19377/inference
 
 ## Endpoints
-- POST /inference/v1/chat/completions — OpenAI format
-- POST /inference/v1/messages — Anthropic format
-- GET /inference/v1/models — list available models
-- GET /inference/health — health check
+- POST /inference/v1/chat/completions - OpenAI format
+- POST /inference/v1/messages - Anthropic format
+- GET /inference/v1/models - list available models
+- GET /inference/health - health check
 "#,
     )
 }
@@ -35,11 +35,11 @@ pub async fn llms_full_txt() -> impl axum::response::IntoResponse {
             axum::http::header::CONTENT_TYPE,
             "text/plain; charset=utf-8",
         )],
-        r##"# Pistachio — Full API Documentation
+        r##"# Pistachio - Full API Documentation
 > Decentralized AI inference client by DRM3 Labs. Drop-in replacement for OpenAI and Anthropic APIs.
 
 ## Overview
-Pistachio is a local-first AI inference client that connects to the Morpheus decentralized compute network on Base (Ethereum L2). It exposes standard OpenAI and Anthropic-compatible APIs so existing SDKs work without modification — just change the base URL.
+Pistachio is a local-first AI inference client that connects to the Morpheus decentralized compute network on Base (Ethereum L2). It exposes standard OpenAI and Anthropic-compatible APIs so existing SDKs work without modification - just change the base URL.
 
 ## Installation
 cargo build --release   # or download a release-channel binary
@@ -153,20 +153,20 @@ claude
 ```
 
 ## Other Endpoints
-- GET /inference/v1/models — list available models
-- GET /inference/health — health check with session pool stats
-- GET /inference/api/sdk/status — SDK version, wallet, capacity info
-- GET /inference/api/mor/price — current MOR token price
+- GET /inference/v1/models - list available models
+- GET /inference/health - health check with session pool stats
+- GET /inference/api/sdk/status - SDK version, wallet, capacity info
+- GET /inference/api/mor/price - current MOR token price
 
 ## Admin Endpoints (local mode only)
-- GET /admin/api/sessions — active staked sessions
-- POST /admin/api/sessions — create session (stake MOR on a model)
-- DELETE /admin/api/sessions/:id — close session
-- GET /admin/api/marketplace — provider bids from blockchain
-- GET /admin/api/wallet — wallet MOR/ETH balances
-- GET /admin/api/logs — structured logs
-- WS /admin/ws/logs — real-time log stream via WebSocket
-- GET /admin/api/pricing — model pricing (MOR/day, MOR/week)
+- GET /admin/api/sessions - active staked sessions
+- POST /admin/api/sessions - create session (stake MOR on a model)
+- DELETE /admin/api/sessions/:id - close session
+- GET /admin/api/marketplace - provider bids from blockchain
+- GET /admin/api/wallet - wallet MOR/ETH balances
+- GET /admin/api/logs - structured logs
+- WS /admin/ws/logs - real-time log stream via WebSocket
+- GET /admin/api/pricing - model pricing (MOR/day, MOR/week)
 
 © 2026 DRM3 Labs Corp. All Rights Reserved.
 "##,

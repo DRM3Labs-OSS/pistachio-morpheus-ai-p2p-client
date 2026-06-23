@@ -96,7 +96,7 @@ pub async fn get_operation(
             Err((
                 StatusCode::NOT_FOUND,
                 Json(
-                    serde_json::json!({"error": format!("Operation {} expired or was cleaned up. The operation may have completed — check the Activity Log.", id)}),
+                    serde_json::json!({"error": format!("Operation {} expired or was cleaned up. The operation may have completed. Check the Activity Log.", id)}),
                 ),
             ))
         }

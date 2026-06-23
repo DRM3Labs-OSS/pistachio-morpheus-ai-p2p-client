@@ -22,7 +22,7 @@ export function buildTelemetryMarkdown(
     ``,
     `**Exported:** ${new Date().toISOString()}`,
     s
-      ? `**Events:** ${s.total_events} | **Success:** ${(s.success_rate * 100).toFixed(1)}% | **Avg Latency:** ${s.avg_latency_ms ? Math.round(s.avg_latency_ms) + "ms" : "—"} | **Tokens:** ${(s.total_prompt_tokens + s.total_completion_tokens).toLocaleString()}`
+      ? `**Events:** ${s.total_events} | **Success:** ${(s.success_rate * 100).toFixed(1)}% | **Avg Latency:** ${s.avg_latency_ms ? Math.round(s.avg_latency_ms) + "ms" : "-"} | **Tokens:** ${(s.total_prompt_tokens + s.total_completion_tokens).toLocaleString()}`
       : "",
     ``,
     `| Time | Model | Session | In | Out | Latency | Provider | Finish | Status |`,
@@ -31,7 +31,7 @@ export function buildTelemetryMarkdown(
       .slice(0, 100)
       .map(
         (e) =>
-          `| ${formatTs(e.ts)} | ${e.model || "—"} | ${e.session_id?.slice(0, 10) || "—"} | ${e.prompt_tokens ?? "—"} | ${e.completion_tokens ?? "—"} | ${formatMs(e.total_ms)} | ${formatMs(e.provider_ms)} | ${e.finish_reason || "—"} | ${e.ok ? "OK" : "FAIL"} |`,
+          `| ${formatTs(e.ts)} | ${e.model || "-"} | ${e.session_id?.slice(0, 10) || "-"} | ${e.prompt_tokens ?? "-"} | ${e.completion_tokens ?? "-"} | ${formatMs(e.total_ms)} | ${formatMs(e.provider_ms)} | ${e.finish_reason || "-"} | ${e.ok ? "OK" : "FAIL"} |`,
       ),
     ``,
     `---`,

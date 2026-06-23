@@ -132,7 +132,7 @@ export function EventsTable({
                           setModelFilter(e.model || "all");
                         }}
                       >
-                        {e.model || "—"}
+                        {e.model || "-"}
                       </button>
                     </td>
                     <td className="py-1.5 pr-3 font-mono text-stone-500">
@@ -144,14 +144,14 @@ export function EventsTable({
                           setSessionFilter(e.session_id || "");
                         }}
                       >
-                        {e.session_id?.slice(0, 12) || "—"}
+                        {e.session_id?.slice(0, 12) || "-"}
                       </button>
                     </td>
                     <td className="py-1.5 pr-3 text-right font-mono text-orange-400">
-                      {e.prompt_tokens ?? "—"}
+                      {e.prompt_tokens ?? "-"}
                     </td>
                     <td className="py-1.5 pr-3 text-right font-mono text-green-400">
-                      {e.completion_tokens ?? "—"}
+                      {e.completion_tokens ?? "-"}
                     </td>
                     <td className="py-1.5 pr-3 text-right font-mono text-cyan-400">
                       {formatMs(e.total_ms)}
@@ -160,7 +160,7 @@ export function EventsTable({
                       {formatMs(e.provider_ms)}
                     </td>
                     <td className="py-1.5 pr-3 text-stone-400">
-                      {e.finish_reason || "—"}
+                      {e.finish_reason || "-"}
                     </td>
                     <td className="py-1.5 pr-3">
                       {e.ok ? (
@@ -172,7 +172,7 @@ export function EventsTable({
                       )}
                     </td>
                     <td className="py-1.5 font-mono text-stone-600 text-[10px]">
-                      {e.version || "—"}
+                      {e.version || "-"}
                     </td>
                   </tr>
                   {expandedIds.has(e.id!) && (

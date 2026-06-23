@@ -93,7 +93,7 @@ const docs: DocCard[] = [
     to: "/admin/docs",
     title: "Pistachio + Morpheus",
     description:
-      "How Pistachio connects to the Morpheus network. Discovery, staking, inference, and close — the full lifecycle with diagrams.",
+      "How Pistachio connects to the Morpheus network. Discovery, staking, inference, and close. The full lifecycle with diagrams.",
     icon: bookIcon,
     accent: "border-green-800/40 hover:border-green-600/60",
   },

@@ -163,7 +163,7 @@ async fn run_setup_mode(port: u16, y: &str, d: &str, g: &str, x: &str) -> anyhow
 
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    println!("  {g}Ready{x} — open the app or paste your key at http://localhost:{port}");
+    println!("  {g}Ready{x} - open the app or paste your key at http://localhost:{port}");
     axum::serve(listener, app.into_make_service()).await?;
     Ok(())
 }
@@ -196,7 +196,7 @@ async fn run_rpc_setup_mode(port: u16, y: &str, d: &str, g: &str, x: &str) -> an
 
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    println!("  {g}Ready{x} — open the app or add an RPC endpoint at http://localhost:{port}");
+    println!("  {g}Ready{x} - open the app or add an RPC endpoint at http://localhost:{port}");
     axum::serve(listener, app.into_make_service()).await?;
     Ok(())
 }

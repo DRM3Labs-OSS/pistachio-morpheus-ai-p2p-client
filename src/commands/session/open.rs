@@ -48,7 +48,7 @@ pub(super) async fn open_session(
     }
 
     println!(
-        "Found {} bids in cache — trusting chain (syncs every 5s)",
+        "Found {} bids in cache - trusting chain (syncs every 5s)",
         all_bids.len()
     );
 

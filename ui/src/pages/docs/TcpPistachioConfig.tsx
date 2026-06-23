@@ -81,7 +81,7 @@ export function TcpPistachioConfig() {
               [
                 "/inference/v1/sessions/claim",
                 "POST",
-                "Lock a lane — get exclusive session access",
+                "Lock a lane - get exclusive session access",
               ],
               [
                 "/inference/v1/sessions/release",
@@ -109,7 +109,7 @@ export function TcpPistachioConfig() {
               [
                 "Re-claim",
                 "Subsecond",
-                "Just an API call — no MOR, no on-chain tx",
+                "Just an API call - no MOR, no on-chain tx",
               ],
               ["Persistence", "SQLite", "Claims survive restarts (Fly volume)"],
             ]}

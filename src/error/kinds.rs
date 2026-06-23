@@ -46,7 +46,7 @@ impl Error {
     /// No open lanes available — either no sessions staked or sessions syncing.
     pub fn global_capacity_reached(active: usize, max: usize) -> Self {
         let msg = if max == 0 {
-            "No active sessions. Your sessions may have expired — check the Sessions page to reclaim staked MOR.".to_string()
+            "No active sessions. Your sessions may have expired. Check the Sessions page to reclaim staked MOR.".to_string()
         } else {
             format!(
                 "All lanes busy ({}/{}). Try again in a moment.",

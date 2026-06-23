@@ -93,7 +93,7 @@ pub async fn handle_config(action: ConfigAction) -> anyhow::Result<()> {
                             "  That looks like a wallet ADDRESS (public), not a private key."
                         );
                         eprintln!("  A staking wallet key is 66 characters: 0x + 64 hex digits.");
-                        eprintln!("  Your address is 42 characters — that's the public side.");
+                        eprintln!("  Your address is 42 characters. That's the public side.");
                     } else if key.len() != 66 {
                         eprintln!(
                             "  A staking wallet key is exactly 66 characters: 0x + 64 hex digits."

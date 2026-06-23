@@ -149,7 +149,7 @@ export function logExcessStage(get: PlanGet, statuses: ModelPlanStatus[]): void 
         action: "skip",
         modelId: ms.modelId,
         displayName: ms.displayName,
-        message: `${ms.displayName} has ${excess} excess session(s) — letting expire naturally to avoid 1-day hold`,
+        message: `${ms.displayName} has ${excess} excess session(s), letting expire naturally to avoid 1-day hold`,
         success: true,
       });
     }

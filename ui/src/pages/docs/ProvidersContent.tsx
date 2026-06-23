@@ -49,7 +49,7 @@ export function ArchitectureSection() {
             Layer 3: LLM Backend (opaque)
           </div>
           <p className="text-sm text-stone-300">
-            The actual inference engine — vLLM, LiteLLM, a Venice API key, or
+            The actual inference engine - vLLM, LiteLLM, a Venice API key, or
             anything else. The backend has its own{" "}
             <code className="text-xs text-cyan-400">max_tokens</code>, context
             window, GPU count, and concurrency limits. None of these are
@@ -107,7 +107,7 @@ export function TokenLimitsSection() {
       <ul className="space-y-2">
         <Warning>
           The model catalog says "128K context, 8192 max output." Those
-          numbers describe the <strong>model architecture</strong> — what the
+          numbers describe the <strong>model architecture</strong>, what the
           model was trained to support. They do NOT describe what the provider
           is configured to serve.
         </Warning>

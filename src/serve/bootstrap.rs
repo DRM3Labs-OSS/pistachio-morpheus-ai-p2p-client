@@ -99,7 +99,7 @@ pub(super) fn build_access_config(keystore: &Arc<KeyStore>) -> Arc<AccessConfig>
             access_config.api_keys.len()
         );
     } else {
-        println!("Auth: open (local mode — no API key needed, wallet + MOR stake)");
+        println!("Auth: open (local mode - no API key needed, wallet + MOR stake)");
     }
     Arc::new(access_config)
 }

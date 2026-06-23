@@ -41,7 +41,7 @@ pub async fn anthropic_messages(
         Ok(r) => r,
         Err(_) => Err(crate::Error::sdk(
             "request_timeout",
-            "Request timed out — provider did not respond. Try a different model.",
+            "Request timed out. Provider did not respond. Try a different model.",
         )),
     };
     let latency_ms = start.elapsed().as_millis() as i64;

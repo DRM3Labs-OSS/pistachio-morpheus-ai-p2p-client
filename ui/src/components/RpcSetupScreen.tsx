@@ -174,7 +174,7 @@ export function RpcSetupScreen({
             {error && <p className="text-red-400 text-sm mt-2">{error}</p>}
             {testResult?.ok && (
               <p className="text-green-400 text-sm mt-2">
-                Connected — chain {testResult.chain_id}, {testResult.latency_ms}
+                Connected - chain {testResult.chain_id}, {testResult.latency_ms}
                 ms latency
               </p>
             )}

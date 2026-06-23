@@ -169,18 +169,18 @@ pub(crate) fn stock_templates() -> Vec<PlanTemplate> {
         tpl("all-deepseek", "All DeepSeek", "DeepSeek V4 Pro + V4 Flash, 3 sessions each", make_targets(&deepseek_all, 3, 20.0), AllocationMode::Fixed, "Model Family"),
         tpl("balanced-5x3", "Balanced 5x3", "5 models, 3 sessions each, 20 MOR per session", make_targets(&balanced_5, 3, 20.0), AllocationMode::Fixed, "Strategy"),
         tpl("budget-5x1", "Budget 5x1", "5 models, 1 session each, 20 MOR per session", make_targets(&balanced_5, 1, 20.0), AllocationMode::Fixed, "Strategy"),
-        tpl("balanced-routing-3", "Balanced Routing 3", "GLM 5 (70%), Hermes 4 14B (15%), Mistral 3.1 24B (15%) — dynamic", make_percent_targets(&[("glm-5", "GLM 5", 70.0), ("hermes-4-14b", "Hermes 4 14B", 15.0), ("mistral-31-24b", "Mistral 3.1 24B", 15.0)], 20.0), AllocationMode::Percentage, "Strategy"),
-        tpl("rob-mix", "Rob's Mixed Tape", "MiniMax-M2.5 x2, Kimi K2.5 x2, Qwen3 Next 80B x2 — 6 lanes, 20 MOR each", vec![
+        tpl("balanced-routing-3", "Balanced Routing 3", "GLM 5 (70%), Hermes 4 14B (15%), Mistral 3.1 24B (15%) - dynamic", make_percent_targets(&[("glm-5", "GLM 5", 70.0), ("hermes-4-14b", "Hermes 4 14B", 15.0), ("mistral-31-24b", "Mistral 3.1 24B", 15.0)], 20.0), AllocationMode::Percentage, "Strategy"),
+        tpl("rob-mix", "Rob's Mixed Tape", "MiniMax-M2.5 x2, Kimi K2.5 x2, Qwen3 Next 80B x2 - 6 lanes, 20 MOR each", vec![
             pmt("MiniMax-M2.5", "MiniMax-M2.5", 2, 20.0, 1),
             pmt("kimi-k2.5", "Kimi K2.5", 2, 20.0, 2),
             pmt("qwen3-next-80b", "Qwen3 Next 80B", 2, 20.0, 3),
         ], AllocationMode::Fixed, "Strategy"),
-        tpl("web-search", "Web Search", "All :web models, 2 sessions each — web search capable", make_targets(&web_models, 2, 20.0), AllocationMode::Fixed, "Capability"),
+        tpl("web-search", "Web Search", "All :web models, 2 sessions each - web search capable", make_targets(&web_models, 2, 20.0), AllocationMode::Fixed, "Capability"),
         tpl("thinking", "Thinking / Reasoning", "Thinking-capable models, 3 sessions each", make_targets(&thinking_models, 3, 20.0), AllocationMode::Fixed, "Capability"),
         tpl("fast", "Fast Models", "Fastest models for low-latency use, 3 sessions each", make_targets(&fast_models, 3, 20.0), AllocationMode::Fixed, "Capability"),
-        tpl("feeds-workflow", "Feeds Workflow", "Kimi K2.5, GLM 5, Qwen3 Next 80B — balanced fill, 20 MOR each. High-throughput ingest across least-congested models.", make_percent_targets(&[("kimi-k2.5", "Kimi K2.5", 34.0), ("glm-5", "GLM 5", 33.0), ("qwen3-next-80b", "Qwen3 Next 80B", 33.0)], 20.0), AllocationMode::Percentage, "Use Case"),
-        tpl("rss-ingest", "RSS Ingest", "Kimi K2.5, Kimi K2.6, GLM 5, GLM 5.1, Qwen3 Next 80B, Qwen 3 235B — balanced fill, 20 MOR each. 1 of each first, then 2, etc.", make_percent_targets(&[("kimi-k2.5", "Kimi K2.5", 17.0), ("kimi-k2.6", "Kimi K2.6", 17.0), ("glm-5", "GLM 5", 17.0), ("glm-5.1-non-thinking", "GLM 5.1", 16.0), ("qwen3-next-80b", "Qwen3 Next 80B", 17.0), ("qwen3-235b", "Qwen 3 235B", 16.0)], 20.0), AllocationMode::Percentage, "Use Case"),
-        tpl("demo-3x10", "Demo (30 MOR)", "DeepSeek V4 Pro, Kimi K2.6, Qwen3 Next 80B — 1 session each, 10 MOR. For demo wallets with ~30 MOR.", make_targets(&[("deepseek-v4-pro", "DeepSeek V4 Pro"), ("kimi-k2.6", "Kimi K2.6"), ("qwen3-next-80b", "Qwen3 Next 80B")], 1, 10.0), AllocationMode::Fixed, "Use Case"),
+        tpl("feeds-workflow", "Feeds Workflow", "Kimi K2.5, GLM 5, Qwen3 Next 80B - balanced fill, 20 MOR each. High-throughput ingest across least-congested models.", make_percent_targets(&[("kimi-k2.5", "Kimi K2.5", 34.0), ("glm-5", "GLM 5", 33.0), ("qwen3-next-80b", "Qwen3 Next 80B", 33.0)], 20.0), AllocationMode::Percentage, "Use Case"),
+        tpl("rss-ingest", "RSS Ingest", "Kimi K2.5, Kimi K2.6, GLM 5, GLM 5.1, Qwen3 Next 80B, Qwen 3 235B - balanced fill, 20 MOR each. 1 of each first, then 2, etc.", make_percent_targets(&[("kimi-k2.5", "Kimi K2.5", 17.0), ("kimi-k2.6", "Kimi K2.6", 17.0), ("glm-5", "GLM 5", 17.0), ("glm-5.1-non-thinking", "GLM 5.1", 16.0), ("qwen3-next-80b", "Qwen3 Next 80B", 17.0), ("qwen3-235b", "Qwen 3 235B", 16.0)], 20.0), AllocationMode::Percentage, "Use Case"),
+        tpl("demo-3x10", "Demo (30 MOR)", "DeepSeek V4 Pro, Kimi K2.6, Qwen3 Next 80B - 1 session each, 10 MOR. For demo wallets with ~30 MOR.", make_targets(&[("deepseek-v4-pro", "DeepSeek V4 Pro"), ("kimi-k2.6", "Kimi K2.6"), ("qwen3-next-80b", "Qwen3 Next 80B")], 1, 10.0), AllocationMode::Fixed, "Use Case"),
         tpl("core-models", "Core Models", "6 throughput-tested models, 20 MOR each, balanced fill", make_percent_targets(&[
             ("venice-uncensored", "Venice Uncensored", 17.0),
             ("mistral-31-24b", "Mistral 3.1 24B", 17.0),
@@ -189,13 +189,13 @@ pub(crate) fn stock_templates() -> Vec<PlanTemplate> {
             ("qwen3-next-80b", "Qwen3 Next 80B", 16.0),
             ("qwen35-35b-a3b", "Qwen 3.5 35B", 16.0),
         ], 20.0), AllocationMode::Percentage, "Strategy"),
-        tpl("top-models", "Top Models", "Kimi K2.5 x10, GLM-5 x10, GLM-5.1 x10, Kimi K2.6 x10 — 40 lanes, 10 MOR each (400 MOR total)", vec![
+        tpl("top-models", "Top Models", "Kimi K2.5 x10, GLM-5 x10, GLM-5.1 x10, Kimi K2.6 x10 - 40 lanes, 10 MOR each (400 MOR total)", vec![
             pmt("kimi-k2.5", "Kimi K2.5", 10, 10.0, 1),
             pmt("glm-5", "GLM-5", 10, 10.0, 2),
             pmt("glm-5.1-non-thinking", "GLM 5.1", 10, 10.0, 3),
             pmt("kimi-k2.6", "Kimi K2.6", 10, 10.0, 4),
         ], AllocationMode::Fixed, "Strategy"),
-        tpl("news-1", "News 1", "DeepSeek V4 Pro x3, Kimi K2.6 x3, GLM 5.1 x3, Gemma 4 26B x3 — 12 lanes, 30 MOR each", vec![
+        tpl("news-1", "News 1", "DeepSeek V4 Pro x3, Kimi K2.6 x3, GLM 5.1 x3, Gemma 4 26B x3 - 12 lanes, 30 MOR each", vec![
             pmt("deepseek-v4-pro", "DeepSeek V4 Pro", 3, 30.0, 1),
             pmt("kimi-k2.6", "Kimi K2.6", 3, 30.0, 2),
             pmt("glm-5.1-non-thinking", "GLM 5.1", 3, 30.0, 3),

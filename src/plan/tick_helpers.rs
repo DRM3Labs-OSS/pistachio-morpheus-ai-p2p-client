@@ -178,7 +178,7 @@ pub(super) async fn log_excess(
         } else {
             0
         };
-        let msg = format!("{} has {} excess session(s) — letting expire naturally (soonest in {}s) to avoid 1-day hold", target.display_name, excess, soonest_secs);
+        let msg = format!("{} has {} excess session(s), letting expire naturally (soonest in {}s) to avoid 1-day hold", target.display_name, excess, soonest_secs);
         tracing::info!("Plan: {}", msg);
         log_action(
             manager,

@@ -54,7 +54,7 @@ pub(crate) fn parse_response(
             );
             return Err(Error::sdk(
                 "parse_error",
-                format!("Failed to parse response: {} — raw: {}", e, raw_preview),
+                format!("Failed to parse response: {} - raw: {}", e, raw_preview),
             ));
         }
     };

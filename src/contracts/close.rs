@@ -62,7 +62,7 @@ impl SigningContractClient {
                 return Err(Error::sdk("close_session", msg));
             }
             Err(_) => {
-                let msg = "RPC not responding — closeSession tx timed out after 30s. Check your Alchemy plan or RPC configuration.".to_string();
+                let msg = "RPC not responding. closeSession tx timed out after 30s. Check your Alchemy plan or RPC configuration.".to_string();
                 check_rpc_rate_limit(&msg);
                 return Err(Error::sdk("rpc_timeout", msg));
             }
@@ -138,7 +138,7 @@ impl SigningContractClient {
         let pending = match tokio::time::timeout(TX_SEND_TIMEOUT, call.send()).await {
             Ok(Ok(p)) => p,
             Err(_) => {
-                let msg = "RPC not responding — closeSession tx timed out after 30s. Check your Alchemy plan or RPC configuration.".to_string();
+                let msg = "RPC not responding. closeSession tx timed out after 30s. Check your Alchemy plan or RPC configuration.".to_string();
                 check_rpc_rate_limit(&msg);
                 return Err(Error::sdk("rpc_timeout", msg));
             }
@@ -163,7 +163,7 @@ impl SigningContractClient {
                     tracing::error!("FUNDING POOL FAILURE: Session close reverted — the Morpheus protocol funding wallet may be drained. All session closes will fail network-wide until the multisig tops it up.");
                     return Err(Error::sdk(
                         "funding_pool_drained",
-                        "Session close failed — the Morpheus protocol funding pool may be drained. This is a network-wide issue. Your MOR is safe but locked until the pool is replenished.",
+                        "Session close failed. The Morpheus protocol funding pool may be drained. This is a network-wide issue. Your MOR is safe but locked until the pool is replenished.",
                     ));
                 }
                 let msg = format!("Failed to send close tx: {}", e);

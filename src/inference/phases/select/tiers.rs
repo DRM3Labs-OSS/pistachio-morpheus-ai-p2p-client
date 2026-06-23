@@ -151,7 +151,7 @@ pub(super) fn build_no_session_error(
         return Error::sdk(
             "sessions_in_cooldown",
             format!(
-                "Session for {} is syncing with the provider (~{}s remaining). This is normal right after a stake — retry in a moment.",
+                "Session for {} is syncing with the provider (~{}s remaining). This is normal right after a stake. Retry in a moment.",
                 model_name, remaining
             ),
         );

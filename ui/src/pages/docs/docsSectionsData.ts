@@ -333,7 +333,7 @@ export const operationsSections: Section[] = [
     style Q fill:#2e1a1a,stroke:#ef4444,color:#e7e5e4`,
     details: [
       "Session = on-chain MOR lock. Created by openSession(). Your MOR returns on close.",
-      "Lane = Pistachio's local mutex. Ensures one request per session at a time. This is correct behavior — the Morpheus protocol enforces 1-concurrent-per-session at the provider.",
+      "Lane = Pistachio's local mutex. Ensures one request per session at a time. This is correct behavior. The Morpheus protocol enforces 1-concurrent-per-session at the provider.",
       "Concurrency = provider's actual GPU/backend capacity. If the provider has 1 GPU, your 20 lanes queue at the provider level.",
       "More sessions to the SAME provider does NOT increase throughput. It increases your QUEUE DEPTH. For real concurrency, you need sessions across DIFFERENT providers serving the same model.",
     ],
@@ -368,7 +368,7 @@ export const operationsSections: Section[] = [
       "The Morpheus protocol has no standard for advertising max_tokens per provider.",
       "Each provider configures their own backend limits. These are invisible to consumers.",
       "Observed: provider.mor.org caps at ~1,800 completion tokens regardless of request.",
-      "The catalog says 128K context / 8192 max output — that's the MODEL's capability, not what the provider is configured to serve. These are completely different numbers.",
+      "The catalog says 128K context / 8192 max output. That's the MODEL's capability, not what the provider is configured to serve. These are completely different numbers.",
       "There is no field in the Morpheus bid structure for providers to declare their actual configured max_tokens, context limit, or throughput. Consumers discover limits by hitting them.",
       "Workaround: for long-form output, chunk your prompts or use providers known to support higher limits.",
       "Pistachio should track observed token caps per provider (planned for v0.23).",
@@ -436,7 +436,7 @@ export const operationsSections: Section[] = [
     details: [
       "The on-chain model ID is a keccak256 hash of whatever string the provider used when creating the bid. Different providers can hash different strings for the same model.",
       "Pistachio syncs the name map from marketplace bids at boot and every 5 minutes. If marketplace data is stale or slow, names can't resolve.",
-      "If resolution falls through to step 4 (keccak256 fallback), it's a warning — the hash may not match what's on-chain because we're hashing our name, not the provider's.",
+      "If resolution falls through to step 4 (keccak256 fallback), it's a warning. The hash may not match what's on-chain because we're hashing our name, not the provider's.",
       "For operators: if a model shows 'no_session' but you see bids in the marketplace, the name mapping is broken. Check the Activity Log for 'No mapping for...' warnings.",
     ],
   },

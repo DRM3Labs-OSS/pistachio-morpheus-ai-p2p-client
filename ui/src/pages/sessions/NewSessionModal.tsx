@@ -62,7 +62,7 @@ export function NewSessionModal({
           <div>
             <h2 className="text-lg font-semibold text-white">New Session</h2>
             <p className="text-xs text-stone-500 mt-0.5">
-              Lock MOR as collateral — returned in full when session closes
+              Lock MOR as collateral, returned in full when session closes
             </p>
           </div>
           <button

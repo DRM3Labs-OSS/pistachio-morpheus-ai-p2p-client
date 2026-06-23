@@ -38,7 +38,7 @@ export function ChatEmptyState({ viewMode }: { viewMode: string }) {
           </h1>
           <p className="text-stone-400 text-base mb-8">
             Stake MOR as collateral to open an inference session. Your MOR
-            returns in full when the session closes — the only cost is ETH gas.
+            returns in full when the session closes. The only cost is ETH gas.
           </p>
           <Link
             to={viewMode === "admin" ? "/admin/stake-plans" : "/inference"}

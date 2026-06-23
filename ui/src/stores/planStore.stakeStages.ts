@@ -144,7 +144,7 @@ export async function renewalStage(
       action: "skip",
       modelId: dueRenewal.modelId,
       displayName: dueRenewal.displayName,
-      message: `Skipping restake — ${renewalStatus.actualSessions} sessions, target is ${target?.targetSessions}. Letting excess expire.`,
+      message: `Skipping restake: ${renewalStatus.actualSessions} sessions, target is ${target?.targetSessions}. Letting excess expire.`,
       success: true,
     });
     set({ _actionInProgress: false });

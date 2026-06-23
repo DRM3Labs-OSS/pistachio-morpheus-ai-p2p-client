@@ -35,7 +35,7 @@ impl Config {
     pub fn require_api_key(&self) -> Result<&str> {
         self.api_key
             .as_deref()
-            .ok_or_else(|| Error::config("DRM3 API key not configured. Connect your staking wallet (pistachio config set private-key) and restart — key is auto-provisioned."))
+            .ok_or_else(|| Error::config("DRM3 API key not configured. Connect your staking wallet (pistachio config set private-key) and restart. Key is auto-provisioned."))
     }
 
     pub fn has_user_rpc(&self) -> bool {

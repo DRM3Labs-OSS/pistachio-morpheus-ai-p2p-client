@@ -21,7 +21,7 @@ pub async fn set_private_key(
         return Err((
             StatusCode::BAD_REQUEST,
             Json(serde_json::json!({
-                "error": "That looks like a wallet address (40 chars), not a private key. Your private key is 64 hex characters — export it from MetaMask: Settings → Security → Export Private Key."
+                "error": "That looks like a wallet address (40 chars), not a private key. Your private key is 64 hex characters. Export it from MetaMask: Settings → Security → Export Private Key."
             })),
         ));
     }

@@ -1,4 +1,4 @@
-export const MARKDOWN = `# Morpheus Providers — Limits & Operational Reality
+export const MARKDOWN = `# Morpheus Providers - Limits & Operational Reality
 
 What you're actually getting when you stake MOR on the Morpheus network.
 
@@ -6,11 +6,11 @@ What you're actually getting when you stake MOR on the Morpheus network.
 
 A Morpheus "provider" is three independent layers. Only the first is visible to you before you stake.
 
-**Layer 1: On-Chain (visible)** — A wallet address with registered bids. Each bid declares a model name and a price per second. This is all you can see before staking. The bid does not declare capacity, max tokens, context limits, or throughput.
+**Layer 1: On-Chain (visible)** - A wallet address with registered bids. Each bid declares a model name and a price per second. This is all you can see before staking. The bid does not declare capacity, max tokens, context limits, or throughput.
 
-**Layer 2: Proxy-Router (opaque)** — A Go binary (morpheus-lumerin-node) listening on a TCP port. Handles session.request, session.prompt, and session.report. Has internal settings like ConcurrentSlots per bid that limit how many sessions it will approve. These settings are not visible on-chain.
+**Layer 2: Proxy-Router (opaque)** - A Go binary (morpheus-lumerin-node) listening on a TCP port. Handles session.request, session.prompt, and session.report. Has internal settings like ConcurrentSlots per bid that limit how many sessions it will approve. These settings are not visible on-chain.
 
-**Layer 3: LLM Backend (opaque)** — The actual inference engine — vLLM, LiteLLM, a Venice API key, or anything else. The backend has its own max_tokens, context window, GPU count, and concurrency limits. None of these are exposed through the Morpheus protocol.
+**Layer 3: LLM Backend (opaque)** - The actual inference engine - vLLM, LiteLLM, a Venice API key, or anything else. The backend has its own max_tokens, context window, GPU count, and concurrency limits. None of these are exposed through the Morpheus protocol.
 
 ## Sessions, Lanes, and Concurrency
 
@@ -21,7 +21,7 @@ A Morpheus "provider" is three independent layers. Only the first is visible to 
 
 ## Token Limits: Catalog vs Reality
 
-- The model catalog says "128K context, 8192 max output." Those numbers describe the **model architecture** — what the model was trained to support. They do NOT describe what the provider is configured to serve.
+- The model catalog says "128K context, 8192 max output." Those numbers describe the **model architecture** - what the model was trained to support. They do NOT describe what the provider is configured to serve.
 - There is no field in the Morpheus bid structure for providers to declare their actual configured max_tokens, context limit, or throughput. Consumers discover these limits by hitting them.
 - **Observed:** provider.mor.org returns ~1,800 completion tokens regardless of max_tokens in the request. The response comes back with finish_reason: stop as if the model chose to stop, but the backend is silently capping output.
 

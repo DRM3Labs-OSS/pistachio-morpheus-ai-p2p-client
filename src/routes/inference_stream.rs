@@ -96,7 +96,7 @@ pub(crate) async fn chat_completions_stream(
         }
         Err(_) => {
             return Err(crate::access::openai_bad_request(
-                &format!("Request timed out after {}s — provider did not respond. You are still charged for this session time. Try a different model.", STREAM_TIMEOUT_SECS),
+                &format!("Request timed out after {}s. Provider did not respond. You are still charged for this session time. Try a different model.", STREAM_TIMEOUT_SECS),
                 None,
             ))
         }

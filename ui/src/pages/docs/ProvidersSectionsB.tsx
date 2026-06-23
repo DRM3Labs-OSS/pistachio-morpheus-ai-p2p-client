@@ -5,7 +5,7 @@ export function LoadBehaviorSection() {
     <Section title="Behavior Under Load">
       <p className="text-sm text-stone-300 mb-3">
         Based on sustained testing against provider.mor.org (2026-05-19).
-        These numbers reflect one specific provider — other providers will
+        These numbers reflect one specific provider. Other providers will
         have different characteristics.
       </p>
       <div className="overflow-x-auto">
@@ -91,18 +91,18 @@ export function KnownProvidersSection() {
           <p className="text-sm text-stone-300 mb-2">
             The most active Morpheus provider. Bids on 30+ models including
             Qwen, Kimi, GLM, DeepSeek, Hermes, Llama. All models served from
-            the same endpoint — unknown whether they share GPU resources.
+            the same endpoint. Unknown whether they share GPU resources.
           </p>
           <ul className="space-y-1">
             <Limit>
               Completion tokens capped at ~1,800 regardless of request
             </Limit>
             <Limit>
-              Single-provider concurrency limited — requests queue beyond 2-3
+              Single-provider concurrency limited - requests queue beyond 2-3
               simultaneous
             </Limit>
             <Warning>
-              All models behind one endpoint — a provider outage affects all
+              All models behind one endpoint - a provider outage affects all
               models
             </Warning>
           </ul>

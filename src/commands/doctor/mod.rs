@@ -92,13 +92,13 @@ pub async fn handle_doctor(output: OutputFormat) -> anyhow::Result<()> {
                 } else if eth > 0.0 {
                     checks.push(warn(
                         "ETH gas",
-                        format!("{:.6} ETH (low — need ~$0.01 per session)", eth),
+                        format!("{:.6} ETH (low - need ~$0.01 per session)", eth),
                         "Send ETH on Base to your wallet",
                     ));
                 } else {
                     checks.push(fail(
                         "ETH gas",
-                        "0 ETH — cannot open sessions",
+                        "0 ETH - cannot open sessions",
                         "Send ETH on Base to your wallet",
                     ));
                 }
@@ -118,7 +118,7 @@ pub async fn handle_doctor(output: OutputFormat) -> anyhow::Result<()> {
                 } else {
                     checks.push(fail(
                         "MOR",
-                        "0 MOR — cannot stake sessions",
+                        "0 MOR - cannot stake sessions",
                         "Get MOR on Base (Uniswap, bridge from ETH mainnet)",
                     ));
                 }
@@ -150,7 +150,7 @@ pub async fn handle_doctor(output: OutputFormat) -> anyhow::Result<()> {
         } else {
             checks.push(warn(
                 "Sessions",
-                "No sessions — start the auto-staker or stake manually",
+                "No sessions - start the auto-staker or stake manually",
                 "pistachio serve → Auto-Staker → pick a template",
             ));
         }
@@ -192,7 +192,7 @@ pub async fn handle_doctor(output: OutputFormat) -> anyhow::Result<()> {
             checks.push(pass(
                 "Data",
                 format!(
-                    "{} (no DB yet — created on first serve)",
+                    "{} (no DB yet - created on first serve)",
                     data_dir.display()
                 ),
             ));

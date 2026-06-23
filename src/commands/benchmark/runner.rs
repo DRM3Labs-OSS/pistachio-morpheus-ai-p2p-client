@@ -112,7 +112,7 @@ pub(super) async fn hammer_model(
                     stats.errors.push(error.clone());
                 }
                 println!(
-                    "  {}: req #{} FAIL {}ms — {}",
+                    "  {}: req #{} FAIL {}ms - {}",
                     label, stats.requests, latency, error
                 );
             }

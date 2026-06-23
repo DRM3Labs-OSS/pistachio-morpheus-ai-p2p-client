@@ -93,10 +93,10 @@ pub(super) fn extract_error_message(status: u16, body: &str) -> String {
                 .and_then(|e| e.get("code"))
                 .and_then(|c| c.as_str())
                 .unwrap_or("unknown");
-            return format!("{} {} — {}", status, code, msg);
+            return format!("{} {} - {}", status, code, msg);
         }
         if let Some(msg) = v.get("error").and_then(|e| e.as_str()) {
-            return format!("{} — {}", status, msg);
+            return format!("{} - {}", status, msg);
         }
         if let Some(pi) = v.get("_pistachio") {
             let model = pi.get("model").and_then(|m| m.as_str()).unwrap_or("");
@@ -110,13 +110,13 @@ pub(super) fn extract_error_message(status: u16, body: &str) -> String {
                 .and_then(|e| e.get("message"))
                 .and_then(|m| m.as_str())
                 .unwrap_or("provider error");
-            return format!("{} on {} — {} {}", status, model, code, msg);
+            return format!("{} on {} - {} {}", status, model, code, msg);
         }
     }
     if status == 429 {
-        return format!("429 rate limited — lane busy (prior request still pending)");
+        return format!("429 rate limited - lane busy (prior request still pending)");
     }
-    format!("{} — {}", status, &body[..body.len().min(120)])
+    format!("{} - {}", status, &body[..body.len().min(120)])
 }
 
 pub(super) async fn send_chat(
@@ -187,15 +187,15 @@ pub(super) async fn send_chat(
         }
         Err(e) => {
             let error = if e.is_timeout() {
-                format!("Timeout after {}ms — provider did not respond", latency)
+                format!("Timeout after {}ms - provider did not respond", latency)
             } else if e.is_connect() {
-                format!("Connection failed — could not reach provider")
+                format!("Connection failed - could not reach provider")
             } else {
                 let msg = e.to_string();
                 if msg.contains("error sending request") {
-                    format!("Timeout after {}ms — provider did not respond", latency)
+                    format!("Timeout after {}ms - provider did not respond", latency)
                 } else {
-                    format!("Request failed — {}", msg)
+                    format!("Request failed - {}", msg)
                 }
             };
             ChatResult::Err { latency, error }

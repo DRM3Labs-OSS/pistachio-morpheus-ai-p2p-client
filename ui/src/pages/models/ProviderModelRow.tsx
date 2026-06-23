@@ -49,7 +49,7 @@ export function ProviderModelRow({
         </p>
       </td>
       <td className="px-3 sm:px-5 py-3 text-right font-mono text-stone-400 text-xs">
-        {enriched.bid.durationFor100Mor || enriched.bid.daysFor10Mor || "—"}
+        {enriched.bid.durationFor100Mor || enriched.bid.daysFor10Mor || "-"}
       </td>
       <td className="px-3 sm:px-5 py-3">
         {contextK ? (

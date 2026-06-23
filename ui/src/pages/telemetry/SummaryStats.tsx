@@ -25,7 +25,7 @@ export function SummaryStats({ s }: { s: TelemetrySummary }) {
       />
       <StatCard
         label="Avg Latency"
-        value={s.avg_latency_ms ? formatMs(Math.round(s.avg_latency_ms)) : "—"}
+        value={s.avg_latency_ms ? formatMs(Math.round(s.avg_latency_ms)) : "-"}
         color="text-cyan-400"
       />
       <StatCard

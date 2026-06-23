@@ -20,7 +20,7 @@ export function TcpProtocolSpec() {
               ["Read completion", "Read until valid JSON or timeout"],
               [
                 "Connection reuse",
-                "None — each method opens a NEW TCP connection",
+                "None - each method opens a NEW TCP connection",
               ],
               ["Keepalive", "TCP keepalive 10s (optional, client-side)"],
             ]}
@@ -80,16 +80,16 @@ export function TcpProtocolSpec() {
       <Card>
         <CardHeader
           title="Core Methods"
-          subtitle="Session lifecycle — approval, inference, close"
+          subtitle="Session lifecycle - approval, inference, close"
         />
         <CardContent className="space-y-4">
           <div>
             <h4 className="text-sm font-semibold text-violet-400 mb-2">
-              session.request — Provider Approval
+              session.request - Provider Approval
             </h4>
             <p className="text-xs text-stone-400 mb-2">
               TCP #1. Consumer requests permission to stake. Field order is
-              critical — must match Go struct serialization.
+              critical. Must match Go struct serialization.
             </p>
             <Table
               headers={["#", "Field", "Type", "Description"]}
@@ -114,7 +114,7 @@ export function TcpProtocolSpec() {
 
           <div className="border-t border-stone-800 pt-4">
             <h4 className="text-sm font-semibold text-green-400 mb-2">
-              session.prompt — Inference
+              session.prompt - Inference
             </h4>
             <p className="text-xs text-stone-400 mb-2">
               TCP #2. After openSession on-chain + 30s cooldown.
@@ -135,7 +135,7 @@ export function TcpProtocolSpec() {
 
           <div className="border-t border-stone-800 pt-4">
             <h4 className="text-sm font-semibold text-blue-400 mb-2">
-              session.report — Close Receipt
+              session.report - Close Receipt
             </h4>
             <p className="text-xs text-stone-400 mb-2">
               TCP #3. Get provider-signed receipt for clean close

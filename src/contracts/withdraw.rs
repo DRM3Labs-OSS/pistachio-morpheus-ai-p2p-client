@@ -48,7 +48,7 @@ impl SigningContractClient {
                 return Err(Error::sdk("withdraw_user_stakes", msg));
             }
             Err(_) => {
-                let msg = "RPC not responding — withdraw tx timed out after 30s. Check your Alchemy plan or RPC configuration.".to_string();
+                let msg = "RPC not responding. withdraw tx timed out after 30s. Check your Alchemy plan or RPC configuration.".to_string();
                 check_rpc_rate_limit(&msg);
                 return Err(Error::sdk("rpc_timeout", msg));
             }
