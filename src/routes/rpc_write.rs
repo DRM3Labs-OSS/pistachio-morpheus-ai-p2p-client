@@ -132,12 +132,13 @@ pub async fn test_endpoint(Json(req): Json<TestRequest>) -> impl IntoResponse {
 
     let config = RpcPoolConfig {
         endpoints: vec![BaseRpcEndpoint {
-            url: url.clone(),
             label: Some("test".into()),
             priority: 0,
             capabilities: vec![],
             max_rps: None,
+            ..BaseRpcEndpoint::new(url.clone())
         }],
+        ..Default::default()
     };
     let pool = match BasePool::new(
         config,

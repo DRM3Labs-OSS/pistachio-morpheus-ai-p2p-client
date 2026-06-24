@@ -47,11 +47,11 @@ pub struct StoredRpcEndpoint {
 impl From<StoredRpcEndpoint> for RpcEndpoint {
     fn from(s: StoredRpcEndpoint) -> Self {
         RpcEndpoint {
-            url: s.url,
             label: s.label,
             priority: s.priority,
             capabilities: s.capabilities,
             max_rps: s.max_rps,
+            ..RpcEndpoint::new(s.url)
         }
     }
 }
@@ -160,7 +160,10 @@ impl RpcStore {
             return Ok(None);
         }
         let endpoints = rows.into_iter().map(RpcEndpoint::from).collect();
-        Ok(Some(RpcPoolConfig { endpoints }))
+        Ok(Some(RpcPoolConfig {
+            endpoints,
+            ..Default::default()
+        }))
     }
 
     fn row_to_endpoint(row: &rusqlite::Row<'_>) -> rusqlite::Result<StoredRpcEndpoint> {

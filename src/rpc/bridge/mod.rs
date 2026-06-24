@@ -28,11 +28,11 @@ pub fn config_default_with_override(user_rpc: Option<&str>) -> RpcPoolConfig {
             continue;
         }
         endpoints.push(BaseRpcEndpoint {
-            url: url.clone(),
             label: Some("env".into()),
             priority,
             capabilities: vec![],
             max_rps: None,
+            ..BaseRpcEndpoint::new(url.clone())
         });
         priority += 1;
     }
@@ -40,11 +40,11 @@ pub fn config_default_with_override(user_rpc: Option<&str>) -> RpcPoolConfig {
     if let Some(extra) = user_rpc {
         if !extra.trim().is_empty() && endpoints.iter().all(|e| e.url != extra) {
             endpoints.push(BaseRpcEndpoint {
-                url: extra.to_string(),
                 label: Some("byo".into()),
                 priority,
                 capabilities: vec![],
                 max_rps: None,
+                ..BaseRpcEndpoint::new(extra.to_string())
             });
             priority += 1;
         }
@@ -67,16 +67,19 @@ pub fn config_default_with_override(user_rpc: Option<&str>) -> RpcPoolConfig {
             continue;
         }
         endpoints.push(BaseRpcEndpoint {
-            url: (*url).to_string(),
             label: Some(default_label(url).to_string()),
             priority,
             capabilities: all_caps.clone(),
             max_rps: None,
+            ..BaseRpcEndpoint::new((*url).to_string())
         });
         priority += 1;
     }
 
-    RpcPoolConfig { endpoints }
+    RpcPoolConfig {
+        endpoints,
+        ..Default::default()
+    }
 }
 
 fn default_label(url: &str) -> &'static str {
