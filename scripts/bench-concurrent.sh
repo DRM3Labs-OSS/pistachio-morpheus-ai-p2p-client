@@ -4,7 +4,7 @@ set -euo pipefail
 DURATION_SECS="${1:-180}"
 CONCURRENCY="${2:-14}"
 HOST="${3:-https://prod.pistachio.inference.drm3.network/inference/v1/chat/completions}"
-KEY="${4:-pst_922b4536432aeef20e832bc9}"
+KEY="${4:-${PISTACHIO_GATEWAY_KEY:?Set PISTACHIO_GATEWAY_KEY, or pass the gateway key as arg 4. Never hardcode a real key here.}}"
 
 MODELS=("kimi-k2.6" "glm-5.1-non-thinking")
 PROMPT="Write a detailed paragraph about the history of computing, covering at least 5 major milestones. Be thorough and specific with dates and names."
