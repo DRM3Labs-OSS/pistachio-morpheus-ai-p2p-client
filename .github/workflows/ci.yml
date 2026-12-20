@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read only: CI checks out and builds, it never writes to the repository.
+permissions:
+  contents: read
+
+# Every action is pinned to a full commit SHA, its release in the comment; dependabot's
+# github-actions updates move the SHA and the comment together.
+jobs:
+  rust:
+    name: rust (fmt + check + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Pinned to a commit, the action no longer reads the toolchain from its ref: name it.
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: rustfmt
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Ensure ui/dist exists for rust-embed
+        run: mkdir -p ui/dist
+
+      - name: Validate packaging scripts
+        run: bash -n packaging/macos/build-macos-app.sh scripts/install.sh
+
+      - name: fmt
+        run: cargo fmt --all --check
+
+      # NOTE: `cargo clippy --all-targets -- -D warnings` is intentionally not
+      # gated here: the tree currently carries pre-existing clippy lints
+      # (type-complexity, too-many-arguments, dead_code) that predate this OSS
+      # cut. `cargo check` + `cargo test` keep the build honest; clippy can be
+      # promoted to a hard gate once the backlog is cleared.
+      - name: check
+        run: cargo check --all-targets
+
+      - name: test
+        run: cargo test
+
+  ui:
+    name: ui (tsc + test + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+
+      - name: install
+        run: npm ci
+
+      - name: type-check
+        run: npx tsc -p . --noEmit
+
+      - name: test
+        run: npm test
+
+      - name: build
+        run: npm run build

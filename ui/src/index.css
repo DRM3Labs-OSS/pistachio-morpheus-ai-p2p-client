@@ -1,0 +1,299 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   PISTACHIO DESIGN SYSTEM
+
+   Spacing scale: 0, 2, 4, 8, 12, 16, 24, 32, 48, 64px
+   Colors: green (primary), amber (warning), red (error), blue (info), stone (neutral)
+   Typography: IBM Plex Sans, strict size hierarchy
+   ========================================================================== */
+
+/* Dark background & smooth typography — prevents white flash */
+html,
+body,
+#root {
+  background-color: #09090b;
+  min-height: 100vh;
+  font-family:
+    "IBM Plex Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Obsidian design tokens */
+:root {
+  --tw-stone-950: #09090b;
+  --tw-stone-900: #0f1012;
+  --tw-stone-800: #16171a;
+  --tw-stone-700: #23252a;
+  --tw-stone-600: #32353d;
+  color-scheme: dark;
+}
+
+/* Preserve monospace readability and prevent jitter on live numeric counters */
+code,
+pre,
+kbd,
+samp,
+.font-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgba(34, 197, 94, 0.25);
+  color: #fafaf9;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Focus — subtle, accessible ring */
+:focus-visible {
+  outline: 2px solid rgba(34, 197, 94, 0.55);
+  outline-offset: 2px;
+}
+
+/* Reset buttons */
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Hide number spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* ==========================================================================
+   DESIGN TOKENS — use these classes for consistency
+   ========================================================================== */
+
+/* Cards — calm obsidian elevation with subtle 1px top sheen */
+@layer components {
+  .card {
+    @apply bg-stone-800/75 border border-stone-700/80 rounded-lg p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-150;
+  }
+  .card-header {
+    @apply text-sm font-semibold text-white mb-3;
+  }
+  .card-label {
+    @apply text-[10px] uppercase tracking-wider text-stone-500 mb-1;
+  }
+  .card-value {
+    @apply text-lg font-bold text-white;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply bg-green-600 hover:bg-green-500 text-white text-sm font-semibold px-4 py-2 rounded-md transition-all duration-150 active:scale-[0.99];
+  }
+  .btn-secondary {
+    @apply bg-stone-800 hover:bg-stone-700 text-stone-200 text-sm font-medium px-4 py-2 rounded-md border border-stone-700 transition-all duration-150 active:scale-[0.99];
+  }
+  .btn-danger {
+    @apply bg-red-600 hover:bg-red-500 text-white text-sm font-medium px-4 py-2 rounded-md transition-all duration-150 active:scale-[0.99];
+  }
+  .btn-ghost {
+    @apply text-green-400 hover:text-green-300 hover:bg-stone-800/60 text-sm font-medium px-3 py-1.5 rounded-md transition-colors duration-150;
+  }
+
+  /* Status dots */
+  .status-dot {
+    @apply w-2 h-2 rounded-full flex-shrink-0;
+  }
+  .status-online {
+    @apply bg-green-500;
+  }
+  .status-degraded {
+    @apply bg-amber-500 animate-pulse;
+  }
+  .status-offline {
+    @apply bg-red-500;
+  }
+  .status-unknown {
+    @apply bg-stone-600;
+  }
+
+  /* Semantic text colors */
+  .text-mor {
+    @apply text-green-400;
+  }
+  .text-eth {
+    @apply text-blue-400;
+  }
+  .text-staked {
+    @apply text-amber-400;
+  }
+  .text-claimable {
+    @apply text-orange-400;
+  }
+  .text-locked {
+    @apply text-purple-400;
+  }
+
+  /* Table standardization */
+  .table-header {
+    @apply text-[10px] uppercase tracking-wider text-stone-500 font-semibold px-4 py-2 text-left;
+  }
+  .table-cell {
+    @apply px-4 py-3 text-sm text-stone-300;
+  }
+  .table-row {
+    @apply border-b border-stone-800/50 hover:bg-stone-800/30 transition-colors;
+  }
+
+  /* Section spacing */
+  .page-section {
+    @apply space-y-6;
+  }
+  .section-title {
+    @apply text-lg font-semibold text-white;
+  }
+  .section-subtitle {
+    @apply text-xs text-stone-500 mt-1;
+  }
+
+  /* Input standardization */
+  .input {
+    @apply w-full px-3 py-2 bg-stone-800 border border-stone-700 rounded-md text-white text-sm placeholder-stone-500 focus:outline-none focus:border-green-500/70 focus:ring-2 focus:ring-green-500/20 transition-all duration-150;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold uppercase tracking-wider border;
+  }
+  .badge-green {
+    @apply text-green-400 border-green-500/30 bg-green-500/10;
+  }
+  .badge-amber {
+    @apply text-amber-400 border-amber-500/30 bg-amber-500/10;
+  }
+  .badge-red {
+    @apply text-red-400 border-red-500/30 bg-red-500/10;
+  }
+  .badge-blue {
+    @apply text-blue-400 border-blue-500/30 bg-blue-500/10;
+  }
+}
+
+/* ==========================================================================
+   ANIMATIONS
+   ========================================================================== */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slide-in-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes thinking-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+.animate-in {
+  animation-fill-mode: both;
+}
+.slide-in-from-top-1 {
+  animation: slide-in-from-top 0.15s ease-out;
+}
+.slide-in-from-top-2 {
+  animation: slide-in-from-top 0.2s ease-out;
+}
+.fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+.duration-150 {
+  animation-duration: 150ms;
+}
+.duration-200 {
+  animation-duration: 200ms;
+}
+
+/* ==========================================================================
+   CARD ELEVATION — calm, crisp hover highlight
+   ========================================================================== */
+
+.card:hover,
+.electric-border:hover {
+  border-color: rgba(82, 82, 91, 0.65);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* Recharts */
+.recharts-tooltip-wrapper {
+  outline: none !important;
+}
+
+/* Table hover — unified */
+tbody tr {
+  transition: background-color 120ms ease;
+}
+tbody tr:hover {
+  background-color: rgba(24, 24, 24, 0.85);
+}

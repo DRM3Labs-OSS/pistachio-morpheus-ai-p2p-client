@@ -1,0 +1,31 @@
+//! HTTP route handlers for the Pistachio server.
+
+pub mod claims;
+pub(crate) mod claims_admin;
+pub mod database;
+pub mod diagnostic;
+pub mod health;
+pub mod health_docs;
+pub mod helpers;
+pub mod inference;
+pub mod inference_anthropic;
+pub(crate) mod inference_json;
+pub(crate) mod inference_lane;
+pub(crate) mod inference_response;
+pub(crate) mod inference_stream;
+pub mod keys;
+pub mod logs;
+pub mod model_health;
+pub mod models;
+pub mod operations;
+pub mod plan;
+pub mod rpc;
+pub(crate) mod rpc_write;
+pub mod sessions;
+pub mod setup;
+pub mod tcp;
+pub mod telemetry;
+pub mod templates;
+pub(crate) mod templates_prefs;
+pub mod wallet;
+pub(crate) mod wallet_stakes;

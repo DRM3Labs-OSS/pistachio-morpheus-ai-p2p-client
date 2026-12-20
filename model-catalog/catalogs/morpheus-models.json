@@ -1,0 +1,1558 @@
+{
+  "provider": "morpheus",
+  "version": "1.2.0",
+  "lastUpdated": "2026-12-17T00:00:00Z",
+  "models": [
+    {
+      "id": "deepseek-v4-flash",
+      "displayName": "DeepSeek V4 Flash",
+      "note": "Fast, high-throughput DeepSeek V4 variant for general chat, reasoning, and coding.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "deepseek-v4-flash:web",
+      "displayName": "DeepSeek V4 Flash (Web)",
+      "note": "Web search variant of DeepSeek V4 Flash.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "deepseek-v4-pro",
+      "displayName": "DeepSeek V4 Pro",
+      "note": "DeepSeek V4 flagship for deep reasoning, code generation, and complex analysis.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "deepseek-v4-pro:web",
+      "displayName": "DeepSeek V4 Pro (Web)",
+      "note": "Web search variant of DeepSeek V4 Pro.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "agents",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "DeepSeek V4 Flash 0731",
+      "displayName": "DeepSeek V4 Flash (0731)",
+      "note": "July 31 snapshot of DeepSeek V4 Flash.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "deepseek-v4-flash-0731",
+      "displayName": "DeepSeek V4 Flash 0731",
+      "note": "Slug-named July 31 snapshot of DeepSeek V4 Flash.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "DeepSeek v4.1 Flash (1017)",
+      "displayName": "DeepSeek V4.1 Flash (1017)",
+      "note": "October 17 snapshot of DeepSeek V4.1 Flash.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "DeepSeek-V3.2",
+      "displayName": "DeepSeek V3.2",
+      "note": "DeepSeek V3.2 with tool-calling and reasoning support.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "function_calling",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5.3",
+      "displayName": "GLM 5.3",
+      "note": "Latest GLM flagship for reasoning, multilingual chat, and tool use.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "GLM 5.3 Flash",
+      "displayName": "GLM 5.3 Flash",
+      "note": "Fast, low-latency GLM 5.3 variant.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-5.2",
+      "displayName": "GLM 5.2",
+      "note": "Widely hosted GLM 5.2 model for general chat, reasoning, and multilingual tasks.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5.2:web",
+      "displayName": "GLM 5.2 (Web)",
+      "note": "Web search variant of GLM 5.2.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5.1",
+      "displayName": "GLM 5.1",
+      "note": "GLM 5.1 multilingual reasoning model.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5.1:web",
+      "displayName": "GLM 5.1 (Web)",
+      "note": "Web search variant of GLM 5.1.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5.1-non-thinking",
+      "displayName": "GLM 5.1 (Fast)",
+      "note": "Direct-response GLM 5.1 variant without chain-of-thought overhead.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-5.1-non-thinking:web",
+      "displayName": "GLM 5.1 (Fast Web)",
+      "note": "Web search variant of direct-response GLM 5.1.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-5",
+      "displayName": "GLM 5",
+      "note": "GLM 5 multilingual reasoning model.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-5:web",
+      "displayName": "GLM 5 (Web)",
+      "note": "Web search variant of GLM 5.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.7",
+      "displayName": "GLM 4.7",
+      "note": "Previous-generation GLM multilingual reasoning model.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.7-flash",
+      "displayName": "GLM 4.7 Flash",
+      "note": "Fast previous-generation GLM multilingual model. Full 128K context verified.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "Kimi K3",
+      "displayName": "Kimi K3",
+      "note": "Moonshot AI Kimi K3 flagship with strong reasoning, coding, and long-context performance.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "agents",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "kimi-k2.7-code",
+      "displayName": "Kimi K2.7 Code",
+      "note": "Code-specialized Kimi K2.7 model for software engineering and agentic coding.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "kimi-k2.7-code:web",
+      "displayName": "Kimi K2.7 Code (Web)",
+      "note": "Web search variant of Kimi K2.7 Code.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "agents",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "kimi-k2.6",
+      "displayName": "Kimi K2.6",
+      "note": "Moonshot AI Kimi K2.6 general reasoning and multilingual model.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2.6:web",
+      "displayName": "Kimi K2.6 (Web)",
+      "note": "Web search variant of Kimi K2.6.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2.5",
+      "displayName": "Kimi K2.5",
+      "note": "Moonshot AI Kimi K2.5 multilingual reasoning and coding model.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2.5:web",
+      "displayName": "Kimi K2.5 (Web)",
+      "note": "Web search variant of Kimi K2.5.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "Gemma-4-31b",
+      "displayName": "Gemma 4 31B",
+      "note": "Google Gemma 4 31B open model with strong general reasoning and coding.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "Gemma-4-31b:web",
+      "displayName": "Gemma 4 31B (Web)",
+      "note": "Web search variant of Gemma 4 31B.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "Gemma-4-26b-a4b",
+      "displayName": "Gemma 4 26B A4B",
+      "note": "Efficient Gemma 4 Mixture-of-Experts model (4B active parameters).",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "Gemma-4-26b-a4b:web",
+      "displayName": "Gemma 4 26B A4B (Web)",
+      "note": "Web search variant of Gemma 4 26B A4B.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "MiniMax-M2.7",
+      "displayName": "MiniMax M2.7",
+      "note": "MiniMax M2.7 with strong long-context processing and reasoning.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "MiniMax-M2.7:web",
+      "displayName": "MiniMax M2.7 (Web)",
+      "note": "Web search variant of MiniMax M2.7.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "long_context",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "MiniMax-M2.5",
+      "displayName": "MiniMax M2.5",
+      "note": "Compact MiniMax reasoning model. Full 128K context verified.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "MiniMax-M2.5:web",
+      "displayName": "MiniMax M2.5 (Web)",
+      "note": "Web search variant of MiniMax M2.5.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "long_context",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "qwen3-coder-480b-a35b-instruct",
+      "displayName": "Qwen 3 Coder 480B",
+      "note": "Code-specialized Qwen 3 MoE (35B active). Full 128K context verified.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-coder-480b-a35b-instruct:web",
+      "displayName": "Qwen 3 Coder 480B (Web)",
+      "note": "Web search variant of Qwen 3 Coder 480B.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-235b",
+      "displayName": "Qwen 3 235B",
+      "note": "Large Qwen 3 reasoning model. Full 128K context verified; emits reasoning_content.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-235b:web",
+      "displayName": "Qwen 3 235B (Web)",
+      "note": "Web search variant of Qwen 3 235B.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "qwen3-next-80b",
+      "displayName": "Qwen 3 Next 80B",
+      "note": "Mid-range Qwen 3 model for balanced reasoning and code.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "qwen3-next-80b:web",
+      "displayName": "Qwen 3 Next 80B (Web)",
+      "note": "Web search variant of Qwen 3 Next 80B.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "qwen35-35b-a3b",
+      "displayName": "Qwen 3.5 35B A3B",
+      "note": "Sparse Qwen 3.5 MoE (3B active parameters) for fast, efficient inference.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "qwen35-35b-a3b:web",
+      "displayName": "Qwen 3.5 35B A3B (Web)",
+      "note": "Web search variant of Qwen 3.5 35B A3B.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "qwen35-9b",
+      "displayName": "Qwen 3.5 9B",
+      "note": "Compact, low-latency Qwen 3.5 model.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "llama-3.3-70b",
+      "displayName": "Llama 3.3 70B",
+      "note": "Battle-tested Meta 70B model. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "llama-3.3-70b:web",
+      "displayName": "Llama 3.3 70B (Web)",
+      "note": "Web search variant of Llama 3.3 70B.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "llama-3.2-3b",
+      "displayName": "Llama 3.2 3B",
+      "note": "Fast, lightweight Meta 3B model. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "llama-3.2-3b:web",
+      "displayName": "Llama 3.2 3B (Web)",
+      "note": "Web search variant of Llama 3.2 3B.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "hermes-3-llama-3.1-405b",
+      "displayName": "Hermes 3 Llama 405B",
+      "note": "Large Nous Hermes 405B fine-tune with agent capabilities. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "quality"
+    },
+    {
+      "id": "hermes-3-llama-3.1-405b:web",
+      "displayName": "Hermes 3 Llama 405B (Web)",
+      "note": "Web search variant of Hermes 3 Llama 405B.",
+      "contextWindow": 64000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "quality"
+    },
+    {
+      "id": "hermes-4-14b",
+      "displayName": "Hermes 4 14B",
+      "note": "Fast 14B Nous Hermes model with agent capabilities.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "mistral-31-24b",
+      "displayName": "Mistral 3.1 24B",
+      "note": "Fast, efficient 24B Mistral model. Context verified to 64K.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "mistral-31-24b:web",
+      "displayName": "Mistral 3.1 24B (Web)",
+      "note": "Web search variant of Mistral 3.1 24B.",
+      "contextWindow": 64000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "large",
+      "speedTier": "fast"
+    },
+    {
+      "id": "gpt-oss-120b",
+      "displayName": "GPT OSS 120B",
+      "note": "Open-weight 120B reasoning and coding model.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "gpt-oss-120b:web",
+      "displayName": "GPT OSS 120B (Web)",
+      "note": "Web search variant of GPT OSS 120B.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "Arcee-Trinity-Large-Thinking",
+      "displayName": "Arcee Trinity Large Thinking",
+      "note": "Chain-of-thought reasoning model from Arcee.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "Arcee-Trinity-Large-Thinking:web",
+      "displayName": "Arcee Trinity Large Thinking (Web)",
+      "note": "Web search variant of Arcee Trinity Large Thinking.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "venice-uncensored",
+      "displayName": "Venice Uncensored",
+      "note": "Unfiltered chat model without refusal alignment.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "venice-uncensored:web",
+      "displayName": "Venice Uncensored (Web)",
+      "note": "Web search variant of Venice Uncensored.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "Venice Uncensored 1.2",
+      "displayName": "Venice Uncensored 1.2",
+      "note": "Venice Uncensored 1.2 offered via Mordiem router on Base mainnet.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "Venice Role Play Uncensored",
+      "displayName": "Venice Role Play Uncensored",
+      "note": "Venice Role Play Uncensored offered via Mordiem router on Base mainnet.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "Claude Sonnet 5",
+      "displayName": "Claude Sonnet 5",
+      "note": "Anthropic Claude Sonnet 5 offered via Morpheus network providers.",
+      "contextWindow": 200000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "vision",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "Claude Sonnet 4.6",
+      "displayName": "Claude Sonnet 4.6",
+      "note": "Anthropic Claude Sonnet 4.6 offered via Morpheus network providers.",
+      "contextWindow": 200000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "vision",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "Claude Opus 5",
+      "displayName": "Claude Opus 5",
+      "note": "Anthropic Claude Opus 5 flagship offered via Morpheus network providers.",
+      "contextWindow": 200000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "vision",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "Claude Opus 4.5",
+      "displayName": "Claude Opus 4.5",
+      "note": "Anthropic Claude Opus 4.5 offered via Morpheus network providers.",
+      "contextWindow": 200000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "vision",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "claude-opus-4.8",
+      "displayName": "Claude Opus 4.8",
+      "note": "Anthropic Claude Opus 4.8 offered via Morpheus network providers.",
+      "contextWindow": 200000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "vision",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "gemini-3.1-pro-preview",
+      "displayName": "Gemini 3.1 Pro Preview",
+      "note": "Google Gemini 3.1 Pro Preview offered via Morpheus network providers.",
+      "contextWindow": 1000000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "vision",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "gemini-3.1-pro-preview:web",
+      "displayName": "Gemini 3.1 Pro Preview (Web)",
+      "note": "Web search variant of Gemini 3.1 Pro Preview.",
+      "contextWindow": 1000000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "multilingual",
+        "vision",
+        "long_context",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "massive",
+      "speedTier": "quality"
+    },
+    {
+      "id": "grok-4.5",
+      "displayName": "Grok 4.5",
+      "note": "xAI Grok 4.5 offered via Morpheus network providers.",
+      "contextWindow": 256000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "grok-4.20",
+      "displayName": "Grok 4.20",
+      "note": "xAI Grok 4.20 offered via Morpheus network providers.",
+      "contextWindow": 256000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "GPT-6.1 Sol",
+      "displayName": "GPT-6.1 Sol",
+      "note": "OpenAI GPT-6.1 Sol offered via Morpheus network providers.",
+      "contextWindow": 256000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "GPT-5.6 Sol",
+      "displayName": "GPT-5.6 Sol",
+      "note": "OpenAI GPT-5.6 Sol offered via Morpheus network providers.",
+      "contextWindow": 256000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "GPT-5.6 Sol Pro",
+      "displayName": "GPT-5.6 Sol Pro",
+      "note": "High-reasoning OpenAI GPT-5.6 Sol Pro offered via Morpheus network providers.",
+      "contextWindow": 256000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents",
+        "long_context"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "GPT-5.5",
+      "displayName": "GPT-5.5",
+      "note": "OpenAI GPT-5.5 offered via Morpheus network providers.",
+      "contextWindow": 256000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "code",
+        "agents"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "GPT-4o",
+      "displayName": "GPT-4o",
+      "note": "OpenAI GPT-4o offered via Morpheus network providers.",
+      "contextWindow": 128000,
+      "maxOutput": 16384,
+      "capabilities": [
+        "structured_output",
+        "code",
+        "vision",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "text-embedding-bge-m3",
+      "displayName": "BGE-M3 Embeddings",
+      "note": "Multilingual dense/sparse text embedding model (8K context).",
+      "contextWindow": 8192,
+      "maxOutput": 1024,
+      "capabilities": [
+        "multilingual"
+      ],
+      "modes": [
+        "embedding"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "qwen3-4b",
+      "displayName": "Qwen 3 4B",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "qwen3-4b:web",
+      "displayName": "Qwen 3 4B (Web)",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 32000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "medium",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-4.7-flash:web",
+      "displayName": "GLM 4.7 Flash (Web)",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "fast"
+    },
+    {
+      "id": "glm-4.7:web",
+      "displayName": "GLM 4.7 (Web)",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.7-thinking",
+      "displayName": "GLM 4.7 Thinking",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "glm-4.7-thinking:web",
+      "displayName": "GLM 4.7 Thinking (Web)",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "glm-4.6",
+      "displayName": "GLM 4.6",
+      "hidden": true,
+      "note": "Historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "glm-4.6:web",
+      "displayName": "GLM 4.6 (Web)",
+      "hidden": true,
+      "note": "Historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 4096,
+      "capabilities": [
+        "structured_output",
+        "multilingual",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "balanced"
+    },
+    {
+      "id": "kimi-k2-thinking",
+      "displayName": "Kimi K2 Thinking",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    },
+    {
+      "id": "kimi-k2-thinking:web",
+      "displayName": "Kimi K2 Thinking (Web)",
+      "hidden": true,
+      "note": "Retired historical entry retained for past session resolution.",
+      "contextWindow": 128000,
+      "maxOutput": 8192,
+      "capabilities": [
+        "structured_output",
+        "reasoning",
+        "web_search"
+      ],
+      "modes": [
+        "chat"
+      ],
+      "contextTier": "huge",
+      "speedTier": "quality"
+    }
+  ]
+}

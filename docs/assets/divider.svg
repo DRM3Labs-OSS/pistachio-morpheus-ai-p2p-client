@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="36" viewBox="0 0 1200 36" fill="none">
+  <defs>
+    <linearGradient id="lineGrad" x1="0" y1="18" x2="1200" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#10B981" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.85"/>
+      <stop offset="80%" stop-color="#10B981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <line x1="20" y1="18" x2="1180" y2="18" stroke="url(#lineGrad)" stroke-width="1.2"/>
+  <circle cx="600" cy="18" r="14" fill="url(#nodeGlow)"/>
+  <path d="M594 11 C590 14 590 22 594 25 L598 22 C596 20 596 16 598 14 Z" fill="#34D399"/>
+  <path d="M606 11 C610 14 610 22 606 25 L602 22 C604 20 604 16 602 14 Z" fill="#10B981"/>
+  <circle cx="600" cy="18" r="2.2" fill="#ECFDF5"/>
+</svg>

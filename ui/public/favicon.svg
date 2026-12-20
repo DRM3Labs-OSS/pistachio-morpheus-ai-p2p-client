@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E2528"/>
+      <stop offset="100%" stop-color="#0B1012"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="44%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shellL" x1="16" y1="12" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#86EFAC"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="shellR" x1="32" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#22C55E"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <radialGradient id="core" cx="46%" cy="44%" r="55%">
+      <stop offset="0%" stop-color="#ECFDF5"/>
+      <stop offset="52%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14.5" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.75" stroke="#34D399" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="32" cy="32" r="24" fill="url(#halo)"/>
+  <!-- Left split pistachio shell -->
+  <path d="M29.4 13.5C29.4 12.6 28.5 12 27.6 12.3C19.6 15.1 14 22.8 14 32C14 41.2 19.6 48.9 27.6 51.7C28.5 52 29.4 51.4 29.4 50.5V41.9C29.4 40.3 28.6 38.8 27.3 37.9C25.2 36.5 23.8 34.4 23.8 32C23.8 29.6 25.2 27.5 27.3 26.1C28.6 25.2 29.4 23.7 29.4 22.1V13.5Z" fill="url(#shellL)"/>
+  <!-- Right split pistachio shell -->
+  <path d="M34.6 13.5C34.6 12.6 35.5 12 36.4 12.3C44.4 15.1 50 22.8 50 32C50 41.2 44.4 48.9 36.4 51.7C35.5 52 34.6 51.4 34.6 50.5V41.9C34.6 40.3 35.4 38.8 36.7 37.9C38.8 36.5 40.2 34.4 40.2 32C40.2 29.6 38.8 27.5 36.7 26.1C35.4 25.2 34.6 23.7 34.6 22.1V13.5Z" fill="url(#shellR)"/>
+  <!-- Glowing P2P core node -->
+  <circle cx="32" cy="32" r="5.2" fill="url(#core)"/>
+</svg>

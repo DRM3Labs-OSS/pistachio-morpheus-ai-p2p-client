@@ -1,0 +1,73 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.*.local
+.env.demo
+.env.prod
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+*.so
+*.dylib
+*.dll
+*.a
+
+# Test coverage
+*.profraw
+*.profdata
+lcov.info
+coverage/
+test-results/
+
+# Documentation build
+/doc/
+
+# Node (for UI)
+node_modules/
+dist/
+ui/dist/
+.next/
+.turbo/
+
+# Logs
+*.log
+/logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Secrets (never commit)
+*.pem
+*.key
+.cookie
+credentials.json
+.serena/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.closed_sessions.json
+.build-deps/
+
+# No sourcemaps — proprietary source
+*.map
+.known_closed_sessions.json
+known_closed_sessions.json

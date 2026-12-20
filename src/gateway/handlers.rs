@@ -1,0 +1,184 @@
+//! Axum route handlers for `pistachio gateway`.
+
+use axum::extract::State;
+use axum::http::StatusCode;
+use axum::Json;
+use pistachio::{ChatRequest, Message, MorpheusClient};
+use std::sync::Arc;
+
+// Health endpoint — public (no auth required, like OpenAI)
+pub(super) async fn gw_health(
+    State(client): State<Arc<MorpheusClient>>,
+) -> Json<serde_json::Value> {
+    let lane_stats = client.lane_stats().await;
+    let cache_status = client.marketplace.status().await;
+    Json(serde_json::json!({
+        "status": "ok",
+        "version": env!("CARGO_PKG_VERSION"),
+        "mode": "gateway",
+        "totalLanes": lane_stats.max,
+        "activeLanes": lane_stats.active,
+        "cache": {
+            "url": cache_status.url,
+            "connected": cache_status.connected,
+        }
+    }))
+}
+
+// Models endpoint — requires auth
+pub(super) async fn gw_models(
+    _auth: pistachio::access::Authenticated,
+    State(client): State<Arc<MorpheusClient>>,
+) -> Json<serde_json::Value> {
+    let model_names = client.available_model_names().await;
+    let models: Vec<serde_json::Value> = model_names
+        .iter()
+        .map(|name| serde_json::json!({ "id": name, "object": "model" }))
+        .collect();
+    Json(serde_json::json!({
+        "object": "list",
+        "data": models,
+    }))
+}
+
+// Chat completions
+pub(super) async fn gw_chat(
+    auth: pistachio::access::Authenticated,
+    State(client): State<Arc<MorpheusClient>>,
+    Json(body): Json<serde_json::Value>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let model = body["model"]
+        .as_str()
+        .unwrap_or("llama-3.3-70b")
+        .to_string();
+    let messages = body["messages"].as_array();
+    let max_tokens = body["max_tokens"].as_u64().unwrap_or(32768) as u32;
+
+    let messages = match messages {
+        Some(msgs) => msgs
+            .iter()
+            .filter_map(|m| {
+                let role = m["role"].as_str()?;
+                let content = m["content"].as_str()?;
+                Some(match role {
+                    "user" => Message::user(content),
+                    "assistant" => Message::assistant(content),
+                    "system" => Message::system(content),
+                    _ => Message::user(content),
+                })
+            })
+            .collect(),
+        None => {
+            return Err(pistachio::access::openai_bad_request(
+                "messages is a required field",
+                Some("messages"),
+            ))
+        }
+    };
+
+    let trace_id = ulid::Ulid::new().to_string();
+
+    let request = ChatRequest {
+        model: model.clone(),
+        messages,
+        max_tokens: Some(max_tokens),
+        ..Default::default()
+    };
+
+    // Audit log
+    pistachio::access::audit_log(
+        &auth.0,
+        "POST",
+        "/v1/chat/completions",
+        &format!("model={}", model),
+    );
+
+    let model_id = client.resolve_model_id(&request.model).await;
+    let pre_session_info = {
+        let pool = client.session_manager.pool().await;
+        pool.sessions
+            .get(&model_id)
+            .and_then(|sessions| sessions.iter().rev().find(|s| !s.is_expired()))
+            .map(|s| (s.id.clone(), s.provider.clone(), s.stake_amount.clone()))
+    };
+
+    let start = std::time::Instant::now();
+    match client.chat(request, Some(trace_id.clone())).await {
+        Ok(response) => {
+            let latency_ms = start.elapsed().as_millis() as u64;
+            let mut json = serde_json::to_value(response).unwrap();
+            let wallet_addr = std::env::var("MORPHEUS_WALLET_ADDRESS").unwrap_or_default();
+
+            if let Some((ref sid, ref provider, ref stake)) = pre_session_info {
+                let stake_mor = stake.parse::<u128>().unwrap_or(0) as f64 / 1e18;
+                json.as_object_mut().unwrap().insert(
+                    "_pistachio".to_string(),
+                    serde_json::json!({
+                        "session_id": sid,
+                        "provider": provider,
+                        "stake_mor": format!("{:.4}", stake_mor),
+                        "model": &model,
+                        "wallet": &wallet_addr,
+                        "trace_id": &trace_id,
+                        "latency_ms": latency_ms,
+                    }),
+                );
+            } else {
+                json.as_object_mut().unwrap().insert(
+                    "_pistachio".to_string(),
+                    serde_json::json!({
+                        "trace_id": &trace_id,
+                        "model": &model,
+                        "wallet": &wallet_addr,
+                        "latency_ms": latency_ms,
+                    }),
+                );
+            }
+
+            Ok(Json(json))
+        }
+        Err(e) => Err(pistachio::access::sdk_error_to_response(&e)),
+    }
+}
+
+// Anthropic Messages API
+pub(super) async fn gw_anthropic_messages(
+    auth: pistachio::access::Authenticated,
+    State(client): State<Arc<MorpheusClient>>,
+    Json(body): Json<pistachio::anthropic::AnthropicRequest>,
+) -> Result<Json<pistachio::anthropic::AnthropicResponse>, (StatusCode, Json<serde_json::Value>)> {
+    use pistachio::anthropic;
+
+    let trace_id = ulid::Ulid::new().to_string();
+    let request = anthropic::from_anthropic(body);
+
+    pistachio::access::audit_log(
+        &auth.0,
+        "POST",
+        "/v1/messages",
+        &format!("model={}", request.model),
+    );
+
+    match client.chat(request, Some(trace_id.clone())).await {
+        Ok(response) => Ok(Json(anthropic::to_anthropic(response))),
+        Err(e) => Err((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(serde_json::json!({
+                "type": "error",
+                "error": {
+                    "type": e.code,
+                    "message": e.message
+                }
+            })),
+        )),
+    }
+}
+
+// Auth info
+pub(super) async fn gw_auth_me(auth: pistachio::access::Authenticated) -> Json<serde_json::Value> {
+    Json(serde_json::json!({
+        "name": auth.0.name,
+        "role": auth.0.role,
+        "source": auth.0.source,
+    }))
+}
