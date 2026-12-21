@@ -118,7 +118,7 @@ jobs:
           rm -rf release-artifacts/Pistachio.app
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: dist-${{ matrix.target }}
           path: release-artifacts/*
@@ -131,7 +131,7 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Download all artifacts
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           path: all-artifacts
           merge-multiple: true
