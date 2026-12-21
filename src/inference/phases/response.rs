@@ -69,7 +69,7 @@ pub(crate) fn parse_response(
         content_is_empty && response.usage.completion_tokens > 0 && original_max_tokens < 4096;
 
     let retry_tokens = if needs_thinking_retry {
-        let t = (original_max_tokens * 4).max(2000).min(4096);
+        let t = (original_max_tokens * 4).clamp(2000, 4096);
         tracing::warn!(
             "Thinking model returned {} completion tokens but empty content (max_tokens was {}). Retrying with max_tokens={}.",
             response.usage.completion_tokens,

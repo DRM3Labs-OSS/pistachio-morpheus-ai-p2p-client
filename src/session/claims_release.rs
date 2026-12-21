@@ -106,17 +106,16 @@ impl ClaimStore {
 
         let mut removed = Vec::new();
         for sid in &all_claims {
-            if !valid_session_ids.contains(sid) {
-                if db
+            if !valid_session_ids.contains(sid)
+                && db
                     .execute(
                         "DELETE FROM session_claims WHERE session_id = ?1",
                         [sid.as_str()],
                     )
                     .map_err(|e| Error::sdk("claim_store", e.to_string()))?
                     > 0
-                {
-                    removed.push(sid);
-                }
+            {
+                removed.push(sid);
             }
         }
 

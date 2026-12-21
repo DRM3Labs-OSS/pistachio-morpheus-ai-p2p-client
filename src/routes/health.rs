@@ -188,6 +188,17 @@ pub async fn get_alerts() -> Json<serde_json::Value> {
     Json(serde_json::json!(crate::alerts::active()))
 }
 
+/// GET /admin/api/providers/reputation — client-side provider reliability scores
+pub async fn provider_reputation() -> Json<serde_json::Value> {
+    let providers = crate::provider_reputation::list_views();
+    let quarantined_count = providers.iter().filter(|p| p.quarantined).count();
+    Json(serde_json::json!({
+        "providers": providers,
+        "total": providers.len(),
+        "quarantined": quarantined_count,
+    }))
+}
+
 /// GET /admin/api/cache/status — detailed cache info
 pub async fn cache_status(State(client): State<Arc<MorpheusClient>>) -> Json<serde_json::Value> {
     let status = client.marketplace.status().await;

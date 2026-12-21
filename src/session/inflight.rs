@@ -6,6 +6,12 @@ pub struct InFlightTracker {
     active: Mutex<HashSet<String>>,
 }
 
+impl Default for InFlightTracker {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl InFlightTracker {
     pub fn new() -> Self {
         Self {

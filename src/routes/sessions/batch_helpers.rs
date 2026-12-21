@@ -87,8 +87,8 @@ pub(super) async fn collect_approvals(
     // Pre-assign bids sequentially against the per-provider cap so a 10-20 lane
     // batch automatically spills across providers instead of piling every lane
     // onto one host's concurrency ceiling.
-    let mut planned: Vec<(String, Option<(String, String, String)>)> =
-        Vec::with_capacity(models.len());
+    type PlannedBid = (String, Option<(String, String, String)>);
+    let mut planned: Vec<PlannedBid> = Vec::with_capacity(models.len());
     for model in models {
         let bids = client.find_all_bids_from_cache(model).await;
         let live: Vec<_> = bids

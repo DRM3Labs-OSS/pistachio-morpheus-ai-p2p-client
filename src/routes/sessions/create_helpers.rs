@@ -39,9 +39,11 @@ pub(super) async fn active_lanes_by_provider(
     counts
 }
 
-/// Pick the best live bid whose provider currently holds fewer than `cap` lanes.
-/// Falls back to the least-loaded provider when every live provider is at or
-/// above `cap` so single-provider models never fail unnecessarily.
+/// Pick the best live bid whose provider currently holds fewer than `cap` lanes,
+/// weighted by client-side provider reputation (quarantined dispute-lock
+/// offenders are avoided whenever a healthy alternative exists; price ordering
+/// in `live_bids` breaks ties). Falls back to the least-loaded healthy provider
+/// when every live provider is at or above `cap`.
 pub(super) fn pick_bid_under_provider_cap<T: Clone>(
     live_bids: &[T],
     provider_of: impl Fn(&T) -> &str,
@@ -51,24 +53,66 @@ pub(super) fn pick_bid_under_provider_cap<T: Clone>(
     if live_bids.is_empty() {
         return None;
     }
-    if let Some(under_cap) = live_bids.iter().find(|b| {
-        let count = lane_counts
-            .get(&provider_of(b).to_lowercase())
-            .copied()
-            .unwrap_or(0);
-        count < cap
-    }) {
-        return Some(under_cap.clone());
-    }
-    live_bids
+
+    // Filter out actively quarantined providers if at least one non-quarantined bid exists.
+    let healthy: Vec<(usize, &T)> = live_bids
         .iter()
-        .min_by_key(|b| {
-            lane_counts
+        .enumerate()
+        .filter(|(_, b)| !crate::provider_reputation::is_quarantined(provider_of(b)))
+        .collect();
+    let pool: Vec<(usize, &T)> = if !healthy.is_empty() {
+        healthy
+    } else {
+        live_bids.iter().enumerate().collect()
+    };
+
+    // Among under-cap candidates, pick highest reputation score (preserving
+    // original cheapest-first index on equal or near-equal scores).
+    let best_under_cap = pool
+        .iter()
+        .filter(|(_, b)| {
+            let count = lane_counts
                 .get(&provider_of(b).to_lowercase())
                 .copied()
-                .unwrap_or(0)
+                .unwrap_or(0);
+            count < cap
         })
-        .cloned()
+        .max_by(|(idx_a, a), (idx_b, b)| {
+            let score_a = crate::provider_reputation::score_for(provider_of(a));
+            let score_b = crate::provider_reputation::score_for(provider_of(b));
+            score_a
+                .partial_cmp(&score_b)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                // Lower index = cheaper bid wins ties
+                .then_with(|| idx_b.cmp(idx_a))
+        });
+
+    if let Some((_, bid)) = best_under_cap {
+        return Some((*bid).clone());
+    }
+
+    pool.iter()
+        .min_by(|(idx_a, a), (idx_b, b)| {
+            let cnt_a = lane_counts
+                .get(&provider_of(a).to_lowercase())
+                .copied()
+                .unwrap_or(0);
+            let cnt_b = lane_counts
+                .get(&provider_of(b).to_lowercase())
+                .copied()
+                .unwrap_or(0);
+            let score_a = crate::provider_reputation::score_for(provider_of(a));
+            let score_b = crate::provider_reputation::score_for(provider_of(b));
+            cnt_a
+                .cmp(&cnt_b)
+                .then_with(|| {
+                    score_b
+                        .partial_cmp(&score_a)
+                        .unwrap_or(std::cmp::Ordering::Equal)
+                })
+                .then_with(|| idx_a.cmp(idx_b))
+        })
+        .map(|(_, b)| (*b).clone())
 }
 
 type ErrResponse = (StatusCode, Json<serde_json::Value>);
@@ -243,5 +287,21 @@ mod tests {
 
         let picked = pick_bid_under_provider_cap(&bids, |b| b.0, &counts, 8).unwrap();
         assert_eq!(picked.0, "0xONLY");
+    }
+
+    #[test]
+    fn avoids_quarantined_dispute_offender_and_prefers_high_reputation() {
+        let bad = "0x1111111111111111111111111111111111110001";
+        let good = "0x1111111111111111111111111111111111110002";
+        // Trigger 24h quarantine on `bad` (cheapest / first in list)
+        crate::provider_reputation::record_close_report(bad, false);
+        crate::provider_reputation::record_close_report(bad, false);
+        crate::provider_reputation::record_close_report(good, true);
+        crate::provider_reputation::record_stream_success(good, 900.0, 150.0);
+
+        let bids = vec![(bad, "bid-cheap-bad"), (good, "bid-reliable")];
+        let counts = HashMap::new();
+        let picked = pick_bid_under_provider_cap(&bids, |b| b.0, &counts, 8).unwrap();
+        assert_eq!(picked.0, good);
     }
 }

@@ -11,6 +11,7 @@ pub struct TelemetryQuery {
 }
 
 impl TelemetryStore {
+    #[allow(clippy::too_many_arguments)]
     pub async fn query(
         &self,
         event_filter: Option<&str>,

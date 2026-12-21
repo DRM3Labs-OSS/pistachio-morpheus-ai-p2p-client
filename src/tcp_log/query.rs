@@ -84,8 +84,8 @@ pub struct TcpProviderStats {
 
 pub fn provider_stats() -> Vec<TcpProviderStats> {
     let log = LOG.read().unwrap();
-    let mut map: std::collections::HashMap<&str, (usize, usize, usize, usize, u64, u64, u64)> =
-        std::collections::HashMap::new();
+    type ProviderAgg = (usize, usize, usize, usize, u64, u64, u64);
+    let mut map: std::collections::HashMap<&str, ProviderAgg> = std::collections::HashMap::new();
 
     for e in log.iter() {
         let entry = map

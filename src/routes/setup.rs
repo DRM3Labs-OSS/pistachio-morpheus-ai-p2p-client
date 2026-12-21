@@ -4,10 +4,31 @@
 use axum::http::StatusCode;
 use axum::Json;
 
-/// POST /admin/api/setup/private-key — save wallet private key to config file
+/// POST /admin/api/setup/generate-wallet — generate a fresh secp256k1 staking
+/// wallet locally using the OS CSPRNG. Returns the address and private key ONCE
+/// so the user can back up their key before confirming & saving via
+/// `POST /admin/api/setup/private-key`.
+pub async fn generate_wallet() -> Json<serde_json::Value> {
+    let signing_key = k256::ecdsa::SigningKey::random(&mut rand::rngs::OsRng);
+    let key_bytes = signing_key.to_bytes();
+    let private_key = format!("0x{}", hex::encode(key_bytes));
+    let address = derive_address(&private_key).unwrap_or_default();
+    Json(serde_json::json!({
+        "address": address,
+        "privateKey": private_key,
+        "keychainSupported": crate::wallet_keychain::is_supported(),
+    }))
+}
+
+/// POST /admin/api/setup/private-key — save wallet private key to macOS Keychain
+/// (when `storage: "keychain"`) or `~/.pistachio/config.toml` (`0600`).
 pub async fn set_private_key(
     Json(body): Json<serde_json::Value>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<serde_json::Value>)> {
+    let storage_mode = body
+        .get("storage")
+        .and_then(|v| v.as_str())
+        .unwrap_or("config");
     let key = body
         .get("key")
         .and_then(|v| v.as_str())
@@ -53,7 +74,7 @@ pub async fn set_private_key(
         }
     };
 
-    // Write config file
+    // Persist either in OS Keychain (macOS) or local 0600 config.toml
     let home = dirs::home_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
     let config_dir = home.join(".pistachio");
     let config_path = config_dir.join("config.toml");
@@ -67,7 +88,24 @@ pub async fn set_private_key(
         ));
     }
 
-    let config_content = format!("private_key = \"{}\"\n", key_with_prefix);
+    let (stored_in, config_content) =
+        if storage_mode == "keychain" && crate::wallet_keychain::is_supported() {
+            if let Err(e) = crate::wallet_keychain::store_private_key(&key_with_prefix) {
+                return Err((
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(serde_json::json!({ "error": e })),
+                ));
+            }
+            (
+                "keychain",
+                format!(
+                    "key_storage = \"keychain\"\nwallet_address = \"{}\"\n",
+                    wallet_address
+                ),
+            )
+        } else {
+            ("config", format!("private_key = \"{}\"\n", key_with_prefix))
+        };
 
     if let Err(e) = std::fs::write(&config_path, &config_content) {
         return Err((
@@ -84,7 +122,8 @@ pub async fn set_private_key(
     }
 
     tracing::info!(
-        "Private key saved to {}, wallet: {}",
+        "Private key saved (storage={}, config={}), wallet: {}",
+        stored_in,
         config_path.display(),
         wallet_address
     );
@@ -92,6 +131,7 @@ pub async fn set_private_key(
     Ok(Json(serde_json::json!({
         "success": true,
         "wallet": wallet_address,
+        "storage": stored_in,
         "configPath": config_path.display().to_string(),
         "message": "Private key saved. Restart Pistachio to connect."
     })))
@@ -103,6 +143,8 @@ pub async fn clear_wallet() -> Result<Json<serde_json::Value>, (StatusCode, Json
 {
     let home = dirs::home_dir().unwrap_or_else(|| std::path::PathBuf::from("."));
     let config_path = home.join(".pistachio").join("config.toml");
+
+    crate::wallet_keychain::delete_private_key();
 
     if config_path.exists() {
         if let Err(e) = std::fs::remove_file(&config_path) {

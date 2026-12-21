@@ -6,6 +6,7 @@ impl ProviderClient {
     ///
     /// Returns the parsed JSON response if the rekey + retry succeeds, otherwise
     /// `None` (caller maps that to an `ecies_encrypted` error).
+    #[allow(clippy::too_many_arguments)]
     pub(super) async fn probe_ecies_rekey(
         &self,
         url: &str,

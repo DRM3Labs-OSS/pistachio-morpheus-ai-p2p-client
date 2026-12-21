@@ -131,6 +131,7 @@ pub(crate) async fn setup_mode_status() -> axum::Json<serde_json::Value> {
         "hasApiKey": false,
         "isGateway": false,
         "status": "setup",
+        "keychainSupported": crate::wallet_keychain::is_supported(),
         "version": env!("CARGO_PKG_VERSION"),
         "message": "No wallet configured. Set your private key to get started."
     }))

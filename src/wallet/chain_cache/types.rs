@@ -61,11 +61,14 @@ pub struct ChainSessionSnapshot {
     pub claimable_count: usize,
 }
 
+/// Resolver mapping provider addresses to `(endpoint, is_healthy)`.
+pub type ProviderEndpointResolver = Box<dyn Fn(&str) -> (String, bool) + Send + Sync>;
+
 /// Name + endpoint resolver, passed at refresh time.
 /// Keeps chain_cache independent of MorpheusClient's type.
 pub struct SessionEnricher {
     pub model_names: Arc<tokio::sync::RwLock<HashMap<String, String>>>,
-    pub provider_endpoints: Box<dyn Fn(&str) -> (String, bool) + Send + Sync>,
+    pub provider_endpoints: ProviderEndpointResolver,
     /// bid_id (hex) -> model_name from marketplace. The chain session's
     /// model_id is a registry index (not keccak256), so we resolve via bid.
     pub bid_model_names: Arc<tokio::sync::RwLock<HashMap<String, String>>>,

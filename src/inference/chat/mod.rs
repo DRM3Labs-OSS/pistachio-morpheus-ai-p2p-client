@@ -71,9 +71,18 @@ pub async fn chat_with_claim(
     let model_id_base = crate::model_name_to_id(model_name_base);
     let model_id_base_hex = format!("0x{}", hex::encode(model_id_base));
 
-    step = InferenceStep::SelectSession;
-    let (session_id, provider_addr, bid_id, stake) =
-        if claim.is_some() || request.session_id.is_some() {
+    let max_attempts: usize = if claim.is_some() || request.session_id.is_some() {
+        1
+    } else {
+        3
+    };
+    let mut tried_sessions: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut last_send_err: Option<Error> = None;
+    let mut winning_send = None;
+
+    for attempt in 0..max_attempts {
+        step = InferenceStep::SelectSession;
+        let selected = if claim.is_some() || request.session_id.is_some() {
             let target_id = claim
                 .as_ref()
                 .map(|c| c.session_id.as_str())
@@ -81,24 +90,22 @@ pub async fn chat_with_claim(
                 .unwrap();
             let pool = client.session_manager.pool().await;
             match pool.sessions.values().flatten().find(|s| s.id == target_id) {
-                Some(s) => (
+                Some(s) => Ok((
                     s.id.clone(),
                     s.provider.clone(),
                     s.bid_id.clone(),
                     s.stake_amount.clone(),
-                ),
-                None => {
-                    return Err(Error::sdk(
-                        "session_not_found",
-                        format!(
-                            "Session {} not in pool",
-                            &target_id[..12.min(target_id.len())]
-                        ),
-                    ))
-                }
+                )),
+                None => Err(Error::sdk(
+                    "session_not_found",
+                    format!(
+                        "Session {} not in pool",
+                        &target_id[..12.min(target_id.len())]
+                    ),
+                )),
             }
         } else {
-            phases::select::select_session(
+            phases::select::select_session_excluding(
                 client,
                 &model_id,
                 &model_id_web_hex,
@@ -106,81 +113,129 @@ pub async fn chat_with_claim(
                 &sr.model_name,
                 model_name_base,
                 None,
+                &tried_sessions,
             )
-            .await?
+            .await
         };
 
-    if !client.inflight.try_acquire(&session_id).await {
-        return Err(Error::sdk(
-            "session_busy",
-            "Session is currently processing another request",
-        ));
-    }
-    let mut _inflight_guard =
-        InFlightGuard::new(std::sync::Arc::clone(&client.inflight), session_id.clone());
-
-    let mut session_guard =
-        SessionReleaseGuard::new(client.session_manager.clone(), session_id.clone());
-
-    tracing::debug!(
-        "Session {} -> provider {}",
-        &session_id[..12.min(session_id.len())],
-        &provider_addr[..provider_addr.len().min(20)]
-    );
-
-    step = InferenceStep::InitProvider;
-    let provider_start = std::time::Instant::now();
-
-    step = InferenceStep::SendPrompt;
-    let send_result = match phases::send::send_to_provider(
-        client,
-        &session_id,
-        &provider_addr,
-        &bid_id,
-        &stake,
-        &sr.model_name,
-        &request_json,
-        trace_id.as_deref(),
-        request.direct,
-    )
-    .await
-    {
-        Ok(r) => r,
-        Err(e) => {
-            step = InferenceStep::Failed;
-            let err_msg = e.to_string();
-            phases::record::record_failure(
-                client,
-                &sr.model_name,
-                &session_id,
-                &provider_addr,
-                sr.start_time,
-                &err_msg,
-                &source,
-                &run_id,
-                step,
-            )
-            .await;
-            tracing::warn!(
-                "Failed for session {}: {}",
-                &session_id[..12.min(session_id.len())],
-                err_msg
-            );
-            _inflight_guard.release().await;
-            session_guard.release().await;
-            if err_msg.contains("invalid signature")
-                && full_json_len > phases::request::MAX_CONVERSATION_BYTES_HALF
-            {
-                return Err(Error::sdk(
-                    "payload_too_large",
-                    format!(
-                        "Message payload ({} bytes) exceeded the provider limit.",
-                        full_json_len
-                    ),
-                ));
+        let (session_id, provider_addr, bid_id, stake) = match selected {
+            Ok(s) => s,
+            Err(e) => {
+                if let Some(prev_err) = last_send_err {
+                    return Err(prev_err);
+                }
+                return Err(e);
             }
-            return Err(e);
+        };
+
+        if !client.inflight.try_acquire(&session_id).await {
+            if attempt + 1 < max_attempts {
+                tried_sessions.insert(session_id);
+                continue;
+            }
+            return Err(Error::sdk(
+                "session_busy",
+                "Session is currently processing another request",
+            ));
         }
+        let mut inflight_guard =
+            InFlightGuard::new(std::sync::Arc::clone(&client.inflight), session_id.clone());
+
+        let mut session_guard =
+            SessionReleaseGuard::new(client.session_manager.clone(), session_id.clone());
+
+        tracing::debug!(
+            "Session {} -> provider {} (attempt {}/{})",
+            &session_id[..12.min(session_id.len())],
+            &provider_addr[..provider_addr.len().min(20)],
+            attempt + 1,
+            max_attempts
+        );
+
+        step = InferenceStep::InitProvider;
+        let provider_start = std::time::Instant::now();
+
+        step = InferenceStep::SendPrompt;
+        match phases::send::send_to_provider(
+            client,
+            &session_id,
+            &provider_addr,
+            &bid_id,
+            &stake,
+            &sr.model_name,
+            &request_json,
+            trace_id.as_deref(),
+            request.direct,
+        )
+        .await
+        {
+            Ok(r) => {
+                winning_send = Some((
+                    session_id,
+                    provider_addr,
+                    bid_id,
+                    stake,
+                    inflight_guard,
+                    session_guard,
+                    provider_start,
+                    r,
+                ));
+                break;
+            }
+            Err(e) => {
+                step = InferenceStep::Failed;
+                let err_msg = e.to_string();
+                phases::record::record_failure(
+                    client,
+                    &sr.model_name,
+                    &session_id,
+                    &provider_addr,
+                    sr.start_time,
+                    &err_msg,
+                    &source,
+                    &run_id,
+                    step,
+                )
+                .await;
+                tracing::warn!(
+                    "Failed for session {} (attempt {}/{}): {}",
+                    &session_id[..12.min(session_id.len())],
+                    attempt + 1,
+                    max_attempts,
+                    err_msg
+                );
+                inflight_guard.release().await;
+                session_guard.release().await;
+                if err_msg.contains("invalid signature")
+                    && full_json_len > phases::request::MAX_CONVERSATION_BYTES_HALF
+                {
+                    return Err(Error::sdk(
+                        "payload_too_large",
+                        format!(
+                            "Message payload ({} bytes) exceeded the provider limit.",
+                            full_json_len
+                        ),
+                    ));
+                }
+                tried_sessions.insert(session_id);
+                last_send_err = Some(e);
+            }
+        }
+    }
+
+    let Some((
+        session_id,
+        _provider_addr,
+        _bid_id,
+        stake,
+        mut _inflight_guard,
+        mut session_guard,
+        provider_start,
+        send_result,
+    )) = winning_send
+    else {
+        return Err(last_send_err
+            .unwrap_or_else(|| Error::sdk("no_session", "No healthy staked lane available")));
     };
 
     let provider_duration = provider_start.elapsed();

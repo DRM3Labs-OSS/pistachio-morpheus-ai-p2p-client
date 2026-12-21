@@ -34,10 +34,15 @@ jobs:
           - os: ubuntu-24.04-arm
             target: aarch64-unknown-linux-gnu
             macos_arch: ""
+            is_windows: false
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            macos_arch: ""
+            is_windows: true
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -71,7 +76,8 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
 
-      - name: Package CLI/server archive
+      - name: Package CLI/server archive (Unix)
+        if: matrix.is_windows != true
         shell: bash
         run: |
           mkdir -p release-artifacts
@@ -80,6 +86,19 @@ jobs:
           cp LICENSE README.md "${STAGE}/"
           tar -czf "release-artifacts/pistachio-${{ steps.meta.outputs.tag }}-${{ matrix.target }}.tar.gz" -C "${STAGE}" pistachio LICENSE README.md
           rm -rf "${STAGE}"
+
+      - name: Package CLI/server archive (Windows)
+        if: matrix.is_windows == true
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-artifacts | Out-Null
+          $stage = Join-Path $env:RUNNER_TEMP "pistachio-win-stage"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target\${{ matrix.target }}\release\pistachio.exe" "$stage\pistachio.exe"
+          Copy-Item "LICENSE", "README.md" "$stage\"
+          Compress-Archive -Path "$stage\*" -DestinationPath "release-artifacts\pistachio-${{ steps.meta.outputs.tag }}-${{ matrix.target }}.zip" -Force
+          Remove-Item -Recurse -Force $stage
 
       - name: Build macOS .app, .dmg, and .zip
         if: matrix.macos_arch != ''
@@ -99,7 +118,7 @@ jobs:
           rm -rf release-artifacts/Pistachio.app
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@v5
         with:
           name: dist-${{ matrix.target }}
           path: release-artifacts/*
@@ -109,10 +128,10 @@ jobs:
     needs: build-binary
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@v5
 
       - name: Download all artifacts
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        uses: actions/download-artifact@v7
         with:
           path: all-artifacts
           merge-multiple: true
@@ -136,11 +155,13 @@ jobs:
             echo "Pistachio ${TAG} open-source release." > release-notes.md
           fi
 
-      - name: Generate SHA256SUMS.txt
-        working-directory: all-artifacts
+      - name: Generate SHA256SUMS.txt & Homebrew manifests
+        shell: bash
         run: |
-          sha256sum * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          (cd all-artifacts && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          chmod +x scripts/generate-homebrew.sh
+          ./scripts/generate-homebrew.sh "${{ steps.meta.outputs.tag }}" all-artifacts/SHA256SUMS.txt homebrew-out
+          tar -czf "all-artifacts/pistachio-${{ steps.meta.outputs.tag }}-homebrew.tar.gz" -C homebrew-out Formula Casks
 
       - name: Publish GitHub Release
         env:

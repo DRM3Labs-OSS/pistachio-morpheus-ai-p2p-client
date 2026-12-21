@@ -68,6 +68,11 @@ fn apply_config_file() {
 
 pub async fn run(port: u16) -> anyhow::Result<()> {
     apply_config_file();
+    if std::env::var("PISTACHIO_PRIVATE_KEY").is_err() {
+        if let Some(kc_key) = crate::wallet_keychain::load_private_key() {
+            std::env::set_var("PISTACHIO_PRIVATE_KEY", kc_key);
+        }
+    }
     // Make this process's admin write token now, before any door can answer.
     let _ = crate::csrf_token::token();
 
@@ -164,6 +169,10 @@ async fn run_setup_mode(port: u16, y: &str, d: &str, g: &str, x: &str) -> anyhow
 /// since setup runs before any auth gate exists.
 pub fn setup_mode_router(port: u16, ui_dist_paths: Vec<std::path::PathBuf>) -> Router {
     let setup_routes = Router::new()
+        .route(
+            "/admin/api/setup/generate-wallet",
+            post(routes::setup::generate_wallet),
+        )
         .route(
             "/admin/api/setup/private-key",
             post(routes::setup::set_private_key),

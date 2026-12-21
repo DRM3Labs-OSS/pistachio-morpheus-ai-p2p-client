@@ -1,4 +1,5 @@
 import { SettingsIcon } from "../../components/nav/icons";
+import { QuickConnectCard } from "../../components/QuickConnectCard";
 import { Blacklist } from "./Blacklist";
 import { useDataStore } from "../../stores/dataStore";
 import {
@@ -25,6 +26,7 @@ export function Settings() {
           RPC endpoints, model blacklist, database management, and maintenance.
         </p>
       </div>
+      <QuickConnectCard />
       <RpcSection />
       <Blacklist />
       {isGateway && <ApiKeysSection />}

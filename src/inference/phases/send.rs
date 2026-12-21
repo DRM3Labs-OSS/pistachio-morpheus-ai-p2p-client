@@ -226,6 +226,7 @@ pub(crate) struct SendResult {
     pub bid_id: String,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn send_to_provider(
     client: &MorpheusClient,
     session_id: &str,

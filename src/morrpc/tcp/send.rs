@@ -107,7 +107,7 @@ impl MorRpc {
         let read_ms = t_read_start.elapsed().as_millis() as u64;
         let total_ms = t_start.elapsed().as_millis() as u64;
 
-        if let Err(_) = read_result {
+        if read_result.is_err() {
             let err_msg = format!(
                 "[pistachio] Provider at {} did not respond within 120s",
                 addr

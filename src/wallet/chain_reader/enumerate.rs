@@ -132,7 +132,7 @@ impl WalletReader {
             .chunks(crate::contracts::diamond::MULTICALL_SESSION_BATCH_SIZE)
             .map(|c| c.to_vec())
             .collect();
-        let batch_concurrency = SESSION_FETCH_CONCURRENCY.min(4).max(1);
+        let batch_concurrency = SESSION_FETCH_CONCURRENCY.clamp(1, 4);
         let mut stream = stream::iter(chunks)
             .map(|chunk| {
                 let c = Arc::clone(&contracts);

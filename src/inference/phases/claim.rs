@@ -3,6 +3,7 @@ use crate::lane::{ClaimResult, LaneGuard};
 use crate::logs::{self, LogCategory};
 use crate::MorpheusClient;
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn claim_lane(
     client: &MorpheusClient,
     model_name: &str,

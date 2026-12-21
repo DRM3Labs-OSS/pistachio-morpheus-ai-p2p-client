@@ -6,7 +6,8 @@ use tiers::{
     build_no_session_error, try_tier1_known_endpoint, try_tier2_known_provider, try_tier3_any,
 };
 
-pub(crate) async fn select_session(
+#[allow(clippy::too_many_arguments)]
+pub(crate) async fn select_session_excluding(
     client: &MorpheusClient,
     model_id: &str,
     model_id_web_hex: &str,
@@ -14,9 +15,13 @@ pub(crate) async fn select_session(
     model_name: &str,
     model_name_base: &str,
     request_session_id: Option<&str>,
+    excluded_sessions: &std::collections::HashSet<String>,
 ) -> Result<(String, String, String, String)> {
     let endpoints_snap = client.provider_client.snapshot_endpoints().await;
-    let inflight_snap = client.inflight.snapshot().await;
+    let mut inflight_snap = client.inflight.snapshot().await;
+    for ex in excluded_sessions {
+        inflight_snap.insert(ex.clone());
+    }
     let mut pool = client.session_manager.pool_mut().await;
 
     if let Some(forced_id) = request_session_id {

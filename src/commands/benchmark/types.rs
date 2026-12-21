@@ -30,6 +30,7 @@ pub(super) struct BenchmarkConfig {
 #[derive(Serialize)]
 pub(super) struct ClaimRecord {
     pub model: String,
+    #[allow(dead_code)]
     pub claim_id: String,
     pub session_id: String,
     pub provider: String,
@@ -97,6 +98,7 @@ pub(super) struct Totals {
 pub(super) struct ModelStats {
     pub model: String,
     pub provider: String,
+    #[allow(dead_code)]
     pub claim_id: String,
     pub requests: u32,
     pub successes: u32,

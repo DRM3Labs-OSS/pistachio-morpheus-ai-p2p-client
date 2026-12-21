@@ -114,7 +114,7 @@ pub(super) fn extract_error_message(status: u16, body: &str) -> String {
         }
     }
     if status == 429 {
-        return format!("429 rate limited - lane busy (prior request still pending)");
+        return "429 rate limited - lane busy (prior request still pending)".to_string();
     }
     format!("{} - {}", status, &body[..body.len().min(120)])
 }
@@ -189,7 +189,7 @@ pub(super) async fn send_chat(
             let error = if e.is_timeout() {
                 format!("Timeout after {}ms - provider did not respond", latency)
             } else if e.is_connect() {
-                format!("Connection failed - could not reach provider")
+                "Connection failed - could not reach provider".to_string()
             } else {
                 let msg = e.to_string();
                 if msg.contains("error sending request") {

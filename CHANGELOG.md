@@ -1,5 +1,21 @@
 # Pistachio Changelog
 
+## v1.1.0 (2026-12-21)
+
+- **Provider Reliability Defense: Client-Side Reputation, Zero-Gap Pre-Warming & Pre-First-Token Failover.**
+  - Added persistent client-side provider reputation scoring (`src/provider_reputation.rs`, `GET /admin/api/providers/reputation`) tracking signed close-report reliability, stream success/drop rates, EWMA TTFT, and EWMA tok/s. Providers that repeatedly miss `session.report` (risking 24h dispute holds) are automatically quarantined for 24h, and flaky hosts enter a 15m cooldown.
+  - Wired reputation-weighted bid selection into both single-session creation and Auto-Staker batch staking (`src/routes/sessions/create_helpers.rs`, `batch_helpers.rs`).
+  - Upgraded Auto-Staker lane pre-warming (`src/plan/tick_renew.rs`, `PISTACHIO_PREWARM_SECS`, default `600s` / 10 min) with multi-lane fresh-count accounting so replacement lanes open before expiry without over-staking.
+  - Added automatic pre-first-token failover across up to 3 sibling staked lanes in both streaming (`src/inference/stream/mod.rs`, `PISTACHIO_FIRST_TOKEN_TIMEOUT_SECS`) and non-streaming (`src/inference/chat/mod.rs`) inference paths before emitting any SSE bytes to clients.
+- **First-5-Minute Onboarding: In-App Wallet Generator, macOS Keychain Custody & Quick Connect.**
+  - Added `POST /admin/api/setup/generate-wallet` (`k256` OS CSPRNG) and native macOS Keychain key custody (`src/wallet_keychain.rs`, storing keys under `io.pistachio.wallet` instead of plaintext `~/.pistachio/config.toml`).
+  - Upgraded `WalletSetupScreen` into a two-tab onboarding wizard (**Create New Wallet** with reveal/copy/download `.txt` backup & explicit custody confirmation + **Import Existing Key** + optional macOS Keychain toggle + Base funding / Aerodrome swap card).
+  - Added **`QuickConnectCard`** in Settings and API Playground with live-detected one-click setup snippets for **Claude Code**, **Cursor**, **OpenAI SDK**, and **Anthropic SDK**, plus a live **Test Connection** probe.
+- **Adoption & CI Hardening: Windows Release Target, Homebrew Packaging & Strict Clippy Gate.**
+  - Added `x86_64-pc-windows-msvc` (`.zip`) to `.github/workflows/release.yml` alongside macOS (`arm64` / `x86_64` `.dmg`, `.zip`, `.tar.gz`) and Linux (`x86_64` / `aarch64` `.tar.gz`).
+  - Added Homebrew Formula + Cask templates (`packaging/homebrew/`) and automated checksum generator (`scripts/generate-homebrew.sh`) bundled into every GitHub Release.
+  - Cleared the entire `clippy` warning backlog and promoted `cargo clippy --all-targets -- -D warnings` to a hard CI gate; upgraded GitHub Actions workflows to Node 24-native action majors.
+
 ## v1.0.0 (2026-12-20)
 
 - **Native macOS Desktop App & All-in-One GitHub Releases (`packaging/macos/`, `.github/workflows/release.yml`, `scripts/install.sh`, `scripts/release.ts`).**

@@ -2,6 +2,7 @@ use crate::inference::types::*;
 use crate::logs::{self, LogCategory, LogEntry, LogLevel};
 use crate::MorpheusClient;
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn record_success(
     client: &MorpheusClient,
     model_name: &str,
@@ -101,6 +102,7 @@ pub(crate) async fn record_success(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn record_failure(
     client: &MorpheusClient,
     model_name: &str,
@@ -112,6 +114,7 @@ pub(crate) async fn record_failure(
     run_id: &Option<String>,
     step: InferenceStep,
 ) {
+    crate::provider_reputation::record_stream_failure(provider_addr);
     let lane_stats = client.lane_stats().await;
     crate::logs::error_with_data(
         crate::logs::LogCategory::Inference,

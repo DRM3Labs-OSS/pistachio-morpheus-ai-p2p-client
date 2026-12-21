@@ -3,6 +3,7 @@ use crate::error::{Error, Result};
 use crate::provider::client::ProviderClient;
 
 impl ProviderClient {
+    #[allow(clippy::too_many_arguments)]
     pub(super) async fn initiate_and_prompt_inner(
         &self,
         provider_address: &str,

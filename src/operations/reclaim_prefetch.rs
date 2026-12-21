@@ -84,11 +84,11 @@ pub(crate) async fn prefetch_provider_reports(
             }
         })
         .collect();
-    let prefetched: std::collections::HashMap<String, Option<(Vec<u8>, Vec<u8>)>> =
-        futures::future::join_all(prefetch_futs)
-            .await
-            .into_iter()
-            .collect();
+    type PrefetchedReports = std::collections::HashMap<String, Option<(Vec<u8>, Vec<u8>)>>;
+    let prefetched: PrefetchedReports = futures::future::join_all(prefetch_futs)
+        .await
+        .into_iter()
+        .collect();
     info_with_trace(
         LogCategory::Session,
         format!(

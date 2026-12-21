@@ -33,11 +33,14 @@ pub(super) enum CandidateOutcome {
     },
 }
 
+type PrefetchedReports = HashMap<String, Option<(Vec<u8>, Vec<u8>)>>;
+
+#[allow(clippy::too_many_arguments)]
 pub(super) async fn close_one_candidate(
     client: &Arc<MorpheusClient>,
     signing_client: &Arc<crate::contracts::SigningContractClient>,
     candidate: &ExpiredCandidate,
-    prefetched: &HashMap<String, Option<(Vec<u8>, Vec<u8>)>>,
+    prefetched: &PrefetchedReports,
     chain_writes: &Arc<ChainWriteStore>,
     wallet_addr: &str,
     operation_id: &str,
@@ -75,14 +78,15 @@ pub(super) async fn close_one_candidate(
     )
     .await;
 
-    let stake_mor =
+    let (chain_info, stake_mor) =
         match verify_chain_state(client, candidate, session_bytes, stake_mor, &trace).await {
-            Ok((_chain_info, reconciled_stake)) => reconciled_stake,
+            Ok((info, reconciled_stake)) => (info, reconciled_stake),
             Err(outcome) => return outcome,
         };
 
     let provider_report = prefetched.get(session_hex).and_then(|r| r.clone());
-    if provider_report.is_none() {
+    let has_provider_report = provider_report.is_some();
+    if !has_provider_report {
         info_with_trace(
             LogCategory::Session,
             format!(
@@ -119,6 +123,12 @@ pub(super) async fn close_one_candidate(
     }
     match close_result.unwrap() {
         Ok(tx_hash) => {
+            if let Some(ref info) = chain_info {
+                crate::provider_reputation::record_close_report(
+                    &info.provider.to_string(),
+                    has_provider_report,
+                );
+            }
             let _ = chain_writes.record(
                 ChainWriteKind::CloseSingle,
                 wallet_addr,

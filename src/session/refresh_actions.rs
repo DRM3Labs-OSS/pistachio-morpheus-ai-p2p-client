@@ -220,6 +220,7 @@ pub(super) async fn run_auto_reclaim_pass(
             continue;
         }
 
+        let has_provider_report = provider_report.is_some();
         let close_result = if let Some(ref lock) = chain_write_lock {
             let _guard = lock.lock().await;
             sc.close_expired_session(sid, provider_report).await
@@ -228,6 +229,9 @@ pub(super) async fn run_auto_reclaim_pass(
         };
         match close_result {
             Ok(result) => {
+                if let Some(ref paddr) = provider_addr {
+                    crate::provider_reputation::record_close_report(paddr, has_provider_report);
+                }
                 tracing::info!(
                     "Auto-reclaimed {}: settled on-chain ({}); MOR enters ~24h hold then auto-withdraws",
                     &session_id_hex[..12.min(session_id_hex.len())],

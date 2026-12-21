@@ -96,6 +96,10 @@ pub(super) fn data_routes() -> ApiRouter {
             post(routes::models::refresh_marketplace),
         )
         .route("/admin/api/alerts", get(routes::health::get_alerts))
+        .route(
+            "/admin/api/providers/reputation",
+            get(routes::health::provider_reputation),
+        )
         .route("/admin/api/cache/status", get(routes::health::cache_status))
         .route("/admin/api/logs", get(routes::logs::get_logs))
         .route("/admin/api/logs/stream", get(routes::logs::stream_logs))

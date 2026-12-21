@@ -3,6 +3,7 @@ use std::time::{Duration, Instant};
 use super::client::send_chat;
 use super::types::{ChatResult, ModelStats, RequestRecord};
 
+#[allow(clippy::too_many_arguments)]
 pub(super) async fn hammer_model(
     client: &reqwest::Client,
     url: &str,

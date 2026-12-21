@@ -348,7 +348,7 @@ pub fn mark_write_rpc_failed(url: &str) {
         urls.iter().all(|u| {
             health
                 .get(u.as_str())
-                .map_or(false, |t| t.elapsed() < WRITE_RPC_COOLDOWN)
+                .is_some_and(|t| t.elapsed() < WRITE_RPC_COOLDOWN)
         })
     };
     if all_down {

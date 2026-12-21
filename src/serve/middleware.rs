@@ -263,9 +263,7 @@ pub(crate) async fn gateway_auth_gate(
     let session_key = cookies
         .split(';')
         .filter_map(|c| {
-            let mut parts = c.trim().splitn(2, '=');
-            let name = parts.next()?;
-            let val = parts.next()?;
+            let (name, val) = c.trim().split_once('=')?;
             if name == "pistachio_session" {
                 Some(val.to_string())
             } else {

@@ -10,6 +10,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ApiPlayground } from "../../components/ApiPlayground";
+import { QuickConnectCard } from "../../components/QuickConnectCard";
 import { ThemedDropdown } from "../../components/ThemedDropdown";
 import { useDataStore } from "../../stores/dataStore";
 import { PageHeader } from "../../components/PageHeader";
@@ -88,6 +89,11 @@ export function ApiDocs() {
           </button>
         </div>
       </PageHeader>
+
+      {/* One-click Connect Claude Code / Cursor / SDKs */}
+      {pageTab === "inference" && (
+        <QuickConnectCard apiKey={selectedKey || undefined} />
+      )}
 
       {/* Endpoints reference tab */}
       {pageTab === "endpoints" && (

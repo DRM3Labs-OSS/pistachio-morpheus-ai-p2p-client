@@ -180,7 +180,7 @@ pub async fn run_auto_restake(
                         chain_session_id: None,
                         bid_id: bid_id_str,
                         provider: &provider_addr,
-                        model_id: model_id,
+                        model_id,
                         opened_at: now_secs,
                         opened_tx_hash: &tx_hash,
                         opened_block: None,

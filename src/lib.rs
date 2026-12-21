@@ -69,6 +69,7 @@ pub mod plan;
 pub mod provider;
 #[cfg(feature = "serve")]
 pub mod provider_node;
+pub mod provider_reputation;
 #[cfg(feature = "serve")]
 pub mod receipt_store;
 #[cfg(feature = "serve")]
@@ -92,6 +93,8 @@ pub mod telemetry_store;
 #[cfg(feature = "serve")]
 pub mod template_store;
 pub mod wallet;
+#[cfg(feature = "serve")]
+pub mod wallet_keychain;
 
 // Re-exports for convenience
 pub use catalog::filter::{FilterPreview, ModelFilter, SelectionStrategy};

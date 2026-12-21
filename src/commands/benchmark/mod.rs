@@ -15,6 +15,7 @@ use report::format_report;
 use runner::hammer_model;
 use types::ClaimRecord;
 
+#[allow(clippy::too_many_arguments)]
 pub async fn handle_benchmark(
     url: String,
     max_tokens: u32,

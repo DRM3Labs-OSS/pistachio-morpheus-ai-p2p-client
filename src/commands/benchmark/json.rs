@@ -5,6 +5,7 @@ use super::types::{
     BenchmarkConfig, BenchmarkReport, ClaimRecord, ModelStats, ModelSummary, RequestRecord, Totals,
 };
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn build_json_report(
     results: &mut [ModelStats],
     claim_records: &[ClaimRecord],
@@ -45,11 +46,7 @@ pub(super) fn build_json_report(
 
     let timestamp = SystemTime::now()
         .duration_since(SystemTime::UNIX_EPOCH)
-        .map(|d| {
-            let secs = d.as_secs();
-            let naive = chrono_format(secs);
-            naive
-        })
+        .map(|d| chrono_format(d.as_secs()))
         .unwrap_or_default();
 
     BenchmarkReport {

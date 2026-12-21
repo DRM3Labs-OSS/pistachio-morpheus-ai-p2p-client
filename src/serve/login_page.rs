@@ -99,9 +99,7 @@ pub(super) async fn handle_login(
     let key = form
         .split('&')
         .find_map(|pair| {
-            let mut kv = pair.splitn(2, '=');
-            let k = kv.next()?;
-            let v = kv.next()?;
+            let (k, v) = pair.split_once('=')?;
             if k == "key" {
                 Some(percent_decode(v))
             } else {

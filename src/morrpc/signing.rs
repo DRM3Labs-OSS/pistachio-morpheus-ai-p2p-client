@@ -115,7 +115,7 @@ impl MorRpc {
 
         // Keccak256 hash
         let mut hasher = Keccak256::new();
-        hasher.update(&json);
+        hasher.update(json);
         let hash: [u8; 32] = hasher.finalize().into();
 
         // ECDSA sign with recovery ID

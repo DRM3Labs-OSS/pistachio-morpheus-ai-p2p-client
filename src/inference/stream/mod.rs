@@ -67,44 +67,6 @@ pub async fn chat_stream(
     let metrics_store = client.metrics_store.clone();
     let telemetry = client.telemetry.clone();
     let health_store = client.health_store.clone();
-    let (session_id, provider_addr, bid_id, stake) = {
-        let inflight_snap = client.inflight.snapshot().await;
-        let mut pool = client.session_manager.pool_mut().await;
-        let found = pool.sessions.get_mut(&model_id).and_then(|sessions| {
-            sessions
-                .iter_mut()
-                .rev()
-                .find(|s| !s.in_use && !s.is_expired() && !inflight_snap.contains(&s.id))
-        });
-        if let Some(s) = found {
-            s.in_use = true;
-            (
-                s.id.clone(),
-                s.provider.clone(),
-                s.bid_id.clone(),
-                s.stake_amount.clone(),
-            )
-        } else {
-            return Err(Error::sdk(
-                "no_session",
-                format!(
-                    "No active session for model {} (all lanes busy)",
-                    model_name
-                ),
-            ));
-        }
-    };
-
-    let mut session_guard =
-        SessionReleaseGuard::new(Arc::clone(&client.session_manager), session_id.clone());
-
-    if !client.inflight.try_acquire(&session_id).await {
-        return Err(Error::sdk(
-            "session_busy",
-            "Session is currently processing another request",
-        ));
-    }
-    let mut _inflight_guard = InFlightGuard::new(Arc::clone(&client.inflight), session_id.clone());
 
     let est_prompt_tokens = ((request
         .messages
@@ -113,42 +75,227 @@ pub async fn chat_stream(
         .sum::<usize>()
         / 4)
     .max(1)) as u32;
-    let prompt_model_name = super::provider_quirks::fix_model_name(&model_name, &provider_addr);
     let mut request = request;
     let built = super::phases::request::build_request_json(&mut request)?;
-    let mut request_json = built.json;
-    if let Some(obj) = request_json.as_object_mut() {
-        obj.insert(
-            "model".to_string(),
-            serde_json::Value::String(prompt_model_name),
-        );
-        // The provider MUST stream for this path to be token-live.
-        obj.insert("stream".to_string(), serde_json::Value::Bool(true));
-    }
+    let base_request_json = built.json;
 
-    // Connect + send eagerly so setup errors surface as a normal HTTP error
-    // before any SSE bytes go out. Generation itself happens inside the
-    // stream below, chunk by chunk.
-    let provider_start = std::time::Instant::now();
-    let mut rx = match provider_client
-        .initiate_and_prompt_streaming(
-            &provider_addr,
-            &wallet_address,
-            &session_id,
-            &bid_id,
-            &stake,
-            &request_json,
+    // Pre-first-token failover across up to 3 sibling staked lanes:
+    // If a provider refuses the connection, fails ECIES handshake, closes empty,
+    // or stalls before the very first token, release that lane, penalize its
+    // reputation, and transparently retry on another healthy staked lane before
+    // emitting any SSE bytes to the client.
+    const MAX_STREAM_FAILOVER_ATTEMPTS: usize = 3;
+    let first_token_timeout_secs: u64 = std::env::var("PISTACHIO_FIRST_TOKEN_TIMEOUT_SECS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .filter(|&s| s >= 5)
+        .unwrap_or(60);
+
+    let mut tried_sessions: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut last_error: Option<Error> = None;
+    let mut failover_count: usize = 0;
+
+    let mut winning_lane = None;
+    for attempt in 0..MAX_STREAM_FAILOVER_ATTEMPTS {
+        let picked = {
+            let inflight_snap = client.inflight.snapshot().await;
+            let mut pool = client.session_manager.pool_mut().await;
+            let found = pool.sessions.get_mut(&model_id).and_then(|sessions| {
+                // Pick the highest-reputation idle non-expired lane not yet tried.
+                sessions
+                    .iter_mut()
+                    .filter(|s| {
+                        !s.in_use
+                            && !s.is_expired()
+                            && !inflight_snap.contains(&s.id)
+                            && !tried_sessions.contains(&s.id)
+                    })
+                    .max_by(|a, b| {
+                        let sa = crate::provider_reputation::score_for(&a.provider);
+                        let sb = crate::provider_reputation::score_for(&b.provider);
+                        sa.partial_cmp(&sb).unwrap_or(std::cmp::Ordering::Equal)
+                    })
+            });
+            if let Some(s) = found {
+                s.in_use = true;
+                Some((
+                    s.id.clone(),
+                    s.provider.clone(),
+                    s.bid_id.clone(),
+                    s.stake_amount.clone(),
+                ))
+            } else {
+                None
+            }
+        };
+
+        let Some((session_id, provider_addr, bid_id, stake)) = picked else {
+            break;
+        };
+
+        let mut session_guard =
+            SessionReleaseGuard::new(Arc::clone(&client.session_manager), session_id.clone());
+
+        if !client.inflight.try_acquire(&session_id).await {
+            tried_sessions.insert(session_id);
+            session_guard.release().await;
+            continue;
+        }
+        let mut inflight_guard =
+            InFlightGuard::new(Arc::clone(&client.inflight), session_id.clone());
+
+        let prompt_model_name = super::provider_quirks::fix_model_name(&model_name, &provider_addr);
+        let mut request_json = base_request_json.clone();
+        if let Some(obj) = request_json.as_object_mut() {
+            obj.insert(
+                "model".to_string(),
+                serde_json::Value::String(prompt_model_name),
+            );
+            // The provider MUST stream for this path to be token-live.
+            obj.insert("stream".to_string(), serde_json::Value::Bool(true));
+        }
+
+        let provider_start = std::time::Instant::now();
+        let mut rx = match provider_client
+            .initiate_and_prompt_streaming(
+                &provider_addr,
+                &wallet_address,
+                &session_id,
+                &bid_id,
+                &stake,
+                &request_json,
+            )
+            .await
+        {
+            Ok(rx) => rx,
+            Err(e) => {
+                tracing::warn!(
+                    "Stream attempt {}/{} connect failed on provider {} ({}): {}",
+                    attempt + 1,
+                    MAX_STREAM_FAILOVER_ATTEMPTS,
+                    &provider_addr[..provider_addr.len().min(18)],
+                    &session_id[..session_id.len().min(12)],
+                    e
+                );
+                provider_client.record_failure(&provider_addr).await;
+                crate::provider_reputation::record_stream_failure(&provider_addr);
+                tried_sessions.insert(session_id);
+                inflight_guard.release().await;
+                session_guard.release().await;
+                last_error = Some(e);
+                failover_count += 1;
+                continue;
+            }
+        };
+
+        // Wait for the first chunk before committing to the SSE response so a
+        // stalled or immediately failing provider can transparently fail over.
+        let first_chunk = match tokio::time::timeout(
+            std::time::Duration::from_secs(first_token_timeout_secs),
+            rx.recv(),
         )
         .await
-    {
-        Ok(rx) => rx,
-        Err(e) => {
-            provider_client.record_failure(&provider_addr).await;
-            _inflight_guard.release().await;
-            session_guard.release().await;
-            lane_guard.release().await;
-            return Err(e);
-        }
+        {
+            Ok(Some(Ok(chunk))) => chunk,
+            Ok(Some(Err(e))) => {
+                tracing::warn!(
+                    "Stream attempt {}/{} pre-first-token error on provider {}: {}",
+                    attempt + 1,
+                    MAX_STREAM_FAILOVER_ATTEMPTS,
+                    &provider_addr[..provider_addr.len().min(18)],
+                    e
+                );
+                provider_client.record_failure(&provider_addr).await;
+                crate::provider_reputation::record_stream_failure(&provider_addr);
+                tried_sessions.insert(session_id);
+                inflight_guard.release().await;
+                session_guard.release().await;
+                last_error = Some(e);
+                failover_count += 1;
+                continue;
+            }
+            Ok(None) => {
+                let err = Error::sdk(
+                    "stream_empty",
+                    "Provider closed the stream without sending any chunks",
+                );
+                tracing::warn!(
+                    "Stream attempt {}/{} closed empty on provider {}",
+                    attempt + 1,
+                    MAX_STREAM_FAILOVER_ATTEMPTS,
+                    &provider_addr[..provider_addr.len().min(18)]
+                );
+                provider_client.record_failure(&provider_addr).await;
+                crate::provider_reputation::record_stream_failure(&provider_addr);
+                tried_sessions.insert(session_id);
+                inflight_guard.release().await;
+                session_guard.release().await;
+                last_error = Some(err);
+                failover_count += 1;
+                continue;
+            }
+            Err(_) => {
+                let err = Error::sdk(
+                    "first_token_timeout",
+                    format!(
+                        "Provider did not emit first token within {}s",
+                        first_token_timeout_secs
+                    ),
+                );
+                tracing::warn!(
+                    "Stream attempt {}/{} timed out waiting for first token on provider {}",
+                    attempt + 1,
+                    MAX_STREAM_FAILOVER_ATTEMPTS,
+                    &provider_addr[..provider_addr.len().min(18)]
+                );
+                provider_client.record_failure(&provider_addr).await;
+                crate::provider_reputation::record_stream_failure(&provider_addr);
+                tried_sessions.insert(session_id);
+                inflight_guard.release().await;
+                session_guard.release().await;
+                last_error = Some(err);
+                failover_count += 1;
+                continue;
+            }
+        };
+
+        let ttft_ms = provider_start.elapsed().as_millis() as f64;
+        winning_lane = Some((
+            session_id,
+            provider_addr,
+            stake,
+            session_guard,
+            inflight_guard,
+            provider_start,
+            ttft_ms,
+            first_chunk,
+            rx,
+        ));
+        break;
+    }
+
+    let Some((
+        session_id,
+        provider_addr,
+        stake,
+        mut session_guard,
+        mut _inflight_guard,
+        provider_start,
+        ttft_ms,
+        first_chunk,
+        mut rx,
+    )) = winning_lane
+    else {
+        lane_guard.release().await;
+        return Err(last_error.unwrap_or_else(|| {
+            Error::sdk(
+                "no_session",
+                format!(
+                    "No active session for model {} (all lanes busy)",
+                    model_name
+                ),
+            )
+        }));
     };
 
     let stake_mor = stake.parse::<u128>().unwrap_or(0) as f64 / 1e18;
@@ -161,6 +308,8 @@ pub async fn chat_stream(
             "wallet": &wallet_address,
             "trace_id": &trace_id,
             "latency_ms": 0,
+            "ttft_ms": ttft_ms as u64,
+            "failover_attempts": failover_count,
             "token_live": true,
         },
         "usage": {
@@ -182,8 +331,17 @@ pub async fn chat_stream(
         let mut finish: Option<String> = None;
         let mut usage_from_provider: Option<serde_json::Value> = None;
         let mut got_any = false;
+        let mut pending_first: Option<serde_json::Value> = Some(first_chunk);
 
-        while let Some(item) = rx.recv().await {
+        loop {
+            let item = if let Some(first) = pending_first.take() {
+                Ok(first)
+            } else {
+                match rx.recv().await {
+                    Some(it) => it,
+                    None => break,
+                }
+            };
             match item {
                 Ok(chunk_json) => {
                     got_any = true;
@@ -268,6 +426,7 @@ pub async fn chat_stream(
                 }
                 Err(e) => {
                     provider_client.record_failure(&provider_addr).await;
+                    crate::provider_reputation::record_stream_failure(&provider_addr);
                     lane_guard.release().await;
                     _inflight_guard.release().await;
                     session_guard.release().await;
@@ -278,6 +437,7 @@ pub async fn chat_stream(
 
         if !got_any {
             provider_client.record_failure(&provider_addr).await;
+            crate::provider_reputation::record_stream_failure(&provider_addr);
             lane_guard.release().await;
             _inflight_guard.release().await;
             session_guard.release().await;
@@ -291,6 +451,12 @@ pub async fn chat_stream(
         provider_client.record_success(&provider_addr).await;
 
         let est_completion_tokens = (((content_chars + thinking_chars) / 4).max(1)) as u32;
+        let est_tps = if provider_duration.as_secs_f64() > 0.0 {
+            est_completion_tokens as f64 / provider_duration.as_secs_f64()
+        } else {
+            0.0
+        };
+        crate::provider_reputation::record_stream_success(&provider_addr, ttft_ms, est_tps);
         let finish_reason = finish.unwrap_or_else(|| "stop".to_string());
 
         logs::log_with_trace(

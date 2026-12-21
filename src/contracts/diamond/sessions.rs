@@ -156,6 +156,7 @@ impl ContractClient {
         .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn enrich_session_with_bid(
         &self,
         session_id: [u8; 32],
