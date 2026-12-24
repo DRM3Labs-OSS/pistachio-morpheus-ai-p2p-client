@@ -76,7 +76,7 @@ statrs = "0.18"
 hex = "0.4"
 
 # Base64 encoding
-base64 = "0.22"
+base64 = "0.23"
 
 # TCP keepalive (matches Go node's SetKeepAlive + SetKeepAlivePeriod)
 socket2 = "0.5"
